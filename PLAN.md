@@ -4,7 +4,7 @@
 
 ### 1. Base e obiettivo
 
-App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. M1 è in revisione locale. Le milestone M2–M7 sono pianificate.
+App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. C1 consegna il diario locale. Le milestone M2–M7 sono pianificate.
 
 ### 2. Sequenza esecutiva
 
@@ -12,7 +12,7 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 | Milestone | Branch, versione, checkpoint | Consegna e criteri di accettazione | Verifiche e documentazione |
 | --- | --- | --- | --- |
-| M1 · Diario locale | `milestone/1-diario` · `0.1.0` · `milestone/C1` | Scrivere, cercare e riaprire un sogno con titolo, data e corpo. Salvare revisioni del modello nel database locale e gestire errori senza perdere la bozza. | Riapertura del database di test, CRUD, ricerca, convalida, verifica nel bundle Mac. Guide, sicurezza, mappa. In revisione locale. |
+| C1 · Diario locale | `milestone/1-diario` · `0.1.0` · `milestone/C1` | Creazione, ricerca, riapertura, modifica ed eliminazione dei sogni in un database SwiftData locale. Le scritture controllano la revisione e l’editor conserva la bozza in caso di errore. | Riapertura del database, CRUD, ricerca, convalida e collaudo del bundle Mac. Guide, sicurezza e mappa aggiornate. |
 | M2 · Immagini e hashtag | `milestone/2-immagini-tag` · `0.2.0` · `milestone/C2` | Inserire immagini nel post con didascalia, riconoscere `#casa` nel testo, aggiungere o togliere tag in seguito, filtrare e riaprire. | Allegati validi/corrotti, limiti, persistenza, hashtag Unicode e duplicati, verifica dell’editor. Guide, sicurezza, mappa. |
 | M3 · Mappa delle correlazioni | `milestone/3-mappa` · `0.3.0` · `milestone/C3` | Espandere dal sogno selezionato i nodi dei tag condivisi e i sogni collegati. Ogni relazione mostra la parola chiave che la spiega. | Stabilità del grafo al cambio di tag, cicli, nodi isolati, filtri e navigazione con tastiera e VoiceOver. Guide, mappa. |
 | M4 · Blog statico | `milestone/4-blog` · `0.4.0` · `milestone/C4` | Selezionare i post e gli asset, vedere l’anteprima di una home onirica e delle pagine dei racconti, esportare un sito responsive. | Mobile/desktop, tema chiaro e scuro, HTML sicuro, URL relativi, assenza di bozze, dati privati e metadati incorporati. Guide, sicurezza, mappa. |
@@ -20,7 +20,7 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 | M6 · AI con Ollama locale | `milestone/6-ollama` · `0.6.0` · `milestone/C6` | Attivare l’AI locale su richiesta, correggere ortografia e grammatica con confronto delle modifiche, chiedere spunti di interpretazione separati dal testo. | Model adapter simulato, annullamento, timeout, istruzioni malevole nel testo trattate come dati, prova su Mac con modello locale e fixture. Guide, sicurezza, mappa. |
 | M7 · OpenAI e Ollama Cloud | `milestone/7-ai-remota` · `0.7.0` · `milestone/C7` | Scegliere provider e modello, salvare la chiave nel Portachiavi e approvare il testo prima di un invio remoto. Riutilizzare i due flussi AI senza fallback automatico alla rete. | Keychain simulato, controllo dei dati in uscita, errori sanificati e prova esterna facoltativa con consenso e testo sintetico. Guide, sicurezza, mappa. |
 
-**Verifiche M1.** Quindici test Swift Testing superati su Mac Apple Silicon con macOS 27.2.1, compresa la riapertura di un database su disco. Build del bundle `0.1.0` e firma ad hoc verificate. Nel bundle di collaudo con sandbox e archivio sintetico separato sono stati verificati salvataggio, ricerca, riavvio, annullamento dei dialoghi e scorciatoie native. UI controllata in italiano con tema scuro e in inglese con tema chiaro. La verifica su macOS 14, target minimo di build, resta aperta.
+**Verifiche C1.** Quindici test Swift Testing superati su Mac Apple Silicon con macOS 27.2.1, compresa la riapertura di un database su disco. Nel bundle di collaudo con sandbox e archivio sintetico separato sono stati verificati salvataggio, ricerca, riavvio, annullamento dei dialoghi e scorciatoie native. UI controllata in italiano con tema scuro e in inglese con tema chiaro. Il pacchetto ZIP `0.1.0` per Apple Silicon è stato estratto e verificato con firma ad hoc e SHA-256. La verifica su macOS 14, target minimo di build, resta aperta. Il pacchetto è destinato ai Mac Apple Silicon e la firma ad hoc è priva di notarizzazione.
 
 ### 3. Chiusura
 
@@ -33,7 +33,7 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 ### 1. Baseline and goal
 
-A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. M1 is in local review. Milestones M2–M7 are planned.
+A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. C1 delivers the local journal. Milestones M2–M7 are planned.
 
 ### 2. Implementation sequence
 
@@ -41,7 +41,7 @@ Each row targets a `+0.1.0` minor increment. Tags are reserved for closeout afte
 
 | Milestone | Branch, version, checkpoint | Delivery and acceptance criteria | Checks and documentation |
 | --- | --- | --- | --- |
-| M1 · Local journal | `milestone/1-diario` · `0.1.0` · `milestone/C1` | Write, search and reopen a dream with a title, date and body. Save changes in the local database and handle errors while retaining the draft. | Reopen test database, CRUD, search, validation and Mac bundle smoke test. Guides, security, map. In local review. |
+| C1 · Local journal | `milestone/1-diario` · `0.1.0` · `milestone/C1` | Create, search, reopen, edit and delete dreams in a local SwiftData database. Writes check the revision and the editor keeps the draft on failure. | Database reopen, CRUD, search, validation and Mac bundle smoke test. Guides, security and map updated. |
 | M2 · Images and hashtags | `milestone/2-immagini-tag` · `0.2.0` · `milestone/C2` | Insert captioned images in a post, detect `#casa` in the text, edit tags later, filter and reopen. | Good and corrupt attachments, limits, persistence, Unicode hashtags and duplicates, editor smoke. Guides, security, map. |
 | M3 · Correlation map | `milestone/3-mappa` · `0.3.0` · `milestone/C3` | Expand shared tags and related dreams from the selected dream. Each relationship shows the tag that explains it. | Graph stability after tag edits, cycles, isolated nodes, filters and keyboard and VoiceOver navigation. Guides, map. |
 | M4 · Static blog | `milestone/4-blog` · `0.4.0` · `milestone/C4` | Select posts and assets, preview a dreamlike home page and story pages, and export a responsive site. | Mobile and desktop, light and dark modes, safe HTML, relative URLs, and exclusion of drafts, private data and embedded metadata. Guides, security, map. |
@@ -49,7 +49,7 @@ Each row targets a `+0.1.0` minor increment. Tags are reserved for closeout afte
 | M6 · Local AI with Ollama | `milestone/6-ollama` · `0.6.0` · `milestone/C6` | Enable local AI on request, review spelling and grammar suggestions, and request interpretations kept separate from the story. | Mocked model adapter, cancellation, timeouts, hostile instructions in text treated as data, and Mac smoke with a local model and fixtures. Guides, security, map. |
 | M7 · OpenAI and Ollama Cloud | `milestone/7-ai-remota` · `0.7.0` · `milestone/C7` | Choose a provider and model, save the key in Keychain, and approve the text before sending it remotely. Reuse both AI flows without automatic network fallback. | Mocked Keychain, outbound data checks, sanitized errors and optional live test with consent and synthetic text. Guides, security, map. |
 
-**M1 checks.** Fifteen Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including reopening an on-disk database. Verified the `0.1.0` bundle build and ad hoc signature. The sandboxed test bundle with a separate synthetic archive verified saving, searching, relaunching, cancelling dialogs and native shortcuts. Checked the UI in Italian with dark mode and English with light mode. Testing on macOS 14, the minimum build target, remains pending.
+**C1 checks.** Fifteen Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including reopening an on-disk database. The sandboxed test bundle with a separate synthetic archive verified saving, searching, relaunching, cancelling dialogs and native shortcuts. Checked the UI in Italian with dark mode and English with light mode. Extracted the `0.1.0` ZIP for Apple Silicon and verified its ad hoc signature and SHA-256. Testing on macOS 14, the minimum build target, remains pending. The package is for Apple Silicon Macs and its ad hoc signature is not notarized.
 
 ### 3. Closeout
 
