@@ -1,0 +1,16 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.log
+*.xcresult
+*.sqlite*
+*.store*
+*.zip
+*.dmg
+.env
+.env.*
+!.env.example
+/.agents/skills/
+/skills/

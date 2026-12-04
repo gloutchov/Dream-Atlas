@@ -1,0 +1,55 @@
+# Dream Atlas · Piano / Roadmap
+
+## Italiano
+
+### 1. Base e obiettivo
+
+App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. Tutte le milestone sotto sono **pianificate**.
+
+### 2. Sequenza esecutiva
+
+Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chiusura dopo il controllo del commit. Guide citate nella tabella: `README.md`, `ISTRUZIONI.md` e `INSTRUCTIONS.md`.
+
+| Milestone | Branch, versione, checkpoint | Consegna e criteri di accettazione | Verifiche e documentazione |
+| --- | --- | --- | --- |
+| M1 · Diario locale | `milestone/1-diario` · `0.1.0` · `milestone/C1` | Scrivere, cercare e riaprire un sogno con titolo, data e corpo. Salvare revisioni del modello nel database locale e gestire errori senza perdere la bozza. | Riapertura del database di test, CRUD, ricerca, convalida, verifica nel bundle Mac. Guide, sicurezza, mappa. |
+| M2 · Immagini e hashtag | `milestone/2-immagini-tag` · `0.2.0` · `milestone/C2` | Inserire immagini nel post con didascalia, riconoscere `#casa` nel testo, aggiungere o togliere tag in seguito, filtrare e riaprire. | Allegati validi/corrotti, limiti, persistenza, hashtag Unicode e duplicati, verifica dell’editor. Guide, sicurezza, mappa. |
+| M3 · Mappa delle correlazioni | `milestone/3-mappa` · `0.3.0` · `milestone/C3` | Espandere dal sogno selezionato i nodi dei tag condivisi e i sogni collegati. Ogni relazione mostra la parola chiave che la spiega. | Stabilità del grafo al cambio di tag, cicli, nodi isolati, filtri e navigazione con tastiera e VoiceOver. Guide, mappa. |
+| M4 · Blog statico | `milestone/4-blog` · `0.4.0` · `milestone/C4` | Selezionare i post e gli asset, vedere l’anteprima di una home onirica e delle pagine dei racconti, esportare un sito responsive. | Mobile/desktop, tema chiaro e scuro, HTML sicuro, URL relativi, assenza di bozze, dati privati e metadati incorporati. Guide, sicurezza, mappa. |
+| M5 · GitHub Pages | `milestone/5-pages` · `0.5.0` · `milestone/C5` | Dopo l’anteprima, pubblicare i file scelti in un repository per il blog con conferma esplicita, stato e link. Gestire aggiornamenti concorrenti ed errori. | Controlli con GitHub simulato, verifica anonima del sito sotto sottopercorso con soli dati sintetici e con autorizzazione. Guide, sicurezza, mappa. |
+| M6 · AI con Ollama locale | `milestone/6-ollama` · `0.6.0` · `milestone/C6` | Attivare l’AI locale su richiesta, correggere ortografia e grammatica con confronto delle modifiche, chiedere spunti di interpretazione separati dal testo. | Model adapter simulato, annullamento, timeout, istruzioni malevole nel testo trattate come dati, prova su Mac con modello locale e fixture. Guide, sicurezza, mappa. |
+| M7 · OpenAI e Ollama Cloud | `milestone/7-ai-remota` · `0.7.0` · `milestone/C7` | Scegliere provider e modello, salvare la chiave nel Portachiavi e approvare il testo prima di un invio remoto. Riutilizzare i due flussi AI senza fallback automatico alla rete. | Keychain simulato, controllo dei dati in uscita, errori sanificati e prova esterna facoltativa con consenso e testo sintetico. Guide, sicurezza, mappa. |
+
+### 3. Chiusura
+
+1. Verificare base e checkpoint precedente, creare il branch dedicato e tenere i commit locali fino alla revisione.
+2. Completare implementazione, test automatici, smoke test Mac e verifiche documentali applicabili. Sincronizzare versione e documenti. Annotare i limiti e i test differiti con il motivo.
+3. Congelare il commit e presentare hash, diff da `main`, esiti e limiti. Attendere l’approvazione sul commit prima di pubblicare, integrare, creare tag o rimuovere branch. Un nuovo commit va sottoposto a nuovo controllo secondo `AGENTS.md`.
+4. Registrare `C<numero>` con riepilogo, limiti, versione e tag. Verificare merge e CI necessaria, push di `main` e checkpoint, e tag versione quando previsto. Generare release, artifact macOS e checksum quando previsti. Verificare la destinazione prima di rimuovere il branch approvato o iniziare la milestone successiva.
+
+## English
+
+### 1. Baseline and goal
+
+A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData will manage the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. All milestones below are **planned**.
+
+### 2. Implementation sequence
+
+Each row targets a `+0.1.0` minor increment. Tags are reserved for closeout after commit review. Guides in the table are `README.md`, `ISTRUZIONI.md` and `INSTRUCTIONS.md`.
+
+| Milestone | Branch, version, checkpoint | Delivery and acceptance criteria | Checks and documentation |
+| --- | --- | --- | --- |
+| M1 · Local journal | `milestone/1-diario` · `0.1.0` · `milestone/C1` | Write, search and reopen a dream with a title, date and body. Save changes in the local database and handle errors while retaining the draft. | Reopen test database, CRUD, search, validation and Mac bundle smoke test. Guides, security, map. |
+| M2 · Images and hashtags | `milestone/2-immagini-tag` · `0.2.0` · `milestone/C2` | Insert captioned images in a post, detect `#casa` in the text, edit tags later, filter and reopen. | Good and corrupt attachments, limits, persistence, Unicode hashtags and duplicates, editor smoke. Guides, security, map. |
+| M3 · Correlation map | `milestone/3-mappa` · `0.3.0` · `milestone/C3` | Expand shared tags and related dreams from the selected dream. Each relationship shows the tag that explains it. | Graph stability after tag edits, cycles, isolated nodes, filters and keyboard and VoiceOver navigation. Guides, map. |
+| M4 · Static blog | `milestone/4-blog` · `0.4.0` · `milestone/C4` | Select posts and assets, preview a dreamlike home page and story pages, and export a responsive site. | Mobile and desktop, light and dark modes, safe HTML, relative URLs, and exclusion of drafts, private data and embedded metadata. Guides, security, map. |
+| M5 · GitHub Pages | `milestone/5-pages` · `0.5.0` · `milestone/C5` | After preview, publish the selected files to a blog repository with explicit confirmation, status and a link. Handle concurrent updates and errors. | Mocked GitHub, anonymous site check under a subpath with synthetic data and consent. Guides, security, map. |
+| M6 · Local AI with Ollama | `milestone/6-ollama` · `0.6.0` · `milestone/C6` | Enable local AI on request, review spelling and grammar suggestions, and request interpretations kept separate from the story. | Mocked model adapter, cancellation, timeouts, hostile instructions in text treated as data, and Mac smoke with a local model and fixtures. Guides, security, map. |
+| M7 · OpenAI and Ollama Cloud | `milestone/7-ai-remota` · `0.7.0` · `milestone/C7` | Choose a provider and model, save the key in Keychain, and approve the text before sending it remotely. Reuse both AI flows without automatic network fallback. | Mocked Keychain, outbound data checks, sanitized errors and optional live test with consent and synthetic text. Guides, security, map. |
+
+### 3. Closeout
+
+1. Verify the starting point and previous checkpoint, create the dedicated branch, and keep commits local until review.
+2. Finish implementation, automated tests, Mac smoke and applicable documentation checks. Synchronize version and documents. Record limits and deferred checks with their reasons.
+3. Freeze the commit and present its hash, diff from `main`, results and limits. Wait for approval of that commit before publication, integration, tagging or branch removal. Follow `AGENTS.md` for review of any new commit.
+4. Record `C<number>` with the summary, limits, version and tag. Verify the merge and required CI, push of `main` and checkpoint, and a version tag when applicable. Produce the release, macOS artifacts and checksums when planned. Verify the destination before removing the approved branch or starting the next milestone.
