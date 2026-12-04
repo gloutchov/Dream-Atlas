@@ -26,8 +26,26 @@ public enum AppearancePreference: String, Codable, Sendable {
 public struct AppConfiguration: Decodable, Equatable, Sendable {
     public let language: LanguagePreference
     public let appearance: AppearancePreference
+    public let journalLimits: JournalLimits
 
-    public static let defaults = Self(language: .system, appearance: .system)
+    public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults)
+
+    private enum CodingKeys: String, CodingKey {
+        case language, appearance, journalLimits
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        language = try fields.decode(LanguagePreference.self, forKey: .language)
+        appearance = try fields.decode(AppearancePreference.self, forKey: .appearance)
+        journalLimits = try fields.decodeIfPresent(JournalLimits.self, forKey: .journalLimits) ?? .defaults
+    }
+
+    private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits) {
+        self.language = language
+        self.appearance = appearance
+        self.journalLimits = journalLimits
+    }
 
     public static func load(from url: URL) throws -> Self {
         try JSONDecoder().decode(Self.self, from: Data(contentsOf: url))

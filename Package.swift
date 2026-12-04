@@ -7,7 +7,9 @@ let package = Package(
     products: [.executable(name: "DreamAtlas", targets: ["DreamAtlas"])],
     targets: [
         .target(name: "DreamAtlasCore"),
-        .executableTarget(name: "DreamAtlas", dependencies: ["DreamAtlasCore"]),
-        .testTarget(name: "DreamAtlasCoreTests", dependencies: ["DreamAtlasCore"])
+        .target(name: "DreamAtlasStorage", dependencies: ["DreamAtlasCore"]),
+        .executableTarget(name: "DreamAtlas", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"]),
+        .testTarget(name: "DreamAtlasCoreTests", dependencies: ["DreamAtlasCore"]),
+        .testTarget(name: "DreamAtlasStorageTests", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"])
     ]
 )

@@ -1,4 +1,5 @@
 import DreamAtlasCore
+import DreamAtlasStorage
 import OSLog
 import SwiftUI
 
@@ -6,6 +7,9 @@ import SwiftUI
 struct DreamAtlasApp: App {
     @AppStorage private var language: LanguagePreference
     @AppStorage private var appearance: AppearancePreference
+    @State private var journal: JournalSession?
+    @State private var archiveIssue: JournalError?
+    private let limits: JournalLimits
 
     init() {
         let configuration: AppConfiguration
@@ -19,6 +23,7 @@ struct DreamAtlasApp: App {
         }
         _language = AppStorage(wrappedValue: configuration.language, "language")
         _appearance = AppStorage(wrappedValue: configuration.appearance, "appearance")
+        limits = configuration.journalLimits
     }
 
     private var colorScheme: ColorScheme? {
@@ -31,12 +36,44 @@ struct DreamAtlasApp: App {
 
     var body: some Scene {
         Window("Dream Atlas", id: "journal") {
-            ContentUnavailableView(InterfaceString.journal.text(in: language.resolved()), systemImage: "book.closed")
+            journalContent(language.resolved())
+                .environment(\.locale, Locale(identifier: language.resolved().rawValue))
                 .preferredColorScheme(colorScheme)
+                .task {
+                    if journal == nil && archiveIssue == nil { openJournal() }
+                }
         }
+        .commands { JournalCommands(language: language.resolved()) }
         Settings {
             PreferencesView(languagePreference: $language, appearance: $appearance)
                 .preferredColorScheme(colorScheme)
+        }
+    }
+
+    @ViewBuilder
+    private func journalContent(_ language: InterfaceLanguage) -> some View {
+        if let journal {
+            JournalView(journal: journal, language: language)
+        } else if let archiveIssue {
+            ContentUnavailableView {
+                Label(InterfaceString(error: archiveIssue).text(in: language), systemImage: "externaldrive.badge.exclamationmark")
+            } actions: {
+                Button(InterfaceString.retry.text(in: language), action: openJournal)
+            }
+        } else {
+            ProgressView(InterfaceString.openingArchive.text(in: language))
+        }
+    }
+
+    private func openJournal() {
+        do {
+            let applicationSupport = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                                                 appropriateFor: nil, create: true)
+            let store = try SwiftDataDreamStore(applicationSupport: applicationSupport, limits: limits)
+            journal = try JournalSession(store: store, limits: limits)
+            archiveIssue = nil
+        } catch {
+            archiveIssue = (error as? JournalError) ?? .archiveUnavailable
         }
     }
 }

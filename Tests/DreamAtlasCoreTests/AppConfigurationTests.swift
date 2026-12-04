@@ -21,6 +21,14 @@ import Testing
     let configuration = try JSONDecoder().decode(AppConfiguration.self, from: data)
     #expect(configuration.language == .italian)
     #expect(configuration.appearance == .dark)
+    #expect(configuration.journalLimits == .defaults)
+}
+
+@Test func rejectsUnboundedJournalConfiguration() {
+    let data = Data(#"{"language":"system","appearance":"system","journalLimits":{"titleCharacters":0,"bodyBytes":9000000}}"#.utf8)
+    #expect(throws: DecodingError.self) {
+        try JSONDecoder().decode(AppConfiguration.self, from: data)
+    }
 }
 
 @Test func rejectsUnknownConfigurationValues() {

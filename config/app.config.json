@@ -1,4 +1,8 @@
 {
   "language": "system",
-  "appearance": "system"
+  "appearance": "system",
+  "journalLimits": {
+    "titleCharacters": 160,
+    "bodyBytes": 262144
+  }
 }
