@@ -17,7 +17,7 @@ Dream-Atlas/
 |   |-- DreamAtlasDocumentTests/ # Formattazione, input AppKit e PDF multipagina
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
 |-- config/                  # Configurazione JSON e metadati bundle
-|-- scripts/build-app.sh     # Build e firma ad hoc del bundle locale
+|-- scripts/build-app.sh     # Build e firma ad hoc del bundle locale. --review usa config/review.entitlements
 |-- Package.swift            # Target, piattaforma e toolchain Swift
 |-- VERSION                  # Versione canonica
 |-- AGENTS.md / PLAN.md      # Regole operative e piano
@@ -47,7 +47,7 @@ Dream-Atlas/
 |   |-- DreamAtlasDocumentTests/ # Formatting, AppKit input and multipage PDF
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
 |-- config/                  # JSON configuration and bundle metadata
-|-- scripts/build-app.sh     # Local bundle build and ad hoc signing
+|-- scripts/build-app.sh     # Local bundle build and ad hoc signing. --review uses config/review.entitlements
 |-- Package.swift            # Swift targets, platform and toolchain
 |-- VERSION                  # Canonical version
 |-- AGENTS.md / PLAN.md      # Operating rules and roadmap

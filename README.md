@@ -18,6 +18,7 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 
 - `swift test` verifica diario, immagini, migrazione, mappa, editor, impaginazione PDF ed esportazione del blog con dati sintetici e archivi temporanei. Compila anche l’app in debug.
 - `bash scripts/build-app.sh` genera e verifica un bundle con firma ad hoc nella directory temporanea di macOS, fuori da eventuali cartelle del progetto sincronizzate da Finder.
+- `bash scripts/build-app.sh --review` prepara **Dream Atlas Review**, con sandbox e archivio di prova separato dal diario principale.
 - La build è destinata al Mac di sviluppo. Le modalità di distribuzione e il formato degli artifact sono nel piano.
 - Il diario è in `~/Library/Application Support/Dream Atlas/`. SwiftData usa l’archivio locale con iCloud disabilitato. Consulta il modello di sicurezza per permessi, copie e limiti.
 
@@ -41,6 +42,7 @@ Choose **New Dream** to write a story or select a saved one and click **Edit**. 
 
 - `swift test` checks the journal, images, migration, map, editor, PDF layout and blog export with synthetic data and temporary archives. It also builds the app in debug mode.
 - `bash scripts/build-app.sh` creates and verifies an ad hoc signed bundle in the macOS temporary directory, outside any Finder-synced project folders.
+- `bash scripts/build-app.sh --review` creates **Dream Atlas Review** with App Sandbox and a test archive separate from the main journal.
 - The bundle is for the development Mac. See the roadmap for distribution and packaging.
 - The journal lives in `~/Library/Application Support/Dream Atlas/`. SwiftData uses the local archive with iCloud disabled. See the security model for permissions, copies and limits.
 

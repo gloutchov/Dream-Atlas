@@ -3,7 +3,7 @@ import DreamAtlasCore
 
 enum BlogString {
     case blog, siteTitle, savedDreams, noDreams, selectionHelp, image(Int), preview, home, export, choose, destination
-    case close, previewPrompt, generating, exporting, saved, reveal, loadFailed
+    case close, previewPrompt, loadingPreview, previewFailed, previewRetry, generating, exporting, saved, reveal, loadFailed
     case invalidTitle, noPosts, tooManyPosts, sizeLimit, invalidImage, exportFailed
 
     init(error: BlogError) {
@@ -44,6 +44,12 @@ enum BlogString {
         case (.close, .english): "Close"
         case (.previewPrompt, .italian): "Genera un’anteprima per rivedere il sito prima di esportarlo."
         case (.previewPrompt, .english): "Generate a preview to review the site before exporting."
+        case (.loadingPreview, .italian): "Caricamento dell’anteprima…"
+        case (.loadingPreview, .english): "Loading preview…"
+        case (.previewFailed, .italian): "Impossibile caricare l’anteprima."
+        case (.previewFailed, .english): "The preview could not load."
+        case (.previewRetry, .italian): "Premi Pagina iniziale per riprovare."
+        case (.previewRetry, .english): "Click Home page to try again."
         case (.generating, .italian): "Creazione dell’anteprima…"
         case (.generating, .english): "Generating preview…"
         case (.exporting, .italian): "Esportazione del sito…"

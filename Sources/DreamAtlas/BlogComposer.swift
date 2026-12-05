@@ -29,6 +29,7 @@ final class BlogComposer {
     private var selection: [UUID: Set<UUID>] = [:]
     private(set) var imageChoices: [UUID: [BlogImageChoice]] = [:]
     private(set) var site: BlogSite?
+    private(set) var previewID = UUID()
     private(set) var exportedFolder: URL?
     private(set) var issue: BlogString?
     private(set) var busy: BlogString?
@@ -103,6 +104,7 @@ final class BlogComposer {
             }
             try Task.checkCancellation()
             self.site = site
+            self.previewID = UUID()
         }
     }
 

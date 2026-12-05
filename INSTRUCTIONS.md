@@ -4,6 +4,8 @@
 
 Version `0.5.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
 
+To test with a separate archive, run `bash scripts/build-app.sh --review` and open **Dream Atlas Review** at the printed path. Create a sample dream with **New Dream** when you first open the review copy.
+
 ## 2. First launch and preferences
 
 The app opens the journal window. In **Dream Atlas → Settings**, choose a **Language** and **Appearance**. For example, select **English** and **Dark**, then quit and reopen the app. Your choices persist. **System default** follows macOS preferences and uses the English interface when Italian is not the primary language.
@@ -45,7 +47,7 @@ Open the saved dream in the reading view and choose **Export or Print**. Use **E
 
 1. Open **Blog** from the journal toolbar. Enter the **Site title** and select stories under **Saved dreams**. The blog uses the latest saved version of each dream.
 2. Under each selected story, check the individual images you want to include. All boxes start unchecked. The site preserves story formatting and links to footnotes at the bottom of the story page.
-3. Click **Generate preview**. Open each story from the home page to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. External web links open in the exported site. If you change the title or selection, generate a fresh preview.
+3. Click **Generate preview**. Open each story from the home page to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. External web links open in the exported site. If you change the title or selection, generate a fresh preview. If the preview reports an error, click **Home page** to reload it.
 4. Click **Export site…**, choose a folder, and confirm with **Export here**. The app creates a new subfolder and adds a suffix if the name is taken. Use **Show in Finder** and open `index.html` in a browser. Keep the site files and folders together. The design follows the system or browser theme and adapts to small screens.
 
 Export creates local files. Anyone with a copy of the folder can read the selected content, including text, URLs and image pixels. The defaults are 50 stories and 96 MiB for the site files, with the same byte limit for selected images before conversion. Blog images have a maximum edge of 1,600 pixels.

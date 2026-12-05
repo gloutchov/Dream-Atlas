@@ -124,7 +124,8 @@ struct BlogSheet: View {
                     }
                     .padding(8)
                     Divider()
-                    BlogPreview(site: site, homeRequest: homeRequest)
+                    BlogPreview(site: site, homeRequest: homeRequest, language: language)
+                        .id(composer.previewID)
                 }
             } else if let busy = composer.busy {
                 ProgressView(text(busy))
