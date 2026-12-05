@@ -130,7 +130,7 @@ struct BlogPagesView: View {
             case .published:
                 HStack {
                     Label(text(.built), systemImage: "checkmark.circle")
-                    Link(text(.openSite), destination: receipt.url)
+                    Link(text(.openSite), destination: receipt.editionURL)
                 }
             case .failed:
                 Label(text(.failed), systemImage: "exclamationmark.circle")

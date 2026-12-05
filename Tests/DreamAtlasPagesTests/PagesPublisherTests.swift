@@ -20,6 +20,7 @@ private let revision = String(repeating: "6", count: 40)
     let receipt = try await publisher.publish(edition) { _ in }
     #expect(receipt.commit == revision)
     #expect(receipt.url.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/")
+    #expect(receipt.editionURL.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/?edition=\(revision)")
     let snapshot = await mock.snapshot()
     #expect(snapshot.refUpdated)
     #expect(snapshot.rootUpdateIsScoped)

@@ -2,6 +2,59 @@ import AppKit
 
 @MainActor
 final class StoryTextView: NSTextView {
+    let imageLayout = StoryImageLayout()
+    private var updatingImages = false
+
+    func refreshImageLayout() {
+        guard !updatingImages else { return }
+        updatingImages = true
+        defer { updatingImages = false }
+        let hadImages = !imageLayout.pictures.isEmpty
+        imageLayout.update(in: self)
+        guard hadImages || !imageLayout.pictures.isEmpty else { return }
+        let bottom = imageLayout.pictures.last?.frame.maxY ?? 0
+        minSize.height = ceil(bottom + textContainerInset.height * 2)
+        if frame.height < minSize.height {
+            setFrameSize(NSSize(width: frame.width, height: minSize.height))
+        }
+        needsDisplay = true
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        let changedWidth = newSize.width != frame.width
+        super.setFrameSize(newSize)
+        if changedWidth { refreshImageLayout() }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        let origin = textContainerOrigin
+        for picture in imageLayout.pictures {
+            let target = picture.frame.offsetBy(dx: origin.x, dy: origin.y)
+            guard dirtyRect.intersects(target) else { continue }
+            picture.image.draw(in: target, from: .zero, operation: .sourceOver, fraction: 1,
+                               respectFlipped: true, hints: nil)
+            if isEditable, NSIntersectionRange(selectedRange(), picture.anchor).length > 0 {
+                NSColor.controlAccentColor.setStroke()
+                NSBezierPath(rect: target.insetBy(dx: -1, dy: -1)).stroke()
+            }
+        }
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        let position = convert(event.locationInWindow, from: nil)
+        let origin = textContainerOrigin
+        if let picture = imageLayout.pictures.first(where: {
+            $0.frame.offsetBy(dx: origin.x, dy: origin.y).contains(position)
+        }) {
+            window?.makeFirstResponder(self)
+            setSelectedRange(picture.anchor)
+            needsDisplay = true
+        } else {
+            super.mouseDown(with: event)
+        }
+    }
+
     override var readablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
     override var writablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
 

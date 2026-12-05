@@ -7,6 +7,7 @@ struct StoryToolbar: View {
     let selection: StorySelection
     let size: Int
     let images: [DreamImage]
+    let story: StoryDocument
     let canInsertImage: Bool
     let canInsertNote: Bool
     let language: InterfaceLanguage
@@ -78,6 +79,20 @@ struct StoryToolbar: View {
                     if !images.isEmpty { Divider() }
                     ForEach(Array(images.enumerated()), id: \.element.id) { index, image in
                         Menu(image.caption.isEmpty ? text(.image) + " " + (index + 1).formatted() : image.caption) {
+                            Menu(text(.imagePlacement)) {
+                                ForEach(StoryImagePlacement.allCases, id: \.self) { placement in
+                                    Button {
+                                        controller.setPlacement(placement, of: image)
+                                    } label: {
+                                        let title = text(StoryString(placement: placement))
+                                        if placement == story.placement(of: image.id) {
+                                            Label(title, systemImage: "checkmark")
+                                        } else {
+                                            Text(title)
+                                        }
+                                    }
+                                }
+                            }
                             Button(text(.caption)) { editCaption(image) }
                             Button(text(.moveImage)) { controller.moveImage(image, to: selection.range.location) }
                         }

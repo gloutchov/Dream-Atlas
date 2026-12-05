@@ -1,4 +1,5 @@
 @testable import DreamAtlasBlog
+import CryptoKit
 import DreamAtlasCore
 import Foundation
 import ImageIO
@@ -34,8 +35,10 @@ import UniformTypeIdentifiers
     let site = try BlogRenderer.render(title: #"Diario < "notturno""#,
                                        posts: [BlogPost(saved: entry, including: [image.id])],
                                        language: .italian, limits: .defaults)
+    let logoPath = try #require(site.logoPath)
+    let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
     #expect(Set(site.files.keys) == [
-        "index.html", "posts/citta-luna.html", "assets/citta-luna-1.png", BlogSite.logoPath, "styles/site.css"
+        "index.html", "posts/citta-luna.html", "assets/citta-luna-1.png", logoPath, stylePath
     ])
 
     let home = try html(site, at: "index.html")
@@ -44,7 +47,7 @@ import UniformTypeIdentifiers
     #expect(home.contains("<h1>Diario &lt; &quot;notturno&quot;</h1>"))
     #expect(home.contains("href=\"posts/citta-luna.html\""))
     #expect(home.contains("src=\"assets/citta-luna-1.png\""))
-    #expect(home.contains("href=\"styles/site.css\""))
+    #expect(home.contains("href=\"\(stylePath)\""))
     #expect(post.contains("href=\"../index.html\""))
     #expect(post.contains("src=\"../assets/citta-luna-1.png\""))
     #expect(post.contains("<blockquote><p class=\"align-center\">"))
@@ -75,8 +78,10 @@ import UniformTypeIdentifiers
         return BlogPost(saved: DreamEntry(id: UUID(), dream: dream, revision: 1), including: [])
     }
     let site = try BlogRenderer.render(title: "🌙", posts: posts, language: .english, limits: .defaults)
-    #expect(Set(site.files.keys) == ["index.html", "styles/site.css", "posts/luna.html", "posts/luna-2.html",
-                                    "posts/luna-3.html", "posts/dream.html", BlogSite.logoPath])
+    let logoPath = try #require(site.logoPath)
+    let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
+    #expect(Set(site.files.keys) == ["index.html", stylePath, "posts/luna.html", "posts/luna-2.html",
+                                    "posts/luna-3.html", "posts/dream.html", logoPath])
     #expect(site.folderName == "dream-atlas-blog")
     let post = try html(site, at: "posts/dream.html")
     #expect(post.contains("<html lang=\"en\">"))
@@ -97,12 +102,15 @@ import UniformTypeIdentifiers
 
     let site = try BlogRenderer.render(title: "Reading room", posts: posts, language: .english, limits: .defaults)
     let home = try html(site, at: "index.html")
-    let logo = try #require(site.files[BlogSite.logoPath])
+    let logoPath = try #require(site.logoPath)
+    let logo = try #require(site.files[logoPath])
     #expect(logo.format == .png)
+    let fingerprint = SHA256.hash(data: logo.data).prefix(8).map { String(format: "%02x", $0) }.joined()
+    #expect(logoPath == "assets/dream-atlas-logo-\(fingerprint).png")
     let source = try #require(CGImageSourceCreateWithData(logo.data as CFData, nil))
     let pixels = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
     #expect(pixels.width == 510 && pixels.height == 523)
-    let logoTag = try #require(home.range(of: "<img class=\"masthead-logo\" src=\"\(BlogSite.logoPath)\" alt=\"\">"))
+    let logoTag = try #require(home.range(of: "<img class=\"masthead-logo\" src=\"\(logoPath)\" alt=\"\">"))
     let title = try #require(home.range(of: "<h1>Reading room</h1>"))
     #expect(logoTag.lowerBound < title.lowerBound)
     let featured = try #require(home.range(of: "<article class=\"card featured\">"))
@@ -115,6 +123,24 @@ import UniformTypeIdentifiers
     #expect(home.components(separatedBy: "class=\"card-media\"").count == 4)
     #expect(home.components(separatedBy: "class=\"cover\"").count == 2)
     #expect(home.contains("src=\"assets/older-1.png\""))
+}
+
+@Test func storyFiguresWrapOnTheChosenSideAndKeepCaptions() throws {
+    let right = DreamImage(data: try picture(.png), caption: "Didascalia & foto")
+    let left = DreamImage(data: try picture(.png))
+    let runs: [StoryRun] = [
+        .image(right.id), .text("\nAccanto alla prima foto", StoryStyle()),
+        .image(left.id), .text("\nAccanto alla seconda foto", StoryStyle())
+    ]
+    let draft = DreamDraft(title: "Foto affiancate", images: [right, left],
+                           richStory: StoryDocument(runs: runs, imagePlacements: [right.id: .right, left.id: .left]))
+    let story = BlogPost(saved: DreamEntry(id: UUID(), dream: draft, revision: 1), including: [right.id, left.id])
+    let site = try BlogRenderer.render(title: "Dream Atlas", posts: [story], language: .italian, limits: .defaults)
+    let article = try html(site, at: "posts/foto-affiancate.html")
+    #expect(article.contains("<figure class=\"figure-right\"><img"))
+    #expect(article.contains("<figure class=\"figure-left\"><img"))
+    #expect(article.contains("<figcaption>Didascalia &amp; foto</figcaption>"))
+    #expect(!article.contains("class=\"blank\""))
 }
 
 @Test(arguments: [UTType.jpeg, .png])
@@ -155,7 +181,8 @@ func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
 
 @Test func previewServesOnlyExactKnownLocalFilesAndAllowsNoteFragments() throws {
     let site = try renderSample()
-    for path in ["index.html", "posts/synthetic.html#note-1", "styles/site.css"] {
+    let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
+    for path in ["index.html", "posts/synthetic.html#note-1", stylePath] {
         let url = try #require(URL(string: "dream-atlas-blog://edition/\(path)"))
         #expect(site.previewFile(at: url) != nil)
     }

@@ -14,6 +14,7 @@ package struct StorySelection: Equatable {
 package final class StoryTextController: NSObject, NSTextViewDelegate {
     private let limits: StoryLimits
     private weak var view: StoryTextView?
+    private var storage: NSTextStorage?
     private var renumbering = false
     package var changed: ((StoryDocument, [DreamImage]) -> Void)?
     package var selectionChanged: ((StorySelection) -> Void)?
@@ -27,7 +28,14 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
-        let text = StoryTextView(frame: scroll.contentView.bounds)
+        let storage = NSTextStorage()
+        self.storage = storage
+        let layout = NSLayoutManager()
+        let container = StoryTextContainer(size: NSSize(width: scroll.contentView.bounds.width,
+                                                         height: .greatestFiniteMagnitude))
+        layout.addTextContainer(container)
+        storage.addLayoutManager(layout)
+        let text = StoryTextView(frame: scroll.contentView.bounds, textContainer: container)
         text.isRichText = true
         text.importsGraphics = false
         text.allowsUndo = editable
@@ -52,6 +60,7 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
         text.delegate = self
         scroll.documentView = text
         view = text
+        text.refreshImageLayout()
         return scroll
     }
 
@@ -103,22 +112,40 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
         replace(NSRange(location: offset, length: 0), with: imageRun, caret: offset + imageRun.length)
     }
 
+    package func setPlacement(_ placement: StoryImagePlacement, of image: DreamImage) {
+        guard let storage = view?.textStorage, let anchor = imageAnchor(image.id, in: storage),
+              placement != anchor.placement else { return }
+        replace(anchor.range, with: StoryPresentation.imageRun(image, placement: placement, limits: limits),
+                caret: NSMaxRange(anchor.range))
+    }
+
     package func moveImage(_ image: DreamImage, to location: Int) {
-        guard let view, let storage = view.textStorage,
-              let old = range(in: storage, matching: { if case let .image(item) = $0 { item.id == image.id } else { false } }),
-              !NSLocationInRange(location, old), NSMaxRange(old) != location else { return }
+        guard let storage = view?.textStorage, let anchor = imageAnchor(image.id, in: storage) else { return }
+        let old = anchor.range
+        guard !NSLocationInRange(location, old), NSMaxRange(old) != location else { return }
         let relocated = NSMutableAttributedString(attributedString: storage)
         let offset = min(max(0, location - (location > old.location ? old.length : 0)), storage.length - old.length)
         relocated.deleteCharacters(in: old)
-        let run = imageInsertion(image, at: offset, in: relocated)
+        let run = imageInsertion(image, at: offset, in: relocated, placement: anchor.placement)
         relocated.insert(run, at: offset)
         replace(NSRange(location: 0, length: storage.length), with: relocated, caret: offset + run.length)
     }
 
     package func updateImage(_ image: DreamImage) {
-        guard let view, let storage = view.textStorage,
-              let old = range(in: storage, matching: { if case let .image(item) = $0 { item.id == image.id } else { false } }) else { return }
-        replace(old, with: StoryPresentation.imageRun(image, limits: limits), caret: NSMaxRange(old))
+        guard let storage = view?.textStorage, let anchor = imageAnchor(image.id, in: storage) else { return }
+        replace(anchor.range, with: StoryPresentation.imageRun(image, placement: anchor.placement, limits: limits),
+                caret: NSMaxRange(anchor.range))
+    }
+
+    private func imageAnchor(_ id: UUID, in storage: NSAttributedString)
+        -> (range: NSRange, placement: StoryImagePlacement)? {
+        var placement = StoryImagePlacement.block
+        guard let anchor = range(in: storage, matching: { item in
+            guard case let .image(image, value) = item, image.id == id else { return false }
+            placement = value
+            return true
+        }) else { return nil }
+        return (anchor, placement)
     }
 
     package func setNote(_ note: StoryNote, at location: Int) {
@@ -131,12 +158,14 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
     package func textDidChange(_ notification: Notification) {
         guard !renumbering, let storage = view?.textStorage else { return }
         renumberNotes(in: storage)
+        view?.refreshImageLayout()
         let result = StoryPresentation.read(storage)
         changed?(result.story, result.images)
         publishSelection()
     }
 
     package func textViewDidChangeSelection(_ notification: Notification) {
+        view?.needsDisplay = true
         if let view, view.typingAttributes[.storyItem] != nil {
             var style = StoryPresentation.style(from: view.typingAttributes)
             style.link = nil
@@ -185,14 +214,15 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
         publishSelection()
     }
 
-    private func imageInsertion(_ image: DreamImage, at offset: Int, in document: NSAttributedString) -> NSAttributedString {
+    private func imageInsertion(_ image: DreamImage, at offset: Int, in document: NSAttributedString,
+                                placement: StoryImagePlacement = .block) -> NSAttributedString {
         let string = document.string as NSString
         let attributes = StoryPresentation.attributes(StoryStyle(), limits: limits)
         let inserted = NSMutableAttributedString()
         if offset > 0 && !isLineBreak(string.character(at: offset - 1)) {
             inserted.append(NSAttributedString(string: "\n", attributes: attributes))
         }
-        inserted.append(StoryPresentation.imageRun(image, limits: limits))
+        inserted.append(StoryPresentation.imageRun(image, placement: placement, limits: limits))
         if offset == string.length || !isLineBreak(string.character(at: offset)) {
             inserted.append(NSAttributedString(string: "\n", attributes: attributes))
         }

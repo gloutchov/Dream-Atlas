@@ -21,14 +21,18 @@ private final class StoryStyleValue: NSObject {
 }
 
 enum StoryItem {
-    case image(DreamImage)
+    case image(DreamImage, StoryImagePlacement)
     case note(StoryNote)
 }
 
 final class StoryItemValue: NSObject {
     let item: StoryItem
+    let floatingImage: NSImage?
 
-    init(_ item: StoryItem) { self.item = item }
+    init(_ item: StoryItem, floatingImage: NSImage? = nil) {
+        self.item = item
+        self.floatingImage = floatingImage
+    }
 }
 
 @MainActor
@@ -87,7 +91,9 @@ enum StoryPresentation {
             case let .text(value, style):
                 output.append(NSAttributedString(string: value, attributes: attributes(style, limits: limits)))
             case let .image(id):
-                if let image = images[id] { output.append(imageRun(image, limits: limits)) }
+                if let image = images[id] {
+                    output.append(imageRun(image, placement: draft.story.placement(of: id), limits: limits))
+                }
             case let .note(note):
                 number += 1
                 output.append(noteRun(note, number: number, limits: limits))
@@ -99,14 +105,16 @@ enum StoryPresentation {
     static func read(_ source: NSAttributedString) -> (story: StoryDocument, images: [DreamImage]) {
         var runs: [StoryRun] = []
         var images: [DreamImage] = []
+        var placements: [UUID: StoryImagePlacement] = [:]
         var seenImages: Set<UUID> = []
         var seenNotes: Set<UUID> = []
         let string = source.string as NSString
         source.enumerateAttributes(in: NSRange(location: 0, length: source.length)) { attributes, range, _ in
             if let value = attributes[.storyItem] as? StoryItemValue {
                 switch value.item {
-                case let .image(image) where seenImages.insert(image.id).inserted:
+                case let .image(image, placement) where seenImages.insert(image.id).inserted:
                     images.append(image)
+                    if placement != .block { placements[image.id] = placement }
                     runs.append(.image(image.id))
                 case let .note(note) where seenNotes.insert(note.id).inserted:
                     runs.append(.note(note))
@@ -122,35 +130,48 @@ enum StoryPresentation {
                 }
             }
         }
-        return (StoryDocument(runs: runs), images)
+        return (StoryDocument(runs: runs, imagePlacements: placements), images)
     }
 
-    static func imageRun(_ image: DreamImage, limits: StoryLimits) -> NSAttributedString {
+    static func imageRun(_ image: DreamImage, placement: StoryImagePlacement = .block,
+                         limits: StoryLimits) -> NSAttributedString {
         let attachment = NSTextAttachment()
-        if let original = NSImage(data: image.data) {
-            let fitted = imageSize(original.size, width: 240, height: 245)
-            let displayWidth = image.caption.isEmpty ? fitted.width : max(fitted.width, 200)
-            let caption = NSAttributedString(string: image.caption, attributes: [
-                .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor
-            ])
-            let captionHeight = image.caption.isEmpty ? 0 : ceil(caption.boundingRect(
-                with: NSSize(width: displayWidth, height: .greatestFiniteMagnitude),
-                options: [.usesLineFragmentOrigin, .usesFontLeading]
-            ).height) + 6
-            let displaySize = NSSize(width: displayWidth, height: fitted.height + captionHeight)
-            let display = NSImage(size: displaySize, flipped: true) { _ in
-                original.draw(in: NSRect(origin: .zero, size: fitted), from: .zero, operation: .sourceOver,
-                              fraction: 1, respectFlipped: true, hints: nil)
-                if captionHeight > 0 {
-                    caption.draw(with: NSRect(x: 0, y: fitted.height + 5, width: displayWidth, height: captionHeight),
-                                 options: [.usesLineFragmentOrigin, .usesFontLeading])
-                }
-                return true
+        let original = NSImage(data: image.data)
+        if let original {
+            let display: NSImage
+            if placement == .block {
+                display = captionedImage(original, caption: image.caption, width: 240, height: 245)
+            } else {
+                display = NSImage(size: NSSize(width: 1, height: 1), flipped: true) { _ in true }
             }
             if !image.caption.isEmpty { display.accessibilityDescription = image.caption }
             attachment.attachmentCell = NSTextAttachmentCell(imageCell: display)
         }
-        return objectRun(attachment, item: .image(image), limits: limits)
+        let item = StoryItemValue(.image(image, placement), floatingImage: placement == .block ? nil : original)
+        return objectRun(attachment, item: item, limits: limits)
+    }
+
+    static func captionedImage(_ original: NSImage, caption text: String, width: CGFloat,
+                              height: CGFloat) -> NSImage {
+        let fitted = imageSize(original.size, width: width, height: height)
+        let displayWidth = text.isEmpty ? fitted.width : max(fitted.width, min(200, width))
+        let caption = NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor
+        ])
+        let options: NSString.DrawingOptions = [.usesLineFragmentOrigin, .usesFontLeading]
+        let captionHeight = text.isEmpty ? 0 : ceil(caption.boundingRect(
+            with: NSSize(width: displayWidth, height: .greatestFiniteMagnitude), options: options
+        ).height) + 6
+        let displaySize = NSSize(width: displayWidth, height: fitted.height + captionHeight)
+        return NSImage(size: displaySize, flipped: true) { _ in
+            original.draw(in: NSRect(origin: .zero, size: fitted), from: .zero, operation: .sourceOver,
+                          fraction: 1, respectFlipped: true, hints: nil)
+            if captionHeight > 0 {
+                caption.draw(with: NSRect(x: 0, y: fitted.height + 5, width: displayWidth, height: captionHeight),
+                             options: options)
+            }
+            return true
+        }
     }
 
     static func noteRun(_ note: StoryNote, number: Int, limits: StoryLimits) -> NSAttributedString {
@@ -165,7 +186,7 @@ enum StoryPresentation {
         }
         display.accessibilityDescription = String(number)
         attachment.attachmentCell = NSTextAttachmentCell(imageCell: display)
-        let output = NSMutableAttributedString(attributedString: objectRun(attachment, item: .note(note), limits: limits))
+        let output = NSMutableAttributedString(attributedString: objectRun(attachment, item: StoryItemValue(.note(note)), limits: limits))
         output.addAttribute(.storyNumber, value: number, range: NSRange(location: 0, length: 1))
         return output
     }
@@ -176,10 +197,10 @@ enum StoryPresentation {
         return CGSize(width: max(1, size.width * scale), height: max(1, size.height * scale))
     }
 
-    private static func objectRun(_ attachment: NSTextAttachment, item: StoryItem, limits: StoryLimits) -> NSAttributedString {
+    private static func objectRun(_ attachment: NSTextAttachment, item: StoryItemValue, limits: StoryLimits) -> NSAttributedString {
         let output = NSMutableAttributedString(attachment: attachment)
         var attrs = attributes(StoryStyle(), limits: limits)
-        attrs[.storyItem] = StoryItemValue(item)
+        attrs[.storyItem] = item
         output.addAttributes(attrs, range: NSRange(location: 0, length: 1))
         return output
     }

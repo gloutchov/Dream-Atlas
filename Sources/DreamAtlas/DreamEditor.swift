@@ -51,7 +51,8 @@ struct DreamEditor: View {
                         .environment(\.timeZone, .gmt)
                     StoryToolbar(
                         controller: controller, selection: selection, size: limits.story.defaultFontSize,
-                        images: draft.images, canInsertImage: draft.images.count < limits.images.count && imageRequest == nil,
+                        images: draft.images, story: draft.story,
+                        canInsertImage: draft.images.count < limits.images.count && imageRequest == nil,
                         canInsertNote: draft.story.notes.count < limits.story.noteCount, language: language,
                         addImage: {
                             imageLocation = controller.selection.range.location

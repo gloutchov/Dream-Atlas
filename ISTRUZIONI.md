@@ -30,7 +30,8 @@ L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi sc
 
 - Scrivi `#casa` nel **Racconto** per vederlo comparire sotto **Tag**. Con **Aggiungi tag** puoi aggiungere un tag senza modificare il testo. Usa il pulsante di rimozione accanto a un tag per toglierlo dal sogno. Se compare nel racconto, il testo rimane intatto e il tag resta escluso finché non lo aggiungi di nuovo. Salva per conservare le modifiche.
 - Scrivi un solo hashtag, per esempio `#casa`, in **Cerca testo o #tag** per filtrare il diario per il tag intero. I tag usano fino a 48 caratteri tra lettere Unicode, numeri e trattini bassi. `#CASA` e `#casa` coincidono, mentre `#città` e `#citta` sono distinti.
-- Posiziona il cursore e usa **Immagine → Inserisci immagine…** per scegliere un JPEG o PNG statico. Sotto il nome dell’immagine puoi scegliere **Modifica didascalia** o **Sposta al cursore**. Per rimuoverla, selezionala nel testo e premi Canc. Le modifiche diventano definitive con **Salva**. Le immagini delle versioni precedenti appaiono in fondo al racconto, nell’ordine in cui erano state inserite. Il diario conserva una copia ridimensionata.
+- Posiziona il cursore e usa **Immagine → Inserisci immagine…** per scegliere un JPEG o PNG statico. Sotto il nome dell’immagine puoi scegliere **Modifica didascalia** o **Sposta al cursore**.
+- Apri **Immagine → nome dell’immagine → Disposizione**. Scegli **Immagine a sinistra** o **Immagine a destra** per far scorrere il testo di fianco e poi a tutta larghezza sotto la foto. Usa **Su una riga separata** per l’impaginazione a blocchi. Per rimuoverla, selezionala nel testo e premi Canc. Le modifiche diventano definitive con **Salva**. Le immagini delle versioni precedenti appaiono in fondo al racconto, nell’ordine in cui erano state inserite. Il diario conserva una copia ridimensionata.
 
 ## 6. Mappa delle correlazioni
 
@@ -43,12 +44,12 @@ La mappa usa i tag salvati. Per esempio, con «La casa sull’acqua» e «Il cor
 
 ## 7. PDF e stampa
 
-Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…** permette di scegliere dove salvare il file. **Stampa…** oppure `⌘P` apre il pannello di stampa di macOS. PDF e stampa usano la stessa impaginazione, con immagini e didascalie al loro posto e note a piè di pagina. Una nota lunga può continuare sulle pagine successive. I link web nel PDF restano cliccabili.
+Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…** permette di scegliere dove salvare il file. **Stampa…** oppure `⌘P` apre il pannello di stampa di macOS. PDF e stampa usano la stessa impaginazione. Ogni immagine e la sua didascalia occupano un blocco separato. Le note sono a piè di pagina. Una nota lunga può continuare sulle pagine successive. I link web nel PDF restano cliccabili.
 
 ## 8. Blog statico
 
 1. Apri **Blog** dalla barra degli strumenti del diario. Inserisci il **Titolo del sito** e seleziona i racconti sotto **Sogni salvati**. Viene usata l’ultima versione salvata di ogni sogno.
-2. Sotto ogni racconto selezionato, spunta le singole immagini che vuoi includere. All’apertura tutte le caselle sono vuote. Il sito riprende la formattazione del racconto e include i richiami alle note, con le note al fondo della pagina.
+2. Sotto ogni racconto selezionato, spunta le singole immagini che vuoi includere. All’apertura tutte le caselle sono vuote. Il sito riprende la formattazione del racconto e include i richiami alle note, con le note al fondo della pagina. Su schermi larghi il testo affianca le immagini secondo la disposizione salvata. Su schermi stretti le immagini sono su righe separate.
 3. Premi **Genera anteprima**. Nella home il logo è a sinistra del titolo e il sogno con la data più recente ha un riquadro più grande. Gli altri riquadri hanno le stesse dimensioni, anche quando manca la foto. Apri ogni racconto per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima. Se l’anteprima segnala un errore, premi **Pagina iniziale** per ricaricarla.
 4. Premi **Esporta sito…**, scegli una cartella e conferma con **Esporta qui**. L’app crea una nuova sottocartella e aggiunge un suffisso al nome se esiste già. Usa **Mostra nel Finder** e apri `index.html` in un browser. Mantieni insieme tutte le cartelle e i file del sito. La grafica segue il tema del sistema o del browser e si adatta anche agli schermi piccoli.
 
@@ -61,7 +62,7 @@ Per abilitare la pubblicazione, configura `pagesDestination` con i dati del tuo 
 1. Genera l’anteprima e controlla ogni racconto scelto. Premi **Pubblica su GitHub…** per vedere destinazione ed elenco dei racconti dell’edizione.
 2. Al primo uso, in **Crea un token su GitHub**, limita il token con accesso granulare al repository dedicato al blog. Imposta **Contents** su **Read and write** e **Pages** su **Read-only**. Incolla il token in Dream Atlas e premi **Salva nel Portachiavi**. Il menu **Accesso a GitHub** permette di sostituirlo o rimuoverlo dal Mac. Puoi revocare il token da GitHub.
 3. Premi **Pubblica edizione pubblica** quando hai controllato il contenuto. Ogni edizione sostituisce il contenuto del sito. Le edizioni precedenti possono restare nella cronologia del repository pubblico. Il diario, le bozze e le immagini escluse restano nel Mac.
-4. Se GitHub sta ancora elaborando il sito, premi **Aggiorna stato**. Al termine è disponibile **Apri il blog**. Se il repository è cambiato durante l’operazione, controlla il contenuto pubblicato e genera una nuova anteprima prima di ritentare.
+4. Se GitHub sta ancora elaborando il sito, premi **Aggiorna stato**. Al termine **Apri il blog** carica la home con l’identificativo dell’edizione pubblicata. Se il repository è cambiato durante l’operazione, controlla il contenuto pubblicato e genera una nuova anteprima prima di ritentare.
 
 Il sito usa l’indirizzo predefinito di GitHub Pages e la cartella `/docs` del ramo `main` del repository dedicato. Conserva `.nojekyll` in quella cartella e mantieni i file gestiti a mano fuori da `/docs`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Token GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 

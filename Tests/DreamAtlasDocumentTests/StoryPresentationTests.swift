@@ -76,3 +76,54 @@ import Testing
     #expect(storage.attribute(.storyNumber, at: 0, effectiveRange: nil) as? Int == 1)
     #expect(storage.attribute(.storyNumber, at: 8, effectiveRange: nil) as? Int == 2)
 }
+
+@MainActor @Test(arguments: [StoryImagePlacement.left, .right])
+func textReflowsAroundAPlacedImageAndReturnsToFullWidth(_ placement: StoryImagePlacement) throws {
+    var image = try sampleImage()
+    image.caption = "Immagine di prova"
+    let style = StoryStyle()
+    let text = String(repeating: "Nel sogno cammino tra le nuvole e attraverso un ponte. ", count: 36)
+    let draft = DreamDraft(title: "Un sogno", images: [image],
+                           richStory: StoryDocument(runs: [.image(image.id), .text("\n" + text, style)]))
+    let controller = StoryTextController(limits: .defaults)
+    let scroll = controller.makeView(draft: draft, editable: true, label: "Racconto")
+    scroll.frame.size = CGSize(width: 640, height: 360)
+    let view = try #require(scroll.documentView as? StoryTextView)
+    view.setFrameSize(CGSize(width: 620, height: 340))
+    let storage = try #require(view.textStorage)
+    let layout = try #require(view.layoutManager)
+    let container = try #require(view.textContainer)
+
+    controller.setPlacement(placement, of: image)
+    let picture = try #require(view.imageLayout.pictures.first)
+    #expect(StoryPresentation.read(storage).story.placement(of: image.id) == placement)
+    #expect(StoryPresentation.read(storage).story.plainText == "\n" + text)
+
+    layout.ensureLayout(for: container)
+    var beside: [CGRect] = []
+    var below: [CGRect] = []
+    layout.enumerateLineFragments(forGlyphRange: layout.glyphRange(for: container)) { rect, _, _, glyphs, _ in
+        if glyphs.location < 2 { return }
+        if rect.minY < picture.frame.maxY { beside.append(rect) }
+        else { below.append(rect) }
+    }
+    #expect(beside.count >= 2)
+    if placement == .left {
+        #expect(beside.allSatisfy { $0.minX >= picture.frame.maxX })
+    } else {
+        #expect(beside.allSatisfy { $0.maxX <= picture.frame.minX })
+    }
+    #expect(below.contains { $0.width > picture.frame.width * 2 })
+
+    view.setSelectedRange(NSRange(location: 0, length: 0))
+    view.insertText("Un paragrafo in più.\n", replacementRange: view.selectedRange())
+    let moved = try #require(view.imageLayout.pictures.first)
+    #expect(moved.frame.minY > picture.frame.minY)
+    view.setFrameSize(CGSize(width: 420, height: view.frame.height))
+    let narrow = try #require(view.imageLayout.pictures.first)
+    #expect(narrow.frame.width < picture.frame.width)
+    if placement == .right { #expect(narrow.frame.maxX < picture.frame.maxX) }
+    controller.setPlacement(.block, of: image)
+    #expect(view.imageLayout.pictures.isEmpty && (container as? StoryTextContainer)?.imageExclusions.isEmpty == true)
+    #expect(StoryPresentation.read(storage).story.placement(of: image.id) == .block)
+}

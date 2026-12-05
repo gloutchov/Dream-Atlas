@@ -194,6 +194,7 @@ private func attachmentCount(in directory: URL) throws -> Int {
             let migrated = try store.entry(id: id)
             #expect(migrated.dream == legacy)
             #expect(migrated.dream.story.runs.last == .image(image.id))
+            #expect(migrated.dream.story.placement(of: image.id) == .block)
             var style = StoryStyle()
             style.quote = true
             style.alignment = .center
@@ -201,7 +202,7 @@ private func attachmentCount(in directory: URL) throws -> Int {
             draft.richStory = StoryDocument(runs: [
                 .text("In una #casa.\n", style), .image(image.id),
                 .text("\nPoi mi svegliai.", StoryStyle()), .note(StoryNote(text: "Una nota"))
-            ])
+            ], imagePlacements: [image.id: .right])
             updated = try store.save(draft, replacing: migrated)
             #expect(updated.dream.body == "In una #casa.\n\nPoi mi svegliai.")
             #expect(updated.dream.images == [image])
@@ -209,7 +210,9 @@ private func attachmentCount(in directory: URL) throws -> Int {
             #expect(summaries.first?.tags == ["casa"])
         }
         let reopened = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
-        #expect(try reopened.entry(id: id) == updated)
+        let restored = try reopened.entry(id: id)
+        #expect(restored == updated)
+        #expect(restored.dream.story.placement(of: image.id) == .right)
     }
 }
 

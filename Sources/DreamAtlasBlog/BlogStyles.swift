@@ -85,6 +85,7 @@ time { display: block; color: var(--muted); margin-bottom: .7rem; }
 .article-shell { width: min(100% - 2.5rem, 46rem); }
 .article-header { padding: 2.5rem 0 1.6rem; border-bottom: 1px solid var(--line); margin-bottom: 1.6rem; }
 .article-header h1 { font-size: clamp(2.5rem, 7vw, 4.7rem); }
+.story { display: flow-root; }
 .story p, .notes li { white-space: pre-wrap; }
 .story p { margin: 0 0 .45rem; }
 .story blockquote {
@@ -98,10 +99,13 @@ time { display: block; color: var(--muted); margin-bottom: .7rem; }
 .align-right { text-align: right; }
 .align-justify { text-align: justify; }
 .blank { height: .9rem; }
-figure { margin: 1.55rem 0; }
+figure { clear: both; margin: 1.55rem 0; }
+.figure-left, .figure-right { width: min(38%, 15rem); margin: .25rem 0 .75rem; }
+.figure-left { float: left; margin-right: 1rem; }
+.figure-right { float: right; margin-left: 1rem; }
 figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: .65rem; }
 figcaption { margin-top: .5rem; text-align: center; color: var(--muted); font: .9rem/1.5 system-ui, sans-serif; }
-.notes { margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.notes { clear: both; margin-top: 2.4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .notes ol { padding-inline-start: 1.5rem; font-size: .95rem; }
 .notes li + li { margin-top: .55rem; }
 :target { outline: 2px solid var(--accent); outline-offset: .2em; }
@@ -110,6 +114,7 @@ figcaption { margin-top: .5rem; text-align: center; color: var(--muted); font: .
   .featured .card-media { aspect-ratio: 4/3; }
 }
 @media (max-width: 34rem) {
+  .figure-left, .figure-right { float: none; width: auto; margin: 1.15rem 0; }
   .shell { padding-top: 1.3rem; padding-bottom: 2.5rem; }
   .card-text { padding: 1.1rem; }
 }

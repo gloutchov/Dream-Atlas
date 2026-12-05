@@ -4,6 +4,7 @@ import Foundation
 struct BlogHTML {
     let title: String
     let language: InterfaceLanguage
+    let stylePath: String
 
     private var italian: Bool { language == .italian }
 
@@ -82,7 +83,7 @@ struct BlogHTML {
           <meta name="referrer" content="no-referrer">
           <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; img-src 'self' file: \(BlogSite.previewScheme):; style-src 'self' file: \(BlogSite.previewScheme): 'unsafe-inline'; base-uri 'none'; form-action 'none'">
           <title>\(escape(title))</title>
-          <link rel="stylesheet" href="\(root)styles/site.css">
+          <link rel="stylesheet" href="\(root)\(stylePath)">
         </head>
         <body>
         \(body)

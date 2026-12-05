@@ -41,7 +41,6 @@ package struct BlogFile: Sendable {
 
 package struct BlogSite: Sendable {
     package static let homePath = "index.html"
-    static let logoPath = "assets/dream-atlas-logo.png"
     package static let previewScheme = "dream-atlas-blog"
     package static let previewHost = "edition"
 
@@ -49,12 +48,15 @@ package struct BlogSite: Sendable {
     package let title: String
     package let postTitles: [String]
     let folderName: String
+    let logoPath: String?
 
-    init(files: [String: BlogFile], folderName: String, title: String = "", postTitles: [String] = []) {
+    init(files: [String: BlogFile], folderName: String, title: String = "", postTitles: [String] = [],
+         logoPath: String? = nil) {
         self.files = files
         self.folderName = folderName
         self.title = title
         self.postTitles = postTitles
+        self.logoPath = logoPath
     }
 
     package func previewFile(at url: URL) -> BlogFile? {

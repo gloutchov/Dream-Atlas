@@ -28,7 +28,9 @@ struct BlogStoryHTML {
                 let caption = escape(picture.caption)
                 let label = caption.isEmpty ? (italian ? "Immagine del sogno" : "Dream image") : ""
                 let figcaption = caption.isEmpty ? "" : "<figcaption>\(caption)</figcaption>"
-                blocks.append("<figure><img src=\"../\(picture.path)\" alt=\"\(label)\" loading=\"lazy\">\(figcaption)</figure>")
+                let placement = story.placement(of: id)
+                let attributes = placement == .block ? "" : " class=\"figure-\(placement.rawValue)\""
+                blocks.append("<figure\(attributes)><img src=\"../\(picture.path)\" alt=\"\(label)\" loading=\"lazy\">\(figcaption)</figure>")
             case let .note(note):
                 notes.append(note)
                 let n = notes.count
@@ -43,7 +45,7 @@ struct BlogStoryHTML {
 
     private mutating func finishLine(allowBlank: Bool = false) {
         if line.isEmpty {
-            if allowBlank, blocks.last?.hasPrefix("<figure>") != true, !blocks.isEmpty {
+            if allowBlank, blocks.last?.hasPrefix("<figure") != true, !blocks.isEmpty {
                 blocks.append("<div class=\"blank\" aria-hidden=\"true\"></div>")
             }
         } else {

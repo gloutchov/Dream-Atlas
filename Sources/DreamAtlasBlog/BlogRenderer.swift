@@ -1,3 +1,4 @@
+import CryptoKit
 import DreamAtlasBranding
 import DreamAtlasCore
 import Foundation
@@ -14,16 +15,21 @@ package enum BlogRenderer {
         guard posts.count <= limits.postCount else { throw BlogError.tooManyPosts }
 
         var files = SiteFiles(byteLimit: limits.siteBytes)
-        try files.add("styles/site.css", text: blogCSS, format: .css)
+        let css = Data(blogCSS.utf8)
+        let stylePath = "styles/site-\(fingerprint(css)).css"
+        try files.add(stylePath, file: BlogFile(format: .css, data: css))
+        var logoPath: String?
         if let source = DreamAtlasArtwork.logo {
             let logo: Data
             do { logo = try DreamImageImporter.publicDerivative(of: source) }
             catch { throw BlogError.invalidImage }
-            try files.add(BlogSite.logoPath, file: BlogFile(format: .png, data: logo))
+            let path = "assets/dream-atlas-logo-\(fingerprint(logo)).png"
+            try files.add(path, file: BlogFile(format: .png, data: logo))
+            logoPath = path
         }
         var usedSlugs: Set<String> = []
         var cards: [String] = []
-        let html = BlogHTML(title: title, language: language)
+        let html = BlogHTML(title: title, language: language, stylePath: stylePath)
         let newestFirst = posts.sorted { $0.date > $1.date }
         for (index, post) in newestFirst.enumerated() {
             try Task.checkCancellation()
@@ -56,11 +62,14 @@ package enum BlogRenderer {
             }.first
             cards.append(html.card(post, path: path, cover: cover, featured: index == 0))
         }
-        let logoPath = files.contents[BlogSite.logoPath] == nil ? nil : BlogSite.logoPath
         let featured = cards.removeFirst()
         try files.add(BlogSite.homePath, text: html.home(featured: featured, cards: cards, logoPath: logoPath), format: .html)
         return BlogSite(files: files.contents, folderName: BlogPath.slug(title, fallback: "dream-atlas") + "-blog",
-                        title: title, postTitles: newestFirst.map(\.title))
+                        title: title, postTitles: newestFirst.map(\.title), logoPath: logoPath)
+    }
+
+    private static func fingerprint(_ data: Data) -> String {
+        SHA256.hash(data: data).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 }
 

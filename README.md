@@ -12,7 +12,7 @@ Servono macOS 14 o successivo e una toolchain Xcode con Swift 6. Dalla root del 
 open "$(bash scripts/build-app.sh)"
 ```
 
-Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e premi **Modifica**. La barra di formattazione contiene citazioni, link, immagini e note. Dopo **Salva**, usa **Esporta o stampa** per creare una copia impaginata. Cerca `#casa` per filtrare il diario e apri **Mappa** per esplorare i collegamenti. In **Blog** seleziona i sogni salvati e le immagini, poi usa **Genera anteprima** ed **Esporta sito…**. **Dream Atlas → Impostazioni** conserva lingua e tema fra gli avvii. I valori iniziali e i limiti si configurano in `config/app.config.json` prima della build.
+Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e premi **Modifica**. La barra di formattazione contiene citazioni, link, immagini e note. Dal menu dell’immagine, **Disposizione** permette di affiancarle al testo a sinistra o a destra. Dopo **Salva**, usa **Esporta o stampa** per creare una copia impaginata. Cerca `#casa` per filtrare il diario e apri **Mappa** per esplorare i collegamenti. In **Blog** seleziona i sogni salvati e le immagini, poi usa **Genera anteprima** ed **Esporta sito…**. **Dream Atlas → Impostazioni** conserva lingua e tema fra gli avvii. I valori iniziali e i limiti si configurano in `config/app.config.json` prima della build.
 
 ### Sviluppo e distribuzione
 
@@ -36,7 +36,7 @@ You need macOS 14 or later and an Xcode toolchain with Swift 6. From the project
 open "$(bash scripts/build-app.sh)"
 ```
 
-Choose **New Dream** to write a story or select a saved one and click **Edit**. The formatting toolbar includes quotes, links, images and footnotes. After clicking **Save**, use **Export or Print** to create a paginated copy. Search for `#casa` to filter the journal and open **Map** to explore connections. In **Blog**, choose saved dreams and images, then use **Generate preview** and **Export site…**. **Dream Atlas → Settings** keeps language and appearance preferences across launches. Set defaults and limits in `config/app.config.json` before building.
+Choose **New Dream** to write a story or select a saved one and click **Edit**. The formatting toolbar includes quotes, links, images and footnotes. Use **Layout** in an image’s menu to wrap text beside it. After clicking **Save**, use **Export or Print** to create a paginated copy. Search for `#casa` to filter the journal and open **Map** to explore connections. In **Blog**, choose saved dreams and images, then use **Generate preview** and **Export site…**. **Dream Atlas → Settings** keeps language and appearance preferences across launches. Set defaults and limits in `config/app.config.json` before building.
 
 ### Development and distribution
 

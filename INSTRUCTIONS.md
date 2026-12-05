@@ -30,7 +30,8 @@ The app opens the journal window. In **Dream Atlas → Settings**, choose a **La
 
 - Type `#casa` in the **Story** field to see it appear under **Tags**. Use **Add Tag** to add a tag without changing the story. Use the remove button beside a tag to remove it from the dream. If it appears in the story, the text stays intact and the tag stays hidden until you add it again. Save to keep the changes.
 - Enter a single hashtag such as `#casa` in **Find text or #tag** to filter the journal by that exact tag. Tags use up to 48 characters made of Unicode letters, numbers and underscores. `#CASA` and `#casa` are equivalent. `#città` and `#citta` are distinct.
-- Put the cursor where the image belongs and use **Image → Insert Image…** to choose a static JPEG or PNG. Under the image’s name, choose **Edit Caption** or **Move to Cursor**. To remove it, select the image in the story and press Delete. Click **Save** to keep your changes. Images from earlier versions appear at the end of the story in their original order. The journal stores a resized copy.
+- Put the cursor where the image belongs and use **Image → Insert Image…** to choose a static JPEG or PNG. Under the image’s name, choose **Edit Caption** or **Move to Cursor**.
+- Open **Image → image name → Layout**. Choose **Image on the Left** or **Image on the Right** to wrap text beside the photo and resume full width below it. Use **On a Separate Line** for a block layout. To remove it, select the image in the story and press Delete. Click **Save** to keep your changes. Images from earlier versions appear at the end of the story in their original order. The journal stores a resized copy.
 
 ## 6. Correlation map
 
@@ -43,12 +44,12 @@ The map uses saved tags. For example, if “The City on the Water” and “The 
 
 ## 7. PDF and printing
 
-Open the saved dream in the reading view and choose **Export or Print**. Use **Export PDF…** to choose where to save the file. **Print…** or `⌘P` opens the macOS print panel. PDF and print share a layout, keep images and captions in place, and place notes at the bottom of their pages. A long note can continue on later pages. Web links in the PDF remain clickable.
+Open the saved dream in the reading view and choose **Export or Print**. Use **Export PDF…** to choose where to save the file. **Print…** or `⌘P` opens the macOS print panel. PDF and print share a layout. Each image and caption uses a separate block. Footnotes appear at the bottom of their pages. A long note can continue on later pages. Web links in the PDF remain clickable.
 
 ## 8. Static blog
 
 1. Open **Blog** from the journal toolbar. Enter the **Site title** and select stories under **Saved dreams**. The blog uses the latest saved version of each dream.
-2. Under each selected story, check the individual images you want to include. All boxes start unchecked. The site preserves story formatting and links to footnotes at the bottom of the story page.
+2. Under each selected story, check the individual images you want to include. All boxes start unchecked. The site preserves story formatting and links to footnotes at the bottom of the story page. On wide screens, text wraps around images according to the saved layout. On narrow screens, images appear on separate lines.
 3. Click **Generate preview**. On the home page, the logo sits to the left of the title and the dream with the latest date has a larger card. The other cards are the same size, including stories without a photo. Open each story to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. External web links open in the exported site. If you change the title or selection, generate a fresh preview. If the preview reports an error, click **Home page** to reload it.
 4. Click **Export site…**, choose a folder, and confirm with **Export here**. The app creates a new subfolder and adds a suffix if the name is taken. Use **Show in Finder** and open `index.html` in a browser. Keep the site files and folders together. The design follows the system or browser theme and adapts to small screens.
 
@@ -61,7 +62,7 @@ To enable publishing, set `pagesDestination` to your repository details before b
 1. Generate the preview and review every selected story. Click **Publish on GitHub…** to see the destination and the list of stories in the edition.
 2. On first use, go to **Create a token on GitHub** and restrict the fine-grained token to the dedicated blog repository. Set **Contents** to **Read and write** and **Pages** to **Read-only**. Paste the token into Dream Atlas and click **Save in Keychain**. The **GitHub access** menu lets you replace it or remove it from this Mac. You can revoke the token on GitHub.
 3. Click **Publish public edition** once you have reviewed the content. Each edition replaces the site content. Previous editions may remain in the public repository’s history. The journal, drafts and excluded images stay on the Mac.
-4. If GitHub is still building the site, click **Refresh status**. **Open blog** becomes available when the build finishes. If the repository changed during publishing, check the deployed content and generate a fresh preview before retrying.
+4. If GitHub is still building the site, click **Refresh status**. When the build finishes, **Open blog** loads the home page with the published edition identifier. If the repository changed during publishing, check the deployed content and generate a fresh preview before retrying.
 
 The site uses the default GitHub Pages address and the `/docs` folder of the dedicated repository’s `main` branch. Keep `.nojekyll` in that folder and keep manually maintained files outside `/docs`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 

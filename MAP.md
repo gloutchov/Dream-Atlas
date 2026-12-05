@@ -10,7 +10,7 @@ Dream-Atlas/
 |   |   `-- Blog*.swift     # Selezione, anteprima WebKit, export e pubblicazione
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
-|   |-- DreamAtlasDocument/  # Editor AppKit (StoryTextController), resa, impaginazione e stampa PDF
+|   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
 |   |-- DreamAtlasPages/     # Client GitHub, token nel Portachiavi e stato Pages
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- Tests/
@@ -45,7 +45,7 @@ Dream-Atlas/
 |   |   `-- Blog*.swift     # Selection, WebKit preview, export and publishing
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
-|   |-- DreamAtlasDocument/  # AppKit editor (StoryTextController), rendering, pagination and PDF printing
+|   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
 |   |-- DreamAtlasPages/     # GitHub client, Keychain token and Pages status
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- Tests/

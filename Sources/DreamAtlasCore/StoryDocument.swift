@@ -4,6 +4,10 @@ public enum StoryAlignment: String, CaseIterable, Codable, Sendable {
     case left, center, right, justified
 }
 
+public enum StoryImagePlacement: String, CaseIterable, Codable, Sendable {
+    case block, left, right
+}
+
 public enum StoryBaseline: String, Codable, Sendable {
     case normal, superscript, subscriptText
 }
@@ -42,9 +46,16 @@ public enum StoryRun: Codable, Equatable, Sendable {
 public struct StoryDocument: Codable, Equatable, Sendable {
     private(set) public var version = 1
     public let runs: [StoryRun]
+    private let imagePlacements: [UUID: StoryImagePlacement]?
 
-    public init(runs: [StoryRun]) {
+    public init(runs: [StoryRun], imagePlacements: [UUID: StoryImagePlacement] = [:]) {
         self.runs = runs
+        let positioned = imagePlacements.filter { $0.value != .block }
+        self.imagePlacements = positioned.isEmpty ? nil : positioned
+    }
+
+    public func placement(of imageID: UUID) -> StoryImagePlacement {
+        imagePlacements?[imageID] ?? .block
     }
 
     public static func legacy(body: String, images: [DreamImage]) -> Self {
@@ -87,7 +98,8 @@ public struct StoryDocument: Codable, Equatable, Sendable {
                       note.text.utf8.count <= limits.noteBytes else { throw JournalError.invalidNote }
             }
         }
-        guard imageIDs == Set(images.map(\.id)) else { throw JournalError.invalidStory }
+        guard imageIDs == Set(images.map(\.id)),
+              imagePlacements?.keys.allSatisfy(imageIDs.contains) != false else { throw JournalError.invalidStory }
         guard noteIDs.count <= limits.noteCount else { throw JournalError.tooManyNotes }
     }
 

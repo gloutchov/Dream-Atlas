@@ -10,6 +10,12 @@ package enum PagesProgress: Equatable, Sendable {
 package struct PagesReceipt: Equatable, Sendable {
     package let url: URL
     package let commit: String
+
+    package var editionURL: URL {
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "edition", value: commit)]
+        return components?.url ?? url
+    }
 }
 
 package enum PagesBuildStatus: Equatable, Sendable {
@@ -174,7 +180,12 @@ package struct PagesPublisher: Sendable {
     private static func validFilePath(_ path: String) -> Bool {
         if path == BlogSite.homePath || path == "styles/site.css" { return true }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
-        guard parts.count == 2, ["assets", "posts"].contains(parts[0]) else { return false }
+        guard parts.count == 2 else { return false }
+        if parts[0] == "styles", parts[1].hasPrefix("site-"), parts[1].hasSuffix(".css") {
+            let hash = parts[1].dropFirst(5).dropLast(4)
+            return hash.count == 16 && hash.allSatisfy { "0123456789abcdef".contains($0) }
+        }
+        guard ["assets", "posts"].contains(parts[0]) else { return false }
         let leaf = parts[1].split(separator: ".", omittingEmptySubsequences: false)
         guard leaf.count == 2, let slug = leaf.first, !slug.isEmpty, slug.utf8.count <= 100,
               slug.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return false }
