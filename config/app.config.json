@@ -5,6 +5,16 @@
     "titleCharacters": 160,
     "bodyBytes": 262144,
     "tagEditsPerDream": 128,
+    "story": {
+      "documentBytes": 4194304,
+      "noteBytes": 16384,
+      "noteCount": 128,
+      "defaultFontSize": 15,
+      "textInset": 16,
+      "printMargin": 48,
+      "paperWidth": 595.28,
+      "paperHeight": 841.89
+    },
     "images": {
       "count": 8,
       "bytes": 8388608,

@@ -4,6 +4,7 @@ import Observation
 public enum JournalError: Error, Equatable {
     case emptyTitle, titleTooLong, bodyTooLong, archiveUnavailable, archiveInUse, saveFailed, deleteFailed, entryChanged
     case openFailed, invalidTag, tooManyTagEdits, imageUnreadable, invalidImage, imageTooLarge, tooManyImages, captionTooLong
+    case invalidStory, storyTooLarge, invalidLink, invalidNote, tooManyNotes, exportFailed
 }
 
 @MainActor
@@ -21,6 +22,7 @@ public final class JournalSession {
     public private(set) var draft: DreamDraft?
     public private(set) var issue: JournalError?
     public private(set) var editorID = UUID()
+    public private(set) var isEditing = false
     public let limits: JournalLimits
 
     private let store: any DreamStore
@@ -38,7 +40,7 @@ public final class JournalSession {
         do {
             let entry = try store.entry(id: id)
             editorID = UUID()
-            edit(entry.dream, selectedEntry: entry)
+            display(entry, editing: false)
         } catch {
             issue = (error as? JournalError) ?? .openFailed
         }
@@ -46,22 +48,36 @@ public final class JournalSession {
 
     public func newDream() {
         editorID = UUID()
-        edit(DreamDraft(), selectedEntry: nil)
+        display(nil, editing: true)
+    }
+
+    public func beginEditing() {
+        guard let selectedEntry, !isEditing else { return }
+        editorID = UUID()
+        display(selectedEntry, editing: true)
+    }
+
+    public func cancelEditing() {
+        guard isEditing else { return }
+        editorID = UUID()
+        display(selectedEntry, editing: false)
     }
 
     public func update(_ draft: DreamDraft) {
+        guard isEditing else { return }
         self.draft = draft
         issue = nil
     }
 
     public func save() {
-        guard let draft else { return }
+        guard isEditing, let draft else { return }
         do {
             let saved = try store.save(draft, replacing: selectedEntry)
             entries.removeAll { $0.id == saved.id }
             entries.append(saved.summary)
             entries.sort(by: Self.newestFirst)
-            edit(saved.dream, selectedEntry: saved)
+            editorID = UUID()
+            display(saved, editing: false)
         } catch {
             issue = (error as? JournalError) ?? .saveFailed
         }
@@ -73,16 +89,17 @@ public final class JournalSession {
             try store.delete(entry)
             entries.removeAll { $0.id == entry.id }
             editorID = UUID()
-            edit(nil, selectedEntry: nil)
+            display(nil, editing: false)
         } catch {
             issue = (error as? JournalError) ?? .deleteFailed
         }
     }
 
-    private func edit(_ draft: DreamDraft?, selectedEntry: DreamEntry?) {
-        self.draft = draft
+    private func display(_ entry: DreamEntry?, editing: Bool) {
+        draft = entry?.dream ?? (editing ? DreamDraft() : nil)
         originalDraft = draft
-        self.selectedEntry = selectedEntry
+        selectedEntry = entry
+        isEditing = editing
         issue = nil
     }
 

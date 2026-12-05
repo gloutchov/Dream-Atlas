@@ -4,14 +4,14 @@ import SwiftData
 
 @MainActor
 public final class SwiftDataDreamStore: DreamStore {
-    private typealias Record = JournalSchemaV2.Record
+    private typealias Record = JournalSchemaV3.Record
     private let archive: JournalArchive
     private let context: ModelContext
     private let limits: JournalLimits
 
     public init(applicationSupport: URL, limits: JournalLimits) throws {
         archive = try JournalArchive(applicationSupport: applicationSupport)
-        let schema = Schema(versionedSchema: JournalSchemaV2.self)
+        let schema = Schema(versionedSchema: JournalSchemaV3.self)
         let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
         do {
             let container = try ModelContainer(for: schema, migrationPlan: JournalMigration.self, configurations: [configuration])
@@ -51,7 +51,7 @@ public final class SwiftDataDreamStore: DreamStore {
                 record = Record(dream: dream)
                 context.insert(record)
             }
-            try record.apply(dream, context: context)
+            try record.apply(dream, context: context, limits: limits.story)
             let saved = DreamEntry(id: record.id, dream: dream, revision: record.revision)
             try context.save()
             return saved

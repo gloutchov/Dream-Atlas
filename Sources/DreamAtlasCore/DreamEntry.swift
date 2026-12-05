@@ -49,26 +49,33 @@ public struct DreamDraft: Equatable, Sendable {
     public var body: String
     public var tagEdits: DreamTagEdits
     public var images: [DreamImage]
+    public var richStory: StoryDocument?
 
     public init(title: String = "", date: Date = DreamDay.today(), body: String = "",
-                tagEdits: DreamTagEdits = DreamTagEdits(), images: [DreamImage] = []) {
+                tagEdits: DreamTagEdits = DreamTagEdits(), images: [DreamImage] = [], richStory: StoryDocument? = nil) {
         self.title = title
         self.date = DreamDay.calendar.startOfDay(for: date)
         self.body = body
         self.tagEdits = tagEdits
         self.images = images
+        self.richStory = richStory
     }
+
+    public var story: StoryDocument { richStory ?? .legacy(body: body, images: images) }
 
     public func validated(limits: JournalLimits) throws -> Self {
         let normalizedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedTitle.isEmpty else { throw JournalError.emptyTitle }
         guard normalizedTitle.count <= limits.titleCharacters else { throw JournalError.titleTooLong }
-        guard body.utf8.count <= limits.bodyBytes else { throw JournalError.bodyTooLong }
+        let plainText = richStory?.plainText ?? body
+        guard plainText.utf8.count <= limits.bodyBytes else { throw JournalError.bodyTooLong }
         try tagEdits.validate(limit: limits.tagEditsPerDream)
         guard images.count <= limits.images.count else { throw JournalError.tooManyImages }
         guard Set(images.map(\.id)).count == images.count else { throw JournalError.invalidImage }
         for image in images { try image.validate(limits: limits.images) }
+        try richStory?.validate(images: images, limits: limits.story)
         var normalized = self
+        normalized.body = plainText
         normalized.title = normalizedTitle
         normalized.date = DreamDay.calendar.startOfDay(for: date)
         return normalized

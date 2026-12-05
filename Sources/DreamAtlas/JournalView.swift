@@ -1,9 +1,10 @@
 import DreamAtlasCore
+import DreamAtlasDocument
 import SwiftUI
 
 struct JournalView: View {
     private enum Action: Equatable {
-        case newDream, open(UUID), delete
+        case newDream, open(UUID), delete, cancelEditing
     }
 
     let journal: JournalSession
@@ -13,17 +14,24 @@ struct JournalView: View {
     @State private var pendingAction: Action?
     @State private var showingMap = false
     @State private var mapDestination: UUID?
+    @State private var exporting = false
+    @State private var exportedPDF: StoryPDFFile?
+    @State private var pdfName = ""
+    @State private var outputIssue = false
 
     var body: some View {
         NavigationSplitView {
             sidebar
         } detail: {
-            if let draft = journal.draft {
+            if journal.isEditing, let draft = journal.draft {
                 let editorID = journal.editorID
                 DreamEditor(draft: Binding(get: { journal.editorID == editorID ? journal.draft ?? draft : draft }, set: {
                     if journal.editorID == editorID { journal.update($0) }
                 }), language: language, limits: journal.limits, hasChanges: journal.hasUnsavedChanges, issue: journal.issue)
                 .id(editorID)
+            } else if let entry = journal.selectedEntry {
+                DreamReader(dream: entry.dream, language: language, limits: journal.limits.story, issue: journal.issue)
+                    .id(journal.editorID)
             } else if let issue = journal.issue {
                 ContentUnavailableView(text(InterfaceString(error: issue)), systemImage: "exclamationmark.circle")
             } else {
@@ -42,14 +50,25 @@ struct JournalView: View {
                     .disabled(journal.selectedEntry == nil)
                     .help(text(.map))
             }
-            if journal.draft != nil {
+            if journal.selectedEntry != nil || journal.isEditing {
                 ToolbarItemGroup(placement: .automatic) {
                     if journal.selectedEntry != nil {
                         Button(text(.delete), systemImage: "trash") { request(.delete) }
                             .help(text(.delete))
                     }
-                    Button(text(.save), action: journal.save)
-                        .disabled(!journal.hasUnsavedChanges)
+                    if journal.isEditing {
+                        Button(StoryString.cancelEditing.text(in: language)) { request(.cancelEditing) }
+                        Button(text(.save), action: journal.save).disabled(!journal.hasUnsavedChanges)
+                    } else {
+                        Menu {
+                            Button(StoryString.exportPDF.text(in: language), action: exportPDF)
+                            Button(StoryString.printPost.text(in: language), action: printPost)
+                        } label: {
+                            Label(StoryString.output.text(in: language), systemImage: "square.and.arrow.up")
+                        }
+                        .help(StoryString.output.text(in: language))
+                        Button(StoryString.edit.text(in: language), systemImage: "pencil", action: journal.beginEditing)
+                    }
                 }
             }
         }
@@ -70,8 +89,19 @@ struct JournalView: View {
                 }
             }
         }
+        .fileExporter(isPresented: $exporting, document: exportedPDF, contentTypes: [.pdf], defaultFilename: pdfName) { result in
+            if case .failure = result { outputIssue = true }
+            exportedPDF = nil
+        } onCancellation: {
+            exportedPDF = nil
+        }
+        .alert(text(.exportFailed), isPresented: $outputIssue) {
+            Button(text(.close), role: .cancel) {}
+        }
         .focusedSceneValue(\.journalActions, JournalActions(newDream: { request(.newDream) }, save: journal.save,
-                                                           canSave: journal.hasUnsavedChanges))
+                                                           canSave: journal.isEditing && journal.hasUnsavedChanges,
+                                                           printPost: printPost,
+                                                           canPrint: journal.selectedEntry != nil && !journal.isEditing))
     }
 
     private var sidebar: some View {
@@ -116,12 +146,41 @@ struct JournalView: View {
         mapDestination = nil
     }
 
+    private func exportPDF() {
+        guard let draft = journal.selectedEntry?.dream, !journal.isEditing else { return }
+        do {
+            exportedPDF = StoryPDFFile(data: try StoryPrintDocument.pdf(for: draft, limits: journal.limits.story, locale: locale))
+            let unsafe = CharacterSet(charactersIn: "/:").union(.controlCharacters)
+            let name = draft.title.components(separatedBy: unsafe).joined(separator: "-")
+            pdfName = String(name.prefix(80))
+            exporting = true
+        } catch {
+            outputIssue = true
+        }
+    }
+
+    private func printPost() {
+        guard let draft = journal.selectedEntry?.dream, !journal.isEditing else { return }
+        do {
+            let pdf = try StoryPrintDocument.pdf(for: draft, limits: journal.limits.story, locale: locale)
+            let operation = try StoryPrintDocument.printOperation(for: pdf, limits: journal.limits.story)
+            if let window = NSApplication.shared.keyWindow {
+                operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+            } else {
+                _ = operation.run()
+            }
+        } catch {
+            outputIssue = true
+        }
+    }
+
     private func perform(_ action: Action) {
         pendingAction = nil
         switch action {
         case .newDream: journal.newDream()
         case let .open(id): journal.open(id)
         case .delete: journal.deleteSelected()
+        case .cancelEditing: journal.cancelEditing()
         }
     }
 

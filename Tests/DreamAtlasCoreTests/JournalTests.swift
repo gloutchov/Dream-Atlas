@@ -58,7 +58,17 @@ import Testing
     journal.save()
     #expect(journal.issue == nil)
     #expect(!journal.hasUnsavedChanges)
+    #expect(!journal.isEditing)
     #expect(journal.entries.count == 1)
+
+    journal.update(DreamDraft(title: "Ignorata"))
+    #expect(journal.draft == draft)
+    journal.beginEditing()
+    #expect(journal.isEditing)
+    journal.update(DreamDraft(title: "Bozza"))
+    journal.cancelEditing()
+    #expect(!journal.isEditing)
+    #expect(journal.draft == draft)
 }
 
 @MainActor

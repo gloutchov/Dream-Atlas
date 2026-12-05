@@ -135,10 +135,10 @@ import Testing
 @MainActor
 private func attachmentCount(in directory: URL) throws -> Int {
     let database = directory.appendingPathComponent("Dream Atlas/journal.store")
-    let schema = Schema(versionedSchema: JournalSchemaV2.self)
+    let schema = Schema(versionedSchema: JournalSchemaV3.self)
     let configuration = ModelConfiguration(schema: schema, url: database, allowsSave: false, cloudKitDatabase: .none)
     let container = try ModelContainer(for: schema, configurations: [configuration])
-    return try container.mainContext.fetchCount(FetchDescriptor<JournalSchemaV2.Attachment>())
+    return try container.mainContext.fetchCount(FetchDescriptor<JournalSchemaV3.Attachment>())
 }
 
 @MainActor @Test func graphReflectsOnlyCommittedTagChangesAndDreamRemoval() throws {
@@ -149,6 +149,7 @@ private func attachmentCount(in directory: URL) throws -> Int {
         _ = try store.save(DreamDraft(title: "La luna", body: "#luna"), replacing: nil)
         let journal = try JournalSession(store: store, limits: .defaults)
         journal.open(linked.id)
+        journal.beginEditing()
         var draft = try #require(journal.draft)
         try draft.tagEdits.remove("casa", in: draft.body, limit: journal.limits.tagEditsPerDream)
         journal.update(draft)
@@ -166,6 +167,49 @@ private func attachmentCount(in directory: URL) throws -> Int {
         let afterDelete = CorrelationGraph(entries: journal.entries)
         #expect(afterDelete.neighborhood(of: origin.id) == nil)
         #expect(afterDelete.neighborhood(of: linked.id)?.sharedTags.isEmpty == true)
+    }
+}
+
+@MainActor @Test func migratesV2WithoutLosingImagesAndReopensRichText() throws {
+    try withTemporaryDirectory { directory in
+        var image = try sampleImage(in: directory)
+        image.caption = "Una didascalia"
+        let legacy = DreamDraft(title: "La casa", body: "Dentro una #casa.\n\n", images: [image])
+        let id: UUID
+        do {
+            let archive = try JournalArchive(applicationSupport: directory)
+            let schema = Schema(versionedSchema: JournalSchemaV2.self)
+            let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            let context = ModelContext(container)
+            let record = JournalSchemaV2.Record(dream: legacy)
+            context.insert(record)
+            try record.apply(legacy, context: context)
+            try context.save()
+            id = record.id
+        }
+        let updated: DreamEntry
+        do {
+            let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+            let migrated = try store.entry(id: id)
+            #expect(migrated.dream == legacy)
+            #expect(migrated.dream.story.runs.last == .image(image.id))
+            var style = StoryStyle()
+            style.quote = true
+            style.alignment = .center
+            var draft = migrated.dream
+            draft.richStory = StoryDocument(runs: [
+                .text("In una #casa.\n", style), .image(image.id),
+                .text("\nPoi mi svegliai.", StoryStyle()), .note(StoryNote(text: "Una nota"))
+            ])
+            updated = try store.save(draft, replacing: migrated)
+            #expect(updated.dream.body == "In una #casa.\n\nPoi mi svegliai.")
+            #expect(updated.dream.images == [image])
+            let summaries = try store.summaries()
+            #expect(summaries.first?.tags == ["casa"])
+        }
+        let reopened = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+        #expect(try reopened.entry(id: id) == updated)
     }
 }
 

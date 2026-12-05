@@ -10,138 +10,84 @@ enum InterfaceString {
     case imageUnreadable, invalidImage, imageTooLarge, tooManyImages, captionTooLong
     case map, correlationMap, close, openInJournal, returnToOrigin, sharedTags, relatedDreams
     case filterRelatedDreams, connectedThrough, centerOnDream, dreamHasNoTags, noSharedTags
+    case invalidStory, storyTooLarge, invalidLink, invalidNote, tooManyNotes, exportFailed
 
     func text(in language: InterfaceLanguage) -> String {
-        switch (self, language) {
-        case (.journal, .italian): "Diario"
-        case (.journal, .english): "Journal"
-        case (.language, .italian): "Lingua"
-        case (.language, .english): "Language"
-        case (.appearance, .italian): "Aspetto"
-        case (.appearance, .english): "Appearance"
-        case (.system, .italian): "Come il sistema"
-        case (.system, .english): "System default"
-        case (.light, .italian): "Chiaro"
-        case (.light, .english): "Light"
-        case (.dark, .italian): "Scuro"
-        case (.dark, .english): "Dark"
-        case (.italian, _): "Italiano"
-        case (.english, _): "English"
-        case (.newDream, .italian): "Nuovo sogno"
-        case (.newDream, .english): "New Dream"
-        case (.search, .italian): "Cerca testo o #tag"
-        case (.search, .english): "Find text or #tag"
-        case (.noDreams, .italian): "Nessun sogno salvato"
-        case (.noDreams, .english): "No Saved Dreams"
-        case (.noResults, .italian): "Nessun risultato"
-        case (.noResults, .english): "No Results"
-        case (.chooseDream, .italian): "Seleziona un sogno"
-        case (.chooseDream, .english): "Select a Dream"
-        case (.title, .italian): "Titolo"
-        case (.title, .english): "Title"
-        case (.date, .italian): "Data"
-        case (.date, .english): "Date"
-        case (.body, .italian): "Racconto"
-        case (.body, .english): "Story"
-        case (.save, .italian): "Salva"
-        case (.save, .english): "Save"
-        case (.delete, .italian): "Elimina sogno"
-        case (.delete, .english): "Delete Dream"
-        case (.changed, .italian): "Modifiche da salvare"
-        case (.changed, .english): "Unsaved Changes"
-        case (.discard, .italian): "Scarta modifiche"
-        case (.discard, .english): "Discard Changes"
-        case (.cancel, .italian): "Annulla"
-        case (.cancel, .english): "Cancel"
-        case (.discardTitle, .italian): "Scartare le modifiche a questo sogno?"
-        case (.discardTitle, .english): "Discard changes to this dream?"
-        case (.deleteTitle, .italian): "Eliminare questo sogno?"
-        case (.deleteTitle, .english): "Delete this dream?"
-        case (.deleteMessage, .italian): "Il sogno e le eventuali modifiche aperte saranno rimossi dal diario."
-        case (.deleteMessage, .english): "The dream and any open edits will be removed from the journal."
-        case (.retry, .italian): "Riprova"
-        case (.retry, .english): "Try Again"
-        case (.openingArchive, .italian): "Apro il diario…"
-        case (.openingArchive, .english): "Opening Journal…"
-        case (.emptyTitle, .italian): "Inserisci un titolo."
-        case (.emptyTitle, .english): "Enter a title."
-        case (.titleTooLong, .italian): "Accorcia il titolo e riprova."
-        case (.titleTooLong, .english): "Shorten the title and try again."
-        case (.bodyTooLong, .italian): "Accorcia il racconto e riprova."
-        case (.bodyTooLong, .english): "Shorten the story and try again."
-        case (.archiveUnavailable, .italian): "Impossibile aprire il diario locale."
-        case (.archiveUnavailable, .english): "Couldn’t open the local journal."
-        case (.archiveInUse, .italian): "Il diario è aperto in un’altra istanza di Dream Atlas."
-        case (.archiveInUse, .english): "The journal is open in another instance of Dream Atlas."
-        case (.saveFailed, .italian): "Salvataggio non riuscito. La bozza è ancora nell’editor."
-        case (.saveFailed, .english): "Couldn’t save. Your draft is still in the editor."
-        case (.deleteFailed, .italian): "Non è stato possibile eliminare il sogno."
-        case (.deleteFailed, .english): "Couldn’t delete the dream."
-        case (.entryChanged, .italian): "Il sogno salvato è cambiato. Copia eventuali modifiche prima di riaprire il diario."
-        case (.entryChanged, .english): "The saved dream has changed. Copy any edits before reopening the journal."
-        case (.openFailed, .italian): "Impossibile aprire questo sogno."
-        case (.openFailed, .english): "Couldn’t open this dream."
-        case (.tags, .italian): "Tag"
-        case (.tags, .english): "Tags"
-        case (.tagName, .italian): "Nome del tag"
-        case (.tagName, .english): "Tag name"
-        case (.addTag, .italian): "Aggiungi tag"
-        case (.addTag, .english): "Add Tag"
-        case (.removeTag, .italian): "Rimuovi tag"
-        case (.removeTag, .english): "Remove Tag"
-        case (.invalidTag, .italian): "Usa fino a 48 caratteri tra lettere, numeri e trattini bassi."
-        case (.invalidTag, .english): "Use up to 48 characters made of letters, numbers, and underscores."
-        case (.tooManyTagEdits, .italian): "Hai raggiunto il limite di modifiche ai tag."
-        case (.tooManyTagEdits, .english): "You’ve reached the limit for tag edits."
-        case (.images, .italian): "Immagini"
-        case (.images, .english): "Images"
-        case (.image, .italian): "Immagine"
-        case (.image, .english): "Image"
-        case (.addImage, .italian): "Aggiungi immagine"
-        case (.addImage, .english): "Add Image"
-        case (.importingImage, .italian): "Importazione immagine…"
-        case (.importingImage, .english): "Importing image…"
-        case (.caption, .italian): "Didascalia"
-        case (.caption, .english): "Caption"
-        case (.removeImage, .italian): "Rimuovi immagine"
-        case (.removeImage, .english): "Remove Image"
-        case (.removeImageTitle, .italian): "Rimuovere l’immagine da questo sogno?"
-        case (.removeImageTitle, .english): "Remove the image from this dream?"
-        case (.imageUnreadable, .italian): "Impossibile leggere il file selezionato."
-        case (.imageUnreadable, .english): "Couldn’t read the selected file."
-        case (.invalidImage, .italian): "Immagine non valida. Scegli un file JPEG o PNG statico."
-        case (.invalidImage, .english): "Invalid image. Choose a static JPEG or PNG file."
-        case (.imageTooLarge, .italian): "L’immagine supera il limite. Scegli un file più piccolo."
-        case (.imageTooLarge, .english): "The image exceeds the limit. Choose a smaller file."
-        case (.tooManyImages, .italian): "Hai raggiunto il limite di immagini per questo sogno."
-        case (.tooManyImages, .english): "You’ve reached the image limit for this dream."
-        case (.captionTooLong, .italian): "Accorcia la didascalia e riprova."
-        case (.captionTooLong, .english): "Shorten the caption and try again."
-        case (.map, .italian): "Mappa"
-        case (.map, .english): "Map"
-        case (.correlationMap, .italian): "Mappa delle correlazioni"
-        case (.correlationMap, .english): "Correlation Map"
-        case (.close, .italian): "Chiudi"
-        case (.close, .english): "Close"
-        case (.openInJournal, .italian): "Apri nel diario"
-        case (.openInJournal, .english): "Open in Journal"
-        case (.returnToOrigin, .italian): "Torna al sogno iniziale"
-        case (.returnToOrigin, .english): "Return to Starting Dream"
-        case (.sharedTags, .italian): "Tag condivisi"
-        case (.sharedTags, .english): "Shared Tags"
-        case (.relatedDreams, .italian): "Sogni collegati"
-        case (.relatedDreams, .english): "Related Dreams"
-        case (.filterRelatedDreams, .italian): "Filtra i sogni collegati"
-        case (.filterRelatedDreams, .english): "Filter Related Dreams"
-        case (.connectedThrough, .italian): "collegato tramite"
-        case (.connectedThrough, .english): "connected through"
-        case (.centerOnDream, .italian): "Centra la mappa su questo sogno."
-        case (.centerOnDream, .english): "Center the map on this dream."
-        case (.dreamHasNoTags, .italian): "Questo sogno non ha tag"
-        case (.dreamHasNoTags, .english): "This Dream Has No Tags"
-        case (.noSharedTags, .italian): "Nessun sogno con tag in comune"
-        case (.noSharedTags, .english): "No Dreams Share These Tags"
+        let pair: (String, String)
+        switch self {
+        case .journal: pair = ("Diario", "Journal")
+        case .language: pair = ("Lingua", "Language")
+        case .appearance: pair = ("Aspetto", "Appearance")
+        case .system: pair = ("Come il sistema", "System default")
+        case .light: pair = ("Chiaro", "Light")
+        case .dark: pair = ("Scuro", "Dark")
+        case .italian: pair = ("Italiano", "Italiano")
+        case .english: pair = ("English", "English")
+        case .newDream: pair = ("Nuovo sogno", "New Dream")
+        case .search: pair = ("Cerca testo o #tag", "Find text or #tag")
+        case .noDreams: pair = ("Nessun sogno salvato", "No Saved Dreams")
+        case .noResults: pair = ("Nessun risultato", "No Results")
+        case .chooseDream: pair = ("Seleziona un sogno", "Select a Dream")
+        case .title: pair = ("Titolo", "Title")
+        case .date: pair = ("Data", "Date")
+        case .body: pair = ("Racconto", "Story")
+        case .save: pair = ("Salva", "Save")
+        case .delete: pair = ("Elimina sogno", "Delete Dream")
+        case .changed: pair = ("Modifiche da salvare", "Unsaved Changes")
+        case .discard: pair = ("Scarta modifiche", "Discard Changes")
+        case .cancel: pair = ("Annulla", "Cancel")
+        case .discardTitle: pair = ("Scartare le modifiche a questo sogno?", "Discard changes to this dream?")
+        case .deleteTitle: pair = ("Eliminare questo sogno?", "Delete this dream?")
+        case .deleteMessage: pair = ("Il sogno e le eventuali modifiche aperte saranno rimossi dal diario.", "The dream and any open edits will be removed from the journal.")
+        case .retry: pair = ("Riprova", "Try Again")
+        case .openingArchive: pair = ("Apro il diario…", "Opening Journal…")
+        case .emptyTitle: pair = ("Inserisci un titolo.", "Enter a title.")
+        case .titleTooLong: pair = ("Accorcia il titolo e riprova.", "Shorten the title and try again.")
+        case .bodyTooLong: pair = ("Accorcia il racconto e riprova.", "Shorten the story and try again.")
+        case .archiveUnavailable: pair = ("Impossibile aprire il diario locale.", "Couldn’t open the local journal.")
+        case .archiveInUse: pair = ("Il diario è aperto in un’altra istanza di Dream Atlas.", "The journal is open in another instance of Dream Atlas.")
+        case .saveFailed: pair = ("Salvataggio non riuscito. La bozza è ancora nell’editor.", "Couldn’t save. Your draft is still in the editor.")
+        case .deleteFailed: pair = ("Non è stato possibile eliminare il sogno.", "Couldn’t delete the dream.")
+        case .entryChanged: pair = ("Il sogno salvato è cambiato. Copia eventuali modifiche prima di riaprire il diario.", "The saved dream has changed. Copy any edits before reopening the journal.")
+        case .openFailed: pair = ("Impossibile aprire questo sogno.", "Couldn’t open this dream.")
+        case .tags: pair = ("Tag", "Tags")
+        case .tagName: pair = ("Nome del tag", "Tag name")
+        case .addTag: pair = ("Aggiungi tag", "Add Tag")
+        case .removeTag: pair = ("Rimuovi tag", "Remove Tag")
+        case .invalidTag: pair = ("Usa fino a 48 caratteri tra lettere, numeri e trattini bassi.", "Use up to 48 characters made of letters, numbers, and underscores.")
+        case .tooManyTagEdits: pair = ("Hai raggiunto il limite di modifiche ai tag.", "You’ve reached the limit for tag edits.")
+        case .images: pair = ("Immagini", "Images")
+        case .image: pair = ("Immagine", "Image")
+        case .addImage: pair = ("Aggiungi immagine", "Add Image")
+        case .importingImage: pair = ("Importazione immagine…", "Importing image…")
+        case .caption: pair = ("Didascalia", "Caption")
+        case .removeImage: pair = ("Rimuovi immagine", "Remove Image")
+        case .removeImageTitle: pair = ("Rimuovere l’immagine da questo sogno?", "Remove the image from this dream?")
+        case .imageUnreadable: pair = ("Impossibile leggere il file selezionato.", "Couldn’t read the selected file.")
+        case .invalidImage: pair = ("Immagine non valida. Scegli un file JPEG o PNG statico.", "Invalid image. Choose a static JPEG or PNG file.")
+        case .imageTooLarge: pair = ("L’immagine supera il limite. Scegli un file più piccolo.", "The image exceeds the limit. Choose a smaller file.")
+        case .tooManyImages: pair = ("Hai raggiunto il limite di immagini per questo sogno.", "You’ve reached the image limit for this dream.")
+        case .captionTooLong: pair = ("Accorcia la didascalia e riprova.", "Shorten the caption and try again.")
+        case .map: pair = ("Mappa", "Map")
+        case .correlationMap: pair = ("Mappa delle correlazioni", "Correlation Map")
+        case .close: pair = ("Chiudi", "Close")
+        case .openInJournal: pair = ("Apri nel diario", "Open in Journal")
+        case .returnToOrigin: pair = ("Torna al sogno iniziale", "Return to Starting Dream")
+        case .sharedTags: pair = ("Tag condivisi", "Shared Tags")
+        case .relatedDreams: pair = ("Sogni collegati", "Related Dreams")
+        case .filterRelatedDreams: pair = ("Filtra i sogni collegati", "Filter Related Dreams")
+        case .connectedThrough: pair = ("collegato tramite", "connected through")
+        case .centerOnDream: pair = ("Centra la mappa su questo sogno.", "Center the map on this dream.")
+        case .dreamHasNoTags: pair = ("Questo sogno non ha tag", "This Dream Has No Tags")
+        case .noSharedTags: pair = ("Nessun sogno con tag in comune", "No Dreams Share These Tags")
+        case .invalidStory: pair = ("Il racconto contiene formattazione o allegati non validi.", "The story contains invalid formatting or attachments.")
+        case .storyTooLarge: pair = ("Il racconto formattato supera il limite.", "The formatted story exceeds the size limit.")
+        case .invalidLink: pair = ("Inserisci un indirizzo web completo che inizi con https:// o http://.", "Enter a full web address beginning with https:// or http://.")
+        case .invalidNote: pair = ("Inserisci una nota entro il limite di lunghezza.", "Enter a footnote within the length limit.")
+        case .tooManyNotes: pair = ("Hai raggiunto il limite di note per questo sogno.", "You’ve reached the footnote limit for this dream.")
+        case .exportFailed: pair = ("Non è stato possibile preparare o salvare il documento.", "Couldn’t prepare or save the document.")
         }
+        return language == .italian ? pair.0 : pair.1
     }
 
     init(error: JournalError) {
@@ -162,6 +108,12 @@ enum InterfaceString {
         case .imageTooLarge: self = .imageTooLarge
         case .tooManyImages: self = .tooManyImages
         case .captionTooLong: self = .captionTooLong
+        case .invalidStory: self = .invalidStory
+        case .storyTooLarge: self = .storyTooLarge
+        case .invalidLink: self = .invalidLink
+        case .invalidNote: self = .invalidNote
+        case .tooManyNotes: self = .tooManyNotes
+        case .exportFailed: self = .exportFailed
         }
     }
 }

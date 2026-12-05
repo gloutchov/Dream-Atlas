@@ -5,6 +5,8 @@ struct JournalActions {
     let newDream: @MainActor () -> Void
     let save: @MainActor () -> Void
     let canSave: Bool
+    let printPost: @MainActor () -> Void
+    let canPrint: Bool
 }
 
 private struct JournalActionsKey: FocusedValueKey {
@@ -32,6 +34,11 @@ struct JournalCommands: Commands {
             Button(InterfaceString.save.text(in: language)) { actions?.save() }
                 .keyboardShortcut("s", modifiers: .command)
                 .disabled(actions?.canSave != true)
+        }
+        CommandGroup(replacing: .printItem) {
+            Button(StoryString.printPost.text(in: language)) { actions?.printPost() }
+                .keyboardShortcut("p", modifiers: .command)
+                .disabled(actions?.canPrint != true)
         }
     }
 }

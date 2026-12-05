@@ -81,11 +81,3 @@ enum JournalSchemaV2: VersionedSchema {
         var image: DreamImage { DreamImage(id: id, data: data, caption: caption) }
     }
 }
-
-enum JournalMigration: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [JournalSchemaV1.self, JournalSchemaV2.self] }
-
-    static var stages: [MigrationStage] {
-        [.lightweight(fromVersion: JournalSchemaV1.self, toVersion: JournalSchemaV2.self)]
-    }
-}

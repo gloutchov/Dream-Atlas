@@ -8,8 +8,10 @@ let package = Package(
     targets: [
         .target(name: "DreamAtlasCore"),
         .target(name: "DreamAtlasStorage", dependencies: ["DreamAtlasCore"]),
-        .executableTarget(name: "DreamAtlas", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"]),
+        .target(name: "DreamAtlasDocument", dependencies: ["DreamAtlasCore"]),
+        .executableTarget(name: "DreamAtlas", dependencies: ["DreamAtlasCore", "DreamAtlasStorage", "DreamAtlasDocument"]),
         .testTarget(name: "DreamAtlasCoreTests", dependencies: ["DreamAtlasCore"]),
-        .testTarget(name: "DreamAtlasStorageTests", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"])
+        .testTarget(name: "DreamAtlasStorageTests", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"]),
+        .testTarget(name: "DreamAtlasDocumentTests", dependencies: ["DreamAtlasCore", "DreamAtlasDocument"])
     ]
 )

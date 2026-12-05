@@ -5,11 +5,13 @@
 ```text
 Dream-Atlas/
 |-- Sources/
-|   |-- DreamAtlas/          # Diario SwiftUI, editor e mappa interattiva (CorrelationMapView, CorrelationDiagram)
-|   |-- DreamAtlasCore/      # Configurazione, bozze, immagini, hashtag e indice dei collegamenti (CorrelationGraph)
-|   `-- DreamAtlasStorage/   # Archivio locale, schemi SwiftData e migrazione V1 → V2
+|   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
+|   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
+|   |-- DreamAtlasDocument/  # Editor AppKit (StoryTextController), resa, impaginazione e stampa PDF
+|   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- Tests/
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
+|   |-- DreamAtlasDocumentTests/ # Formattazione, input AppKit e PDF multipagina
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
 |-- config/                  # Configurazione JSON e metadati bundle
 |-- scripts/build-app.sh     # Build e firma ad hoc del bundle locale
@@ -30,11 +32,13 @@ Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo
 ```text
 Dream-Atlas/
 |-- Sources/
-|   |-- DreamAtlas/          # SwiftUI journal, editors and interactive map (CorrelationMapView, CorrelationDiagram)
-|   |-- DreamAtlasCore/      # Configuration, drafts, images, hashtags and connection index (CorrelationGraph)
-|   `-- DreamAtlasStorage/   # Local archive, SwiftData schemas and V1 → V2 migration
+|   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
+|   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
+|   |-- DreamAtlasDocument/  # AppKit editor (StoryTextController), rendering, pagination and PDF printing
+|   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- Tests/
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
+|   |-- DreamAtlasDocumentTests/ # Formatting, AppKit input and multipage PDF
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
 |-- config/                  # JSON configuration and bundle metadata
 |-- scripts/build-app.sh     # Local bundle build and ad hoc signing
