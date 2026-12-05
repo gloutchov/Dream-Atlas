@@ -11,14 +11,35 @@ public struct DreamEntry: Equatable, Identifiable, Sendable {
         self.revision = revision
     }
 
+    public var summary: DreamSummary {
+        DreamSummary(id: id, title: dream.title, date: dream.date, body: dream.body, tagEdits: dream.tagEdits)
+    }
+}
+
+public struct DreamSummary: Identifiable, Sendable {
+    public let id: UUID
+    public let title: String
+    public let date: Date
+    private let body: String
+    private let tags: Set<String>
+
+    public init(id: UUID, title: String, date: Date, body: String, tagEdits: DreamTagEdits) {
+        self.id = id
+        self.title = title
+        self.date = date
+        self.body = body
+        tags = tagEdits.tags(in: body)
+    }
+
     public func matches(_ query: String, locale: Locale) -> Bool {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !term.isEmpty else { return true }
+        if term.hasPrefix("#"), let tag = DreamTag.normalized(term) { return tags.contains(tag) }
         func containsTerm(_ text: String) -> Bool {
             text.range(of: term, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) != nil
         }
-        return containsTerm(dream.title) || containsTerm(dream.body)
-            || containsTerm(DreamDay.formatted(dream.date, locale: locale)) || containsTerm(DreamDay.isoDate(dream.date))
+        return containsTerm(title) || containsTerm(body)
+            || containsTerm(DreamDay.formatted(date, locale: locale)) || containsTerm(DreamDay.isoDate(date))
     }
 }
 
@@ -26,11 +47,16 @@ public struct DreamDraft: Equatable, Sendable {
     public var title: String
     public var date: Date
     public var body: String
+    public var tagEdits: DreamTagEdits
+    public var images: [DreamImage]
 
-    public init(title: String = "", date: Date = DreamDay.today(), body: String = "") {
+    public init(title: String = "", date: Date = DreamDay.today(), body: String = "",
+                tagEdits: DreamTagEdits = DreamTagEdits(), images: [DreamImage] = []) {
         self.title = title
         self.date = DreamDay.calendar.startOfDay(for: date)
         self.body = body
+        self.tagEdits = tagEdits
+        self.images = images
     }
 
     public func validated(limits: JournalLimits) throws -> Self {
@@ -38,7 +64,14 @@ public struct DreamDraft: Equatable, Sendable {
         guard !normalizedTitle.isEmpty else { throw JournalError.emptyTitle }
         guard normalizedTitle.count <= limits.titleCharacters else { throw JournalError.titleTooLong }
         guard body.utf8.count <= limits.bodyBytes else { throw JournalError.bodyTooLong }
-        return Self(title: normalizedTitle, date: date, body: body)
+        try tagEdits.validate(limit: limits.tagEditsPerDream)
+        guard images.count <= limits.images.count else { throw JournalError.tooManyImages }
+        guard Set(images.map(\.id)).count == images.count else { throw JournalError.invalidImage }
+        for image in images { try image.validate(limits: limits.images) }
+        var normalized = self
+        normalized.title = normalizedTitle
+        normalized.date = DreamDay.calendar.startOfDay(for: date)
+        return normalized
     }
 }
 

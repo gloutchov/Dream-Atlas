@@ -5,12 +5,12 @@
 ```text
 Dream-Atlas/
 |-- Sources/
-|   |-- DreamAtlas/          # Avvio SwiftUI, diario, editor, stringhe e impostazioni
-|   |-- DreamAtlasCore/      # Configurazione, regole dei sogni e stato dell'editor
-|   `-- DreamAtlasStorage/   # Schema SwiftData, archivio locale e scritture
+|   |-- DreamAtlas/          # Diario SwiftUI, editor di testo, tag, immagini e preferenze
+|   |-- DreamAtlasCore/      # Configurazione, bozze, hashtag e importazione immagini
+|   `-- DreamAtlasStorage/   # Archivio locale, schemi SwiftData e migrazione V1 → V2
 |-- Tests/
-|   |-- DreamAtlasCoreTests/ # Configurazione, ricerca, date e bozza
-|   `-- DreamAtlasStorageTests/ # Database temporanei, revisioni e permessi
+|   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag e immagini sintetiche
+|   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni e permessi
 |-- config/                  # Configurazione JSON e metadati bundle
 |-- scripts/build-app.sh     # Build e firma ad hoc del bundle locale
 |-- Package.swift            # Target, piattaforma e toolchain Swift
@@ -30,12 +30,12 @@ Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo
 ```text
 Dream-Atlas/
 |-- Sources/
-|   |-- DreamAtlas/          # SwiftUI entry point, journal, editor, strings and settings
-|   |-- DreamAtlasCore/      # Configuration, dream rules and editor state
-|   `-- DreamAtlasStorage/   # SwiftData schema, local archive and writes
+|   |-- DreamAtlas/          # SwiftUI journal, text, tag and image editors, and preferences
+|   |-- DreamAtlasCore/      # Configuration, drafts, hashtags and image import
+|   `-- DreamAtlasStorage/   # Local archive, SwiftData schemas and V1 → V2 migration
 |-- Tests/
-|   |-- DreamAtlasCoreTests/ # Configuration, search, dates and draft state
-|   `-- DreamAtlasStorageTests/ # Temporary databases, revisions and permissions
+|   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags and synthetic images
+|   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions and permissions
 |-- config/                  # JSON configuration and bundle metadata
 |-- scripts/build-app.sh     # Local bundle build and ad hoc signing
 |-- Package.swift            # Swift targets, platform and toolchain

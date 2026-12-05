@@ -4,7 +4,7 @@
 
 ### 1. Base e obiettivo
 
-App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. C1 consegna il diario locale. Le milestone M2–M7 sono pianificate.
+App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. C1 consegna il diario locale. M2 è in collaudo e M3–M7 sono pianificate.
 
 ### 2. Sequenza esecutiva
 
@@ -22,6 +22,8 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 **Verifiche C1.** Quindici test Swift Testing superati su Mac Apple Silicon con macOS 27.2.1, compresa la riapertura di un database su disco. Nel bundle di collaudo con sandbox e archivio sintetico separato sono stati verificati salvataggio, ricerca, riavvio, annullamento dei dialoghi e scorciatoie native. UI controllata in italiano con tema scuro e in inglese con tema chiaro. Il pacchetto ZIP `0.1.0` per Apple Silicon è stato estratto e verificato con firma ad hoc e SHA-256. La verifica su macOS 14, target minimo di build, resta aperta. Il pacchetto è destinato ai Mac Apple Silicon e la firma ad hoc è priva di notarizzazione.
 
+**Verifiche M2.** Ventiquattro test Swift Testing superati su Mac Apple Silicon con macOS 27.2.1, compresi migrazione di un database V1, riapertura di immagini e didascalie, rimozione degli allegati e filtro per hashtag. Editor renderizzato con dati sintetici in italiano scuro e inglese chiaro. Avvio della copia con sandbox verificato su un archivio separato. ZIP locale `0.2.0` estratto e verificato con firma ad hoc e SHA-256. Restano da verificare il flusso interattivo con il pannello Finder e l’esecuzione su macOS 14. Il pacchetto è per Apple Silicon e la firma ad hoc è priva di notarizzazione.
+
 ### 3. Chiusura
 
 1. Verificare base e checkpoint precedente, creare il branch dedicato e tenere i commit locali fino alla revisione.
@@ -33,7 +35,7 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 ### 1. Baseline and goal
 
-A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. C1 delivers the local journal. Milestones M2–M7 are planned.
+A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. C1 delivers the local journal. M2 is in testing and M3–M7 are planned.
 
 ### 2. Implementation sequence
 
@@ -50,6 +52,8 @@ Each row targets a `+0.1.0` minor increment. Tags are reserved for closeout afte
 | M7 · OpenAI and Ollama Cloud | `milestone/7-ai-remota` · `0.7.0` · `milestone/C7` | Choose a provider and model, save the key in Keychain, and approve the text before sending it remotely. Reuse both AI flows without automatic network fallback. | Mocked Keychain, outbound data checks, sanitized errors and optional live test with consent and synthetic text. Guides, security, map. |
 
 **C1 checks.** Fifteen Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including reopening an on-disk database. The sandboxed test bundle with a separate synthetic archive verified saving, searching, relaunching, cancelling dialogs and native shortcuts. Checked the UI in Italian with dark mode and English with light mode. Extracted the `0.1.0` ZIP for Apple Silicon and verified its ad hoc signature and SHA-256. Testing on macOS 14, the minimum build target, remains pending. The package is for Apple Silicon Macs and its ad hoc signature is not notarized.
+
+**M2 checks.** Twenty-four Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including V1 database migration, reopening images and captions, attachment removal, and hashtag filtering. Rendered the editor with synthetic data in Italian dark mode and English light mode. Verified launch of the sandboxed copy with a separate archive. Extracted the local `0.2.0` ZIP and verified the ad hoc signature and SHA-256. The interactive Finder picker flow and testing on macOS 14 remain pending. The package is for Apple Silicon and its ad hoc signature is not notarized.
 
 ### 3. Closeout
 

@@ -17,8 +17,13 @@ struct JournalView: View {
             sidebar
         } detail: {
             if let draft = journal.draft {
-                DreamEditor(draft: Binding(get: { journal.draft ?? draft }, set: journal.update),
-                            language: language, hasChanges: journal.hasUnsavedChanges, issue: journal.issue)
+                let editorID = journal.editorID
+                DreamEditor(draft: Binding(get: { journal.editorID == editorID ? journal.draft ?? draft : draft }, set: {
+                    if journal.editorID == editorID { journal.update($0) }
+                }), language: language, limits: journal.limits, hasChanges: journal.hasUnsavedChanges, issue: journal.issue)
+                .id(editorID)
+            } else if let issue = journal.issue {
+                ContentUnavailableView(text(InterfaceString(error: issue)), systemImage: "exclamationmark.circle")
             } else {
                 ContentUnavailableView(text(.chooseDream), systemImage: "book.closed")
             }
@@ -60,8 +65,8 @@ struct JournalView: View {
         })
         return List(visibleEntries, selection: selection) { entry in
             VStack(alignment: .leading) {
-                Text(entry.dream.title).lineLimit(1)
-                Text(DreamDay.formatted(entry.dream.date, locale: locale))
+                Text(entry.title).lineLimit(1)
+                Text(DreamDay.formatted(entry.date, locale: locale))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

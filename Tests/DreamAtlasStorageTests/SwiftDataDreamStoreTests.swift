@@ -1,6 +1,7 @@
 import DreamAtlasCore
-import DreamAtlasStorage
+@testable import DreamAtlasStorage
 import Foundation
+import SwiftData
 import Testing
 
 @MainActor @Test func createsChangesReopensAndDeletesAStoredDream() throws {
@@ -10,7 +11,7 @@ import Testing
         let saved: DreamEntry
         do {
             let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
-            #expect(try store.entries().isEmpty)
+            #expect(try store.summaries().isEmpty)
             let original = try store.save(dream, replacing: nil)
             saved = try store.save(changed, replacing: original)
             #expect(saved.id == original.id)
@@ -20,12 +21,13 @@ import Testing
         }
         do {
             let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
-            #expect(try store.entries() == [saved])
+            #expect(try store.summaries().map(\.id) == [saved.id])
+            #expect(try store.entry(id: saved.id) == saved)
             #expect(saved.dream == changed)
             try store.delete(saved)
         }
         let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
-        #expect(try store.entries().isEmpty)
+        #expect(try store.summaries().isEmpty)
     }
 }
 
@@ -38,7 +40,7 @@ import Testing
         let archive = directory.appendingPathComponent("Dream Atlas")
         let attributes = try FileManager.default.attributesOfItem(atPath: archive.path)
         #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o700)
-        #expect(try store.entries().isEmpty)
+        #expect(try store.summaries().isEmpty)
     }
 }
 
@@ -66,8 +68,85 @@ import Testing
         let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
         let saved = try store.save(DreamDraft(title: "Un’isola"), replacing: nil)
         #expect(throws: JournalError.emptyTitle) { try store.save(DreamDraft(), replacing: saved) }
-        #expect(try store.entries() == [saved])
+        #expect(try store.entry(id: saved.id) == saved)
     }
+}
+
+@MainActor @Test func upgradesAnUnmodifiedV1Archive() throws {
+    try withTemporaryDirectory { directory in
+        let legacy: DreamEntry
+        do {
+            let archive = try JournalArchive(applicationSupport: directory)
+            let schema = Schema(versionedSchema: JournalSchemaV1.self)
+            let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            let record = JournalSchemaV1.Record(dream: DreamDraft(title: "C1", body: "Una #Città di carta"))
+            record.update(from: DreamDraft(title: "C1 · seconda revisione", date: record.day, body: record.body))
+            container.mainContext.insert(record)
+            try container.mainContext.save()
+            legacy = record.entry
+        }
+        let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+        #expect(try store.entry(id: legacy.id) == legacy)
+        let summary = try #require(store.summaries().first)
+        #expect(summary.matches("#città", locale: Locale(identifier: "it_IT")))
+        var changed = legacy.dream
+        changed.images = [try sampleImage(in: directory)]
+        #expect(try store.save(changed, replacing: legacy).revision == legacy.revision + 1)
+    }
+}
+
+@MainActor @Test func reopensImagesCaptionsAndTagEditsAndRemovesDeletedAttachments() throws {
+    try withTemporaryDirectory { directory in
+        var draft = DreamDraft(title: "L’isola", body: "Vicino a #Casa.")
+        var firstImage = try sampleImage(in: directory)
+        firstImage.caption = "Una didascalia"
+        let secondImage = try sampleImage(in: directory)
+        draft.images = [firstImage, secondImage]
+        try draft.tagEdits.add("mare", in: draft.body, limit: 128)
+        try draft.tagEdits.remove("casa", in: draft.body, limit: 128)
+        let saved: DreamEntry
+        do {
+            let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+            saved = try store.save(draft, replacing: nil)
+        }
+        let revised: DreamEntry
+        do {
+            let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+            #expect(try store.entry(id: saved.id) == saved)
+            let summary = try #require(store.summaries().first)
+            #expect(summary.matches("#mare", locale: Locale(identifier: "it_IT")))
+            #expect(!summary.matches("#casa", locale: Locale(identifier: "it_IT")))
+            draft.images.removeLast()
+            draft.images[0].caption = "Modificata"
+            revised = try store.save(draft, replacing: saved)
+            #expect(revised.dream.images.first?.data == firstImage.data)
+        }
+        #expect(try attachmentCount(in: directory) == 1)
+        do {
+            let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+            #expect(try store.entry(id: saved.id) == revised)
+            try store.delete(revised)
+        }
+        #expect(try attachmentCount(in: directory) == 0)
+    }
+}
+
+@MainActor
+private func attachmentCount(in directory: URL) throws -> Int {
+    let database = directory.appendingPathComponent("Dream Atlas/journal.store")
+    let schema = Schema(versionedSchema: JournalSchemaV2.self)
+    let configuration = ModelConfiguration(schema: schema, url: database, allowsSave: false, cloudKitDatabase: .none)
+    let container = try ModelContainer(for: schema, configurations: [configuration])
+    return try container.mainContext.fetchCount(FetchDescriptor<JournalSchemaV2.Attachment>())
+}
+
+private func sampleImage(in directory: URL) throws -> DreamImage {
+    let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwaPgPAALDAcBv0mA2AAAAAElFTkSuQmCC"
+    let fixture = try #require(Data(base64Encoded: png))
+    let url = directory.appendingPathComponent("fixture.png")
+    try fixture.write(to: url)
+    return try DreamImageImporter.load(from: url, limits: .defaults)
 }
 
 private func withTemporaryDirectory(_ body: (URL) throws -> Void) throws {

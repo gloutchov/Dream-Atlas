@@ -4,17 +4,17 @@ import SwiftData
 
 @MainActor
 public final class SwiftDataDreamStore: DreamStore {
-    private typealias Record = JournalSchemaV1.Record
+    private typealias Record = JournalSchemaV2.Record
     private let archive: JournalArchive
     private let context: ModelContext
     private let limits: JournalLimits
 
     public init(applicationSupport: URL, limits: JournalLimits) throws {
         archive = try JournalArchive(applicationSupport: applicationSupport)
-        let schema = Schema(versionedSchema: JournalSchemaV1.self)
+        let schema = Schema(versionedSchema: JournalSchemaV2.self)
         let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
         do {
-            let container = try ModelContainer(for: schema, configurations: [configuration])
+            let container = try ModelContainer(for: schema, migrationPlan: JournalMigration.self, configurations: [configuration])
             context = ModelContext(container)
             context.autosaveEnabled = false
         } catch {
@@ -23,11 +23,20 @@ public final class SwiftDataDreamStore: DreamStore {
         self.limits = limits
     }
 
-    public func entries() throws -> [DreamEntry] {
+    public func summaries() throws -> [DreamSummary] {
         do {
-            return try context.fetch(FetchDescriptor<Record>()).map(\.entry)
+            return try context.fetch(FetchDescriptor<Record>()).map { try $0.summary() }
         } catch {
             throw JournalError.archiveUnavailable
+        }
+    }
+
+    public func entry(id: UUID) throws -> DreamEntry {
+        do {
+            guard let record = try fetch(id: id) else { throw JournalError.openFailed }
+            return try record.entry()
+        } catch {
+            throw JournalError.openFailed
         }
     }
 
@@ -37,13 +46,15 @@ public final class SwiftDataDreamStore: DreamStore {
             let record: Record
             if let entry {
                 record = try currentRecord(for: entry)
-                record.update(from: dream)
+                record.revision += 1
             } else {
                 record = Record(dream: dream)
                 context.insert(record)
             }
+            try record.apply(dream, context: context)
+            let saved = DreamEntry(id: record.id, dream: dream, revision: record.revision)
             try context.save()
-            return record.entry
+            return saved
         } catch {
             context.rollback()
             throw (error as? JournalError) ?? .saveFailed
@@ -61,12 +72,15 @@ public final class SwiftDataDreamStore: DreamStore {
     }
 
     private func currentRecord(for entry: DreamEntry) throws -> Record {
-        let id = entry.id
-        var request = FetchDescriptor<Record>(predicate: #Predicate { $0.id == id })
-        request.fetchLimit = 1
-        guard let record = try context.fetch(request).first, record.revision == entry.revision else {
+        guard let record = try fetch(id: entry.id), record.revision == entry.revision else {
             throw JournalError.entryChanged
         }
         return record
+    }
+
+    private func fetch(id: UUID) throws -> Record? {
+        var request = FetchDescriptor<Record>(predicate: #Predicate { $0.id == id })
+        request.fetchLimit = 1
+        return try context.fetch(request).first
     }
 }

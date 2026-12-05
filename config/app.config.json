@@ -3,6 +3,15 @@
   "appearance": "system",
   "journalLimits": {
     "titleCharacters": 160,
-    "bodyBytes": 262144
+    "bodyBytes": 262144,
+    "tagEditsPerDream": 128,
+    "images": {
+      "count": 8,
+      "bytes": 8388608,
+      "pixels": 20000000,
+      "longestEdge": 2048,
+      "captionCharacters": 300,
+      "jpegQuality": 0.9
+    }
   }
 }

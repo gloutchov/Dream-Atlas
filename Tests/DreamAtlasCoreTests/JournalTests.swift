@@ -32,7 +32,7 @@ import Testing
 @Test func findsTitleStoryAndDate() throws {
     let date = try Date("2026-03-24T00:00:00Z", strategy: .iso8601)
     let dream = DreamDraft(title: "La città azzurra", date: date, body: "Apparve un'àncora.")
-    let entry = DreamEntry(id: UUID(), dream: dream, revision: 1)
+    let entry = DreamEntry(id: UUID(), dream: dream, revision: 1).summary
     let locale = Locale(identifier: "it_IT")
     #expect(entry.matches(" CITTA ", locale: locale))
     #expect(entry.matches("ancora", locale: locale))
@@ -65,7 +65,9 @@ import Testing
 private final class ControlledStore: DreamStore {
     var failWrites = false
 
-    func entries() -> [DreamEntry] { [] }
+    func summaries() -> [DreamSummary] { [] }
+
+    func entry(id: UUID) throws -> DreamEntry { throw JournalError.openFailed }
 
     func save(_ draft: DreamDraft, replacing entry: DreamEntry?) throws -> DreamEntry {
         guard !failWrites else { throw JournalError.saveFailed }

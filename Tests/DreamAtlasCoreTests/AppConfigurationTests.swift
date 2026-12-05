@@ -37,3 +37,10 @@ import Testing
         try JSONDecoder().decode(AppConfiguration.self, from: data)
     }
 }
+
+@Test func rejectsExcessiveImageAndTagLimits() {
+    let images = Data(#"{"count":8,"bytes":8388608,"pixels":40000000,"longestEdge":2048,"captionCharacters":300,"jpegQuality":0.9}"#.utf8)
+    #expect(throws: DecodingError.self) { try JSONDecoder().decode(ImageLimits.self, from: images) }
+    let journal = Data(#"{"titleCharacters":160,"bodyBytes":262144,"tagEditsPerDream":0}"#.utf8)
+    #expect(throws: DecodingError.self) { try JSONDecoder().decode(JournalLimits.self, from: journal) }
+}
