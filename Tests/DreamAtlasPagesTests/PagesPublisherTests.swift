@@ -1,0 +1,260 @@
+import DreamAtlasBlog
+import DreamAtlasCore
+@testable import DreamAtlasPages
+import Foundation
+import Testing
+
+private let repositoryName = "owner-for-tests/Synthetic-Blog"
+private let fixtureToken = "github_pat_fixture-placeholder"
+private let initial = String(repeating: "1", count: 40)
+private let root = String(repeating: "2", count: 40)
+private let oldEdition = String(repeating: "3", count: 40)
+private let newEdition = String(repeating: "4", count: 40)
+private let newRoot = String(repeating: "5", count: 40)
+private let revision = String(repeating: "6", count: 40)
+
+@Test func publishesAnAtomicReplacementOfDocsWithOnlyTheGeneratedEdition() async throws {
+    let mock = MockGitHub()
+    let publisher = try makePublisher(mock)
+    let edition = try site()
+    let receipt = try await publisher.publish(edition) { _ in }
+    #expect(receipt.commit == revision)
+    #expect(receipt.url.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/")
+    let snapshot = await mock.snapshot()
+    #expect(snapshot.refUpdated)
+    #expect(snapshot.rootUpdateIsScoped)
+    #expect(snapshot.refIsNonForcing)
+    #expect(snapshot.includesOnlyGitHubRequests)
+    #expect(snapshot.paths == Set(edition.files.keys).union([".nojekyll"]))
+    #expect(!snapshot.paths.contains("posts/obsolete.html"))
+    #expect(snapshot.hasExactText)
+    #expect(snapshot.uploadedBytes == edition.files.values.filter { $0.format == .png }.map(\.data))
+}
+
+@Test func rejectsWrongRepositoryPagesSourceAndOtherFilesBeforeWriting() async throws {
+    for mode in [MockGitHub.Mode.wrongID, .wrongSource, .wrongHost, .unknownFile, .symlink, .missingMarker] {
+        let mock = MockGitHub(mode)
+        let publisher = try makePublisher(mock)
+        let edition = try site()
+        let expected: PagesError
+        switch mode {
+        case .wrongID: expected = .destination
+        case .wrongSource, .wrongHost: expected = .setup
+        default: expected = .protectedFolder
+        }
+        await #expect(throws: expected) { try await publisher.publish(edition) { _ in } }
+        let snapshot = await mock.snapshot()
+        #expect(snapshot.writeCount == 0)
+    }
+}
+
+@Test func detectsConcurrentChangesBeforeAndDuringTheRefUpdate() async throws {
+    for mode in [MockGitHub.Mode.changedHead, .racedUpdate] {
+        let mock = MockGitHub(mode)
+        let publisher = try makePublisher(mock)
+        let edition = try site()
+        await #expect(throws: PagesError.conflict) { try await publisher.publish(edition) { _ in } }
+        let snapshot = await mock.snapshot()
+        #expect(!snapshot.refUpdated)
+        if mode == .changedHead { #expect(!snapshot.refIsNonForcing) }
+        if mode == .racedUpdate { #expect(snapshot.refIsNonForcing) }
+    }
+}
+
+@Test func checksTheRemoteHeadAfterLosingTheUpdateResponse() async throws {
+    let mock = MockGitHub(.lostResponse)
+    let publisher = try makePublisher(mock)
+    let receipt = try await publisher.publish(site()) { _ in }
+    #expect(receipt.commit == revision)
+    #expect(await mock.snapshot().refUpdated)
+}
+
+@Test func identicalSiteKeepsTheExistingCommit() async throws {
+    let mock = MockGitHub(.sameEdition)
+    let publisher = try makePublisher(mock)
+    let receipt = try await publisher.publish(site()) { _ in }
+    #expect(receipt.commit == initial)
+    let snapshot = await mock.snapshot()
+    #expect(!snapshot.refUpdated)
+    #expect(!snapshot.rootUpdateIsScoped)
+}
+
+@Test func resumesAStagedUploadAfterAnExplicitRateLimitWithoutResendingTheBlob() async throws {
+    let mock = MockGitHub(.limitedTreeOnce)
+    let publisher = try makePublisher(mock)
+    let edition = try site()
+    await #expect(throws: PagesError.rateLimit) { try await publisher.publish(edition) { _ in } }
+    let interrupted = await mock.snapshot()
+    #expect(!interrupted.refUpdated)
+    #expect(interrupted.uploadedBytes.count == 1)
+
+    let receipt = try await publisher.publish(edition) { _ in }
+    #expect(receipt.commit == revision)
+    let completed = await mock.snapshot()
+    #expect(completed.uploadedBytes.count == 1)
+}
+
+@Test func deploymentStatusOnlyTracksTheCommitInTheReceipt() async throws {
+    let mock = MockGitHub()
+    let publisher = try makePublisher(mock)
+    let receipt = try await publisher.publish(site()) { _ in }
+    #expect(try await publisher.buildStatus(for: receipt) == .waiting)
+    await mock.setBuild(commit: revision, status: "errored")
+    #expect(try await publisher.buildStatus(for: receipt) == .failed)
+    await mock.setBuild(commit: revision, status: "built")
+    #expect(try await publisher.buildStatus(for: receipt) == .published)
+}
+
+@Test func rejectsProgramRepositoryAndUserSiteConfigurations() {
+    for name in ["Dream-Atlas", "owner-for-tests.github.io", "..", "Bad/Path", "redirect%2fother"] {
+        #expect(throws: DecodingError.self) {
+            _ = try JSONDecoder().decode(PagesDestination.self, from: destinationJSON(repository: name))
+        }
+    }
+    #expect(!PagesCredentials.isValid("token-clas sic"))
+    #expect(!PagesCredentials.isValid("github_pat_test\r\ninjection"))
+}
+
+private func destinationJSON(repository: String = "Synthetic-Blog") -> Data {
+    Data(#"{"owner":"owner-for-tests","repository":"\#(repository)","repositoryID":12,"requestTimeoutSeconds":20}"#.utf8)
+}
+
+private func makePublisher(_ mock: MockGitHub) throws -> PagesPublisher {
+    let destination = try JSONDecoder().decode(PagesDestination.self, from: destinationJSON())
+    return PagesPublisher(destination: destination, token: fixtureToken, send: { try await mock.send($0) })
+}
+
+private func site() throws -> BlogSite {
+    let draft = DreamDraft(title: "Synthetic Dream", body: "A test story")
+    let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
+    return try BlogRenderer.render(title: "Synthetic edition", posts: [BlogPost(saved: entry, including: [])],
+                                   language: .english, limits: .defaults)
+}
+
+private actor MockGitHub {
+    enum Mode {
+        case normal, wrongID, wrongSource, wrongHost, unknownFile, symlink, missingMarker
+        case changedHead, racedUpdate, lostResponse, sameEdition, limitedTreeOnce
+    }
+
+    struct Snapshot: Sendable {
+        var refUpdated = false
+        var rootUpdateIsScoped = false
+        var refIsNonForcing = false
+        var includesOnlyGitHubRequests = true
+        var hasExactText = false
+        var paths: Set<String> = []
+        var uploadedBytes: [Data] = []
+        var writeCount = 0
+    }
+
+    let mode: Mode
+    private var result = Snapshot()
+    private var refReads = 0
+    private var didLimit = false
+    private var buildCommit = initial
+    private var buildStatus = "built"
+
+    init(_ mode: Mode = .normal) { self.mode = mode }
+    func snapshot() -> Snapshot { result }
+
+    func setBuild(commit: String, status: String) {
+        buildCommit = commit
+        buildStatus = status
+    }
+
+    func send(_ request: URLRequest) throws -> PagesHTTPResponse {
+        let url = try #require(request.url)
+        let method = try #require(request.httpMethod)
+        let prefix = "/repos/\(repositoryName)"
+        result.includesOnlyGitHubRequests = result.includesOnlyGitHubRequests && url.scheme == "https"
+            && url.host == "api.github.com" && url.path.hasPrefix(prefix)
+            && request.value(forHTTPHeaderField: "Authorization") == "Bearer \(fixtureToken)"
+        let path = String(url.path.dropFirst(prefix.count))
+        if method != "GET" { result.writeCount += 1 }
+
+        switch (method, path) {
+        case ("GET", ""):
+            return try response(["id": mode == .wrongID ? 13 : 12, "default_branch": "main",
+                                 "full_name": repositoryName, "fork": false, "archived": false,
+                                 "owner": ["id": 4321, "login": "owner-for-tests"]])
+        case ("GET", "/pages"):
+            let url = mode == .wrongHost ? "https://example.test/Synthetic-Blog/" : "https://owner-for-tests.github.io/Synthetic-Blog/"
+            let branch = mode == .wrongSource ? "gh-pages" : "main"
+            return try response(["build_type": "legacy", "public": true, "html_url": url,
+                                 "source": ["path": "/docs", "branch": branch]])
+        case ("GET", "/git/ref/heads/main"):
+            refReads += 1
+            let head = result.refUpdated || (mode == .changedHead && refReads > 1) ? revision : initial
+            return try response(["object": ["sha": head]])
+        case ("GET", "/git/commits/\(initial)"):
+            return try response(["tree": ["sha": root]])
+        case ("GET", "/git/trees/\(root)"):
+            return try tree(sha: root, files: [["path": "docs", "type": "tree", "mode": "040000", "sha": oldEdition]])
+        case ("GET", "/git/trees/\(oldEdition)"):
+            var files = [item(path: "posts/obsolete.html", sha: initial, mode: mode == .symlink ? "120000" : "100644")]
+            if mode != .missingMarker {
+                files.append(item(path: ".nojekyll", sha: PagesPublisher.blobSHA(Data())))
+            }
+            if mode == .unknownFile { files.append(item(path: "notes.txt", sha: initial)) }
+            return try tree(sha: oldEdition, files: files)
+        case ("POST", "/git/blobs"):
+            let object = try body(request)
+            let content = try #require(object["content"] as? String)
+            let data = try #require(Data(base64Encoded: content))
+            #expect(object["encoding"] as? String == "base64")
+            result.uploadedBytes.append(data)
+            return try response(["sha": PagesPublisher.blobSHA(data)])
+        case ("POST", "/git/trees"):
+            if mode == .limitedTreeOnce && !didLimit {
+                didLimit = true
+                return PagesHTTPResponse(data: Data(), status: 429)
+            }
+            let object = try body(request)
+            let entries = try #require(object["tree"] as? [[String: String]])
+            if let base = object["base_tree"] as? String {
+                result.rootUpdateIsScoped = base == root && entries == [
+                    ["path": "docs", "sha": newEdition, "type": "tree", "mode": "040000"]
+                ]
+                return try response(["sha": newRoot])
+            }
+            result.paths = Set(entries.compactMap { $0["path"] })
+            result.hasExactText = entries.first(where: { $0["path"] == "posts/synthetic-dream.html" })?["content"]?
+                .contains("A test story") == true
+            return try response(["sha": mode == .sameEdition ? oldEdition : newEdition])
+        case ("POST", "/git/commits"):
+            let object = try body(request)
+            #expect(object["tree"] as? String == newRoot)
+            #expect(object["parents"] as? [String] == [initial])
+            #expect((object["committer"] as? [String: String])?["email"] == "4321+owner-for-tests@users.noreply.github.com")
+            return try response(["sha": revision])
+        case ("PATCH", "/git/refs/heads/main"):
+            let object = try body(request)
+            result.refIsNonForcing = (object["force"] as? Bool == false && object["sha"] as? String == revision)
+            if mode == .racedUpdate { return PagesHTTPResponse(data: Data(), status: 422) }
+            result.refUpdated = true
+            if mode == .lostResponse { throw URLError(.networkConnectionLost) }
+            return try response(["object": ["sha": revision]])
+        case ("GET", "/pages/builds/latest"):
+            return try response(["commit": buildCommit, "status": buildStatus])
+        default: return PagesHTTPResponse(data: Data(), status: 404)
+        }
+    }
+
+    private func body(_ request: URLRequest) throws -> [String: Any] {
+        let data = try #require(request.httpBody)
+        return try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
+
+    private func item(path: String, sha: String, mode: String = "100644") -> [String: String] {
+        ["path": path, "type": "blob", "mode": mode, "sha": sha]
+    }
+
+    private func tree(sha: String, files: [[String: String]]) throws -> PagesHTTPResponse {
+        try response(["sha": sha, "truncated": false, "tree": files])
+    }
+
+    private func response(_ value: [String: Any]) throws -> PagesHTTPResponse {
+        try PagesHTTPResponse(data: JSONSerialization.data(withJSONObject: value), status: 200)
+    }
+}

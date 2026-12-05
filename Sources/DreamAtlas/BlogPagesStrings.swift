@@ -1,0 +1,86 @@
+import DreamAtlasCore
+import DreamAtlasPages
+
+enum BlogPagesString {
+    case start, heading, summary(Int, Int), exposure, tokenHeading, token, savedToken, saveToken
+    case createToken, tokenHelp, replaceToken, removeToken, confirmRemoval, close, cancel, stop, confirm
+    case checking, uploading(Int, Int), committing, checkingBuild, checkBuild, waiting, built, failed, openSite
+    case issue(PagesError)
+
+    func text(in language: InterfaceLanguage) -> String {
+        switch (self, language) {
+        case (.start, .italian): "Pubblica su GitHub…"
+        case (.start, .english): "Publish on GitHub…"
+        case (.heading, .italian): "Pubblica su GitHub Pages"
+        case (.heading, .english): "Publish on GitHub Pages"
+        case let (.summary(posts, files), .italian): "Racconti: \(posts) · File del sito: \(files)"
+        case let (.summary(posts, files), .english): "Stories: \(posts) · Site files: \(files)"
+        case (.exposure, .italian):
+            "Questa edizione sarà pubblica. La pubblicazione sostituisce il sito precedente. Le edizioni precedenti possono restare nella cronologia Git."
+        case (.exposure, .english):
+            "This edition will be public. Publishing replaces the previous site. Previous editions may remain in Git history."
+        case (.tokenHeading, .italian): "Accesso a GitHub"
+        case (.tokenHeading, .english): "GitHub access"
+        case (.token, .italian): "Token GitHub con accesso granulare"
+        case (.token, .english): "Fine-grained GitHub token"
+        case (.savedToken, .italian): "Token salvato nel Portachiavi"
+        case (.savedToken, .english): "Token saved in Keychain"
+        case (.saveToken, .italian): "Salva nel Portachiavi"
+        case (.saveToken, .english): "Save in Keychain"
+        case (.createToken, .italian): "Crea un token su GitHub"
+        case (.createToken, .english): "Create a token on GitHub"
+        case (.tokenHelp, .italian): "Limita il token al repository del blog. Imposta Contents su Read and write e Pages su Read-only."
+        case (.tokenHelp, .english): "Limit the token to the blog repository. Set Contents to Read and write and Pages to Read-only."
+        case (.replaceToken, .italian): "Sostituisci token"
+        case (.replaceToken, .english): "Replace token"
+        case (.removeToken, .italian): "Rimuovi token"
+        case (.removeToken, .english): "Remove token"
+        case (.confirmRemoval, .italian): "Rimuovere il token dal Portachiavi?"
+        case (.confirmRemoval, .english): "Remove the token from Keychain?"
+        case (.close, .italian): "Chiudi"
+        case (.close, .english): "Close"
+        case (.cancel, .italian): "Annulla"
+        case (.cancel, .english): "Cancel"
+        case (.stop, .italian): "Interrompi"
+        case (.stop, .english): "Stop"
+        case (.confirm, .italian): "Pubblica edizione pubblica"
+        case (.confirm, .english): "Publish public edition"
+        case (.checking, .italian): "Verifica del repository…"
+        case (.checking, .english): "Checking the repository…"
+        case let (.uploading(done, total), .italian): "File elaborati: \(done) di \(total)"
+        case let (.uploading(done, total), .english): "Files processed: \(done) of \(total)"
+        case (.committing, .italian): "Aggiornamento dell’edizione…"
+        case (.committing, .english): "Updating the edition…"
+        case (.checkingBuild, .italian): "Verifica dello stato su GitHub Pages…"
+        case (.checkingBuild, .english): "Checking GitHub Pages status…"
+        case (.checkBuild, .italian): "Aggiorna stato"
+        case (.checkBuild, .english): "Refresh status"
+        case (.waiting, .italian): "Edizione inviata. GitHub Pages sta elaborando il sito."
+        case (.waiting, .english): "Edition submitted. GitHub Pages is preparing the site."
+        case (.built, .italian): "Edizione pubblicata"
+        case (.built, .english): "Edition published"
+        case (.failed, .italian): "GitHub Pages ha segnalato un errore nella pubblicazione."
+        case (.failed, .english): "GitHub Pages reported a publishing error."
+        case (.openSite, .italian): "Apri il blog"
+        case (.openSite, .english): "Open blog"
+        case (.issue(.credential), .italian): "Controlla il token e i permessi Contents e Pages."
+        case (.issue(.credential), .english): "Check the token and its Contents and Pages permissions."
+        case (.issue(.keychain), .italian): "Impossibile accedere al token nel Portachiavi."
+        case (.issue(.keychain), .english): "Could not access the token in Keychain."
+        case (.issue(.destination), .italian): "Il repository di destinazione non corrisponde alla configurazione del blog."
+        case (.issue(.destination), .english): "The destination repository does not match the blog configuration."
+        case (.issue(.setup), .italian): "Configura GitHub Pages su main, cartella /docs, con l’indirizzo predefinito github.io."
+        case (.issue(.setup), .english): "Set up GitHub Pages on main in /docs with the default github.io address."
+        case (.issue(.protectedFolder), .italian): "La cartella /docs contiene file estranei al blog o manca il file .nojekyll."
+        case (.issue(.protectedFolder), .english): "The /docs folder contains files outside the blog or is missing .nojekyll."
+        case (.issue(.conflict), .italian): "Il repository è cambiato durante l’operazione. Controlla l’edizione pubblicata prima di riprovare."
+        case (.issue(.conflict), .english): "The repository changed during the operation. Check the published edition before trying again."
+        case (.issue(.rateLimit), .italian): "GitHub ha limitato le richieste. Attendi prima di riprovare."
+        case (.issue(.rateLimit), .english): "GitHub rate-limited the requests. Wait before trying again."
+        case (.issue(.network), .italian): "Comunicazione con GitHub interrotta. Verifica lo stato del blog prima di riprovare."
+        case (.issue(.network), .english): "Communication with GitHub was interrupted. Check the blog status before trying again."
+        case (.issue(.invalidResponse), .italian): "GitHub ha restituito una risposta inattesa."
+        case (.issue(.invalidResponse), .english): "GitHub returned an unexpected response."
+        }
+    }
+}

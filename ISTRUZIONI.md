@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.5.0` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
+La versione `0.6.0` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
 
 Per fare prove con un archivio separato, esegui `bash scripts/build-app.sh --review` e apri **Dream Atlas Review** dal percorso stampato. Crea un sogno di esempio con **Nuovo sogno** alla prima apertura della copia.
 
@@ -54,6 +54,17 @@ Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…
 
 L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pixel delle immagini, è leggibile da chiunque abbia una copia della cartella. I limiti iniziali sono 50 racconti e 96 MiB per i file del sito, con lo stesso limite in byte per le immagini selezionate prima della conversione. Le immagini del blog hanno il lato lungo di massimo 1.600 pixel.
 
+### Pubblicazione su GitHub Pages
+
+Per abilitare la pubblicazione, configura `pagesDestination` con i dati del tuo repository prima di compilare questa versione.
+
+1. Genera l’anteprima e controlla ogni racconto scelto. Premi **Pubblica su GitHub…** per vedere destinazione ed elenco dei racconti dell’edizione.
+2. Al primo uso, in **Crea un token su GitHub**, limita il token con accesso granulare al repository dedicato al blog. Imposta **Contents** su **Read and write** e **Pages** su **Read-only**. Incolla il token in Dream Atlas e premi **Salva nel Portachiavi**. Il menu **Accesso a GitHub** permette di sostituirlo o rimuoverlo dal Mac. Puoi revocare il token da GitHub.
+3. Premi **Pubblica edizione pubblica** quando hai controllato il contenuto. Ogni edizione sostituisce il contenuto del sito. Le edizioni precedenti possono restare nella cronologia del repository pubblico. Il diario, le bozze e le immagini escluse restano nel Mac.
+4. Se GitHub sta ancora elaborando il sito, premi **Aggiorna stato**. Al termine è disponibile **Apri il blog**. Se il repository è cambiato durante l’operazione, controlla il contenuto pubblicato e genera una nuova anteprima prima di ritentare.
+
+Il sito usa l’indirizzo predefinito di GitHub Pages e la cartella `/docs` del ramo `main` del repository dedicato. Conserva `.nojekyll` in quella cartella e mantieni i file gestiti a mano fuori da `/docs`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Token GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+
 ## 9. Aggiornamento, copie e rimozione
 
 Per provare una build successiva chiudi l’app, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Questa versione usa lo stesso schema del diario della `0.4.0`. Se arrivi da una versione più vecchia, l’archivio viene migrato al primo avvio. Conserva la copia per riaprire l’archivio con quella versione. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app.
@@ -66,4 +77,4 @@ Se il salvataggio fallisce, il testo resta nell’editor. Correggi l’errore e 
 
 I limiti iniziali sono 8 immagini, 128 note e 128 modifiche manuali ai tag per sogno. Ogni immagine può avere fino a 8 MiB e 20 milioni di pixel in ingresso. La copia nel diario ha il lato lungo di massimo 2.048 pixel e la didascalia può avere fino a 300 caratteri. Ogni nota può occupare fino a 16 KiB UTF-8. Il documento formattato ha un limite separato di 4 MiB, esclusi i file immagine. Chi compila l’app può regolare questi valori, i margini e il formato della pagina in `config/app.config.json`. Il formato predefinito è A4.
 
-Pubblicazione su GitHub Pages e AI sono nel [piano](PLAN.md). I dati gestiti da questa versione sono indicati nel [modello di sicurezza](SECURITY_MODEL.md).
+Le funzioni AI sono nel [piano](PLAN.md). I dati gestiti da questa versione sono indicati nel [modello di sicurezza](SECURITY_MODEL.md).

@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.5.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
+Version `0.6.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
 
 To test with a separate archive, run `bash scripts/build-app.sh --review` and open **Dream Atlas Review** at the printed path. Create a sample dream with **New Dream** when you first open the review copy.
 
@@ -54,6 +54,17 @@ Open the saved dream in the reading view and choose **Export or Print**. Use **E
 
 Export creates local files. Anyone with a copy of the folder can read the selected content, including text, URLs and image pixels. The defaults are 50 stories and 96 MiB for the site files, with the same byte limit for selected images before conversion. Blog images have a maximum edge of 1,600 pixels.
 
+### Publishing to GitHub Pages
+
+To enable publishing, set `pagesDestination` to your repository details before building this version.
+
+1. Generate the preview and review every selected story. Click **Publish on GitHub…** to see the destination and the list of stories in the edition.
+2. On first use, go to **Create a token on GitHub** and restrict the fine-grained token to the dedicated blog repository. Set **Contents** to **Read and write** and **Pages** to **Read-only**. Paste the token into Dream Atlas and click **Save in Keychain**. The **GitHub access** menu lets you replace it or remove it from this Mac. You can revoke the token on GitHub.
+3. Click **Publish public edition** once you have reviewed the content. Each edition replaces the site content. Previous editions may remain in the public repository’s history. The journal, drafts and excluded images stay on the Mac.
+4. If GitHub is still building the site, click **Refresh status**. **Open blog** becomes available when the build finishes. If the repository changed during publishing, check the deployed content and generate a fresh preview before retrying.
+
+The site uses the default GitHub Pages address and the `/docs` folder of the dedicated repository’s `main` branch. Keep `.nojekyll` in that folder and keep manually maintained files outside `/docs`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+
 ## 9. Updating, copies and removal
 
 To try a later build, quit the app, run the script again, and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. This version uses the same journal schema as `0.4.0`. If you are upgrading from an older version, the app migrates the archive on first launch. Keep the copy to reopen the archive in that version. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately.
@@ -66,4 +77,4 @@ If saving fails, the text stays in the editor. Resolve the error and try again, 
 
 The defaults allow 8 images, 128 footnotes and 128 manual tag edits per dream. Each input image can have up to 8 MiB and 20 million pixels. The copy in the journal has a maximum edge of 2,048 pixels, and the caption can have up to 300 characters. Each footnote can use up to 16 KiB of UTF-8. The formatted document has a separate 4 MiB limit, excluding image files. Developers can adjust these limits, margins and paper size in `config/app.config.json`. The default paper size is A4.
 
-GitHub Pages publishing and AI are in the [roadmap](PLAN.md). See the [security model](SECURITY_MODEL.md) for data handled by this version.
+AI features are in the [roadmap](PLAN.md). See the [security model](SECURITY_MODEL.md) for data handled by this version.

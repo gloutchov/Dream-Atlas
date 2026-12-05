@@ -46,7 +46,16 @@ package struct BlogSite: Sendable {
     package static let previewHost = "edition"
 
     package let files: [String: BlogFile]
+    package let title: String
+    package let postTitles: [String]
     let folderName: String
+
+    init(files: [String: BlogFile], folderName: String, title: String = "", postTitles: [String] = []) {
+        self.files = files
+        self.folderName = folderName
+        self.title = title
+        self.postTitles = postTitles
+    }
 
     package func previewFile(at url: URL) -> BlogFile? {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),

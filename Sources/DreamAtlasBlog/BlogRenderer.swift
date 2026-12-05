@@ -59,7 +59,8 @@ package enum BlogRenderer {
         let logoPath = files.contents[BlogSite.logoPath] == nil ? nil : BlogSite.logoPath
         let featured = cards.removeFirst()
         try files.add(BlogSite.homePath, text: html.home(featured: featured, cards: cards, logoPath: logoPath), format: .html)
-        return BlogSite(files: files.contents, folderName: BlogPath.slug(title, fallback: "dream-atlas") + "-blog")
+        return BlogSite(files: files.contents, folderName: BlogPath.slug(title, fallback: "dream-atlas") + "-blog",
+                        title: title, postTitles: newestFirst.map(\.title))
     }
 }
 

@@ -12,12 +12,15 @@ let package = Package(
         .target(name: "DreamAtlasStorage", dependencies: ["DreamAtlasCore"]),
         .target(name: "DreamAtlasDocument", dependencies: ["DreamAtlasCore"]),
         .target(name: "DreamAtlasBlog", dependencies: ["DreamAtlasCore", "DreamAtlasBranding"]),
+        .target(name: "DreamAtlasPages", dependencies: ["DreamAtlasCore", "DreamAtlasBlog"]),
         .executableTarget(name: "DreamAtlas", dependencies: [
-            "DreamAtlasCore", "DreamAtlasStorage", "DreamAtlasDocument", "DreamAtlasBlog", "DreamAtlasBranding"
+            "DreamAtlasCore", "DreamAtlasStorage", "DreamAtlasDocument", "DreamAtlasBlog", "DreamAtlasBranding",
+            "DreamAtlasPages"
         ]),
         .testTarget(name: "DreamAtlasCoreTests", dependencies: ["DreamAtlasCore"]),
         .testTarget(name: "DreamAtlasStorageTests", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"]),
         .testTarget(name: "DreamAtlasDocumentTests", dependencies: ["DreamAtlasCore", "DreamAtlasDocument"]),
-        .testTarget(name: "DreamAtlasBlogTests", dependencies: ["DreamAtlasCore", "DreamAtlasBlog"])
+        .testTarget(name: "DreamAtlasBlogTests", dependencies: ["DreamAtlasCore", "DreamAtlasBlog"]),
+        .testTarget(name: "DreamAtlasPagesTests", dependencies: ["DreamAtlasCore", "DreamAtlasBlog", "DreamAtlasPages"])
     ]
 )

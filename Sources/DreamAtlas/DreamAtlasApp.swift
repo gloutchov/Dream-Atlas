@@ -10,6 +10,7 @@ struct DreamAtlasApp: App {
     @State private var journal: JournalSession?
     @State private var archiveIssue: JournalError?
     private let limits: JournalLimits
+    private let pagesDestination: PagesDestination?
 
     init() {
         let configuration: AppConfiguration
@@ -24,6 +25,7 @@ struct DreamAtlasApp: App {
         _language = AppStorage(wrappedValue: configuration.language, "language")
         _appearance = AppStorage(wrappedValue: configuration.appearance, "appearance")
         limits = configuration.journalLimits
+        pagesDestination = configuration.pagesDestination
     }
 
     private var colorScheme: ColorScheme? {
@@ -53,7 +55,7 @@ struct DreamAtlasApp: App {
     @ViewBuilder
     private func journalContent(_ language: InterfaceLanguage) -> some View {
         if let journal {
-            JournalView(journal: journal, language: language)
+            JournalView(journal: journal, language: language, pagesDestination: pagesDestination)
         } else if let archiveIssue {
             ContentUnavailableView {
                 Label(InterfaceString(error: archiveIssue).text(in: language), systemImage: "externaldrive.badge.exclamationmark")

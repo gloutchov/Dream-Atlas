@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Dream Atlas è un diario onirico privato per Mac. La versione `0.5.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere ed esportare in locale un sito statico con i racconti e le immagini scelti. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. La mappa collega i sogni tramite hashtag condivisi e i contenuti restano in un database SwiftData locale.
+Dream Atlas è un diario onirico privato per Mac. La versione `0.6.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti e le immagini scelti, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato al blog. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
 ### Avvio locale
 
@@ -16,7 +16,7 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 
 ### Sviluppo e distribuzione
 
-- `swift test` verifica diario, immagini, migrazione, mappa, editor, impaginazione PDF ed esportazione del blog con dati sintetici e archivi temporanei. Compila anche l’app in debug.
+- `swift test` verifica diario, immagini, migrazione, mappa, editor, impaginazione PDF ed esportazione e pubblicazione del blog con dati sintetici, archivi temporanei e GitHub simulato. Compila anche l’app in debug.
 - `bash scripts/build-app.sh` genera e verifica un bundle con firma ad hoc nella directory temporanea di macOS, fuori da eventuali cartelle del progetto sincronizzate da Finder.
 - `bash scripts/build-app.sh --review` prepara **Dream Atlas Review**, con sandbox e archivio di prova separato dal diario principale.
 - La build è destinata al Mac di sviluppo. Le modalità di distribuzione e il formato degli artifact sono nel piano.
@@ -26,7 +26,7 @@ Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale ing
 
 ## English
 
-Dream Atlas is a private dream journal for Mac. Version `0.5.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews and exports a local static site with selected stories and images. The home page shows the Dream Atlas logo and features the newest dream. The map connects dreams by shared hashtags, and all journal content stays in a local SwiftData database.
+Dream Atlas is a private dream journal for Mac. Version `0.6.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and images, exports it locally and publishes it to GitHub Pages in a dedicated blog repository. The home page shows the Dream Atlas logo and features the newest dream. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
 
 ### Local launch
 
@@ -40,7 +40,7 @@ Choose **New Dream** to write a story or select a saved one and click **Edit**. 
 
 ### Development and distribution
 
-- `swift test` checks the journal, images, migration, map, editor, PDF layout and blog export with synthetic data and temporary archives. It also builds the app in debug mode.
+- `swift test` checks the journal, images, migration, map, editor, PDF layout and blog export and publishing with synthetic data, temporary archives and mocked GitHub responses. It also builds the app in debug mode.
 - `bash scripts/build-app.sh` creates and verifies an ad hoc signed bundle in the macOS temporary directory, outside any Finder-synced project folders.
 - `bash scripts/build-app.sh --review` creates **Dream Atlas Review** with App Sandbox and a test archive separate from the main journal.
 - The bundle is for the development Mac. See the roadmap for distribution and packaging.

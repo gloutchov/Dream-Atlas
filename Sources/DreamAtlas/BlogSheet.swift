@@ -1,18 +1,28 @@
 import AppKit
+import DreamAtlasBlog
 import DreamAtlasCore
 import SwiftUI
 
 struct BlogSheet: View {
     let journal: JournalSession
     let language: InterfaceLanguage
+    let pagesDestination: PagesDestination?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var composer: BlogComposer
     @State private var homeRequest = 0
+    @State private var editionToPublish: EditionToPublish?
 
-    init(journal: JournalSession, language: InterfaceLanguage) {
+    private struct EditionToPublish: Identifiable {
+        let id = UUID()
+        let site: BlogSite
+        let destination: PagesDestination
+    }
+
+    init(journal: JournalSession, language: InterfaceLanguage, pagesDestination: PagesDestination? = nil) {
         self.journal = journal
         self.language = language
+        self.pagesDestination = pagesDestination
         _composer = State(initialValue: BlogComposer(journal: journal))
     }
 
@@ -47,6 +57,9 @@ struct BlogSheet: View {
         .frame(minWidth: 760, idealWidth: 960, minHeight: 540, idealHeight: 640)
         .disabled(composer.busy != nil)
         .interactiveDismissDisabled(composer.busy != nil)
+        .sheet(item: $editionToPublish) { edition in
+            BlogPagesView(site: edition.site, destination: edition.destination, language: language)
+        }
         .onChange(of: language) { _, _ in
             composer.cancel()
             composer.invalidate()
@@ -150,6 +163,14 @@ struct BlogSheet: View {
             Button(text(.export), action: { composer.export(language: language) })
                 .buttonStyle(.borderedProminent)
                 .disabled(composer.site == nil)
+            if let pagesDestination {
+                Button(BlogPagesString.start.text(in: language)) {
+                    if let site = composer.site {
+                        editionToPublish = EditionToPublish(site: site, destination: pagesDestination)
+                    }
+                }
+                .disabled(composer.site == nil)
+            }
         }
     }
 

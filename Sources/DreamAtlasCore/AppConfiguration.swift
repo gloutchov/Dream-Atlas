@@ -27,11 +27,12 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
     public let language: LanguagePreference
     public let appearance: AppearancePreference
     public let journalLimits: JournalLimits
+    public let pagesDestination: PagesDestination?
 
-    public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults)
+    public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults, pagesDestination: nil)
 
     private enum CodingKeys: String, CodingKey {
-        case language, appearance, journalLimits
+        case language, appearance, journalLimits, pagesDestination
     }
 
     public init(from decoder: any Decoder) throws {
@@ -39,12 +40,15 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
         language = try fields.decode(LanguagePreference.self, forKey: .language)
         appearance = try fields.decode(AppearancePreference.self, forKey: .appearance)
         journalLimits = try fields.decodeIfPresent(JournalLimits.self, forKey: .journalLimits) ?? .defaults
+        pagesDestination = try fields.decodeIfPresent(PagesDestination.self, forKey: .pagesDestination)
     }
 
-    private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits) {
+    private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits,
+                 pagesDestination: PagesDestination?) {
         self.language = language
         self.appearance = appearance
         self.journalLimits = journalLimits
+        self.pagesDestination = pagesDestination
     }
 
     public static func load(from url: URL) throws -> Self {

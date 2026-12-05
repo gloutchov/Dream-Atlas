@@ -1,0 +1,274 @@
+import CryptoKit
+import DreamAtlasBlog
+import DreamAtlasCore
+import Foundation
+
+package enum PagesProgress: Equatable, Sendable {
+    case checking, uploading(Int, Int), committing
+}
+
+package struct PagesReceipt: Equatable, Sendable {
+    package let url: URL
+    package let commit: String
+}
+
+package enum PagesBuildStatus: Equatable, Sendable {
+    case waiting, published, failed
+}
+
+package struct PagesPublisher: Sendable {
+    private let api: PagesAPI
+    private let destination: PagesDestination
+    private let staged = StagedBlobs()
+
+    package init(destination: PagesDestination, token: String) {
+        self.init(destination: destination, token: token, send: PagesAPI.network(timeout: destination.requestTimeoutSeconds))
+    }
+
+    init(destination: PagesDestination, token: String, send: @escaping PagesAPI.Sender) {
+        self.destination = destination
+        api = PagesAPI(destination: destination, token: token, send: send)
+    }
+
+    package func publish(_ site: BlogSite, progress: @Sendable (PagesProgress) async -> Void) async throws -> PagesReceipt {
+        guard site.files[BlogSite.homePath]?.format == .html,
+              site.files.allSatisfy({ path, file in
+                  Self.validFilePath(path) && path.hasSuffix(".\(file.format.rawValue)")
+              }) else { throw PagesError.invalidResponse }
+
+        await progress(.checking)
+        let (pagesURL, author) = try await validateDestination()
+        let head = try await headSHA()
+        let previous: Commit = try await api.get("/git/commits/\(head)")
+        let root = try await tree(previous.tree.sha)
+        let oldSite = try await readSite(in: root)
+        let entries = try await makeSiteEntries(site, oldSite: oldSite, progress: progress)
+
+        await progress(.committing)
+        let published: Object = try await api.write("/git/trees", body: TreeUpdate(tree: entries))
+        let siteSHA = try Self.checkedSHA(published.sha)
+        if oldSite.sha == siteSHA {
+            guard try await headSHA() == head else { throw PagesError.conflict }
+            return PagesReceipt(url: pagesURL, commit: head)
+        }
+
+        let docs = TreeEntry(path: "docs", mode: "040000", type: "tree", sha: siteSHA)
+        let newRoot: Object = try await api.write("/git/trees", body: TreeUpdate(base_tree: root.sha, tree: [docs]))
+        let rootSHA = try Self.checkedSHA(newRoot.sha)
+        let candidate: Object = try await api.write("/git/commits", body: CommitUpdate(
+            tree: rootSHA, parents: [head], author: author, committer: author
+        ))
+        let commit = try Self.checkedSHA(candidate.sha)
+        guard try await headSHA() == head else { throw PagesError.conflict }
+        try await publishRef(commit)
+        return PagesReceipt(url: pagesURL, commit: commit)
+    }
+
+    package func buildStatus(for receipt: PagesReceipt) async throws -> PagesBuildStatus {
+        let build: Build
+        do {
+            build = try await api.get("/pages/builds/latest", missing: .setup)
+        } catch PagesError.setup {
+            // The first build can be absent while GitHub queues it.
+            return .waiting
+        }
+        guard build.commit == receipt.commit else { return .waiting }
+        switch build.status {
+        case "built": return .published
+        case "errored", "failed": return .failed
+        default: return .waiting
+        }
+    }
+
+    private func validateDestination() async throws -> (URL, Identity) {
+        let repo: Repository = try await api.get("")
+        guard repo.id == destination.repositoryID, repo.default_branch == "main",
+              repo.full_name.caseInsensitiveCompare(destination.name) == .orderedSame,
+              repo.owner.id > 0, repo.owner.login.caseInsensitiveCompare(destination.owner) == .orderedSame,
+              !repo.fork, !repo.archived else { throw PagesError.destination }
+        let info: Pages = try await api.get("/pages", missing: .setup)
+        guard info.build_type == "legacy",
+              info.source?.branch == "main", info.source?.path == "/docs",
+              info.publicSite,
+              let url = URL(string: info.html_url),
+              let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              parts.scheme == "https", parts.host?.lowercased() == "\(destination.owner.lowercased()).github.io",
+              parts.path.caseInsensitiveCompare("/\(destination.repository)/") == .orderedSame,
+              parts.user == nil, parts.password == nil, parts.port == nil,
+              parts.query == nil, parts.fragment == nil else { throw PagesError.setup }
+        let author = Identity(name: repo.owner.login, email: "\(repo.owner.id)+\(repo.owner.login)@users.noreply.github.com")
+        return (url, author)
+    }
+
+    private func headSHA() async throws -> String {
+        let ref: Ref = try await api.get("/git/ref/heads/main", missing: .setup)
+        return try Self.checkedSHA(ref.object.sha)
+    }
+
+    private func publishRef(_ sha: String) async throws {
+        do {
+            let ref: Ref = try await api.write("/git/refs/heads/main", method: "PATCH", body: RefUpdate(sha: sha))
+            guard ref.object.sha == sha else { throw PagesError.invalidResponse }
+        } catch let error as PagesError where error == .network || error == .invalidResponse {
+            // A lost response can follow a successful update. Never resend a write automatically.
+            guard (try? await headSHA()) == sha else { throw error }
+        }
+    }
+
+    private func tree(_ rawSHA: String, recursive: Bool = false) async throws -> GitTree {
+        let sha = try Self.checkedSHA(rawSHA)
+        let tree: GitTree = try await api.get("/git/trees/\(sha)", recursive: recursive)
+        guard tree.sha == sha, !tree.truncated else { throw PagesError.invalidResponse }
+        return tree
+    }
+
+    private func readSite(in root: GitTree) async throws -> (sha: String?, blobs: [String: String]) {
+        guard let docs = root.tree.first(where: { $0.path == "docs" }) else { return (nil, [:]) }
+        guard docs.type == "tree", docs.mode == "040000", let sha = docs.sha else {
+            throw PagesError.protectedFolder
+        }
+        let old = try await tree(sha, recursive: true)
+        var blobs: [String: String] = [:]
+        for entry in old.tree {
+            if entry.type == "tree", entry.mode == "040000", Self.directories.contains(entry.path) { continue }
+            guard entry.type == "blob", entry.mode == "100644",
+                  entry.path == ".nojekyll" || Self.validFilePath(entry.path),
+                  blobs[entry.path] == nil, let sha = entry.sha else { throw PagesError.protectedFolder }
+            blobs[entry.path] = try Self.checkedSHA(sha)
+        }
+        guard blobs[".nojekyll"] == Self.blobSHA(Data()) else { throw PagesError.protectedFolder }
+        return (sha, blobs)
+    }
+
+    private func makeSiteEntries(_ site: BlogSite, oldSite: (sha: String?, blobs: [String: String]),
+                                 progress: @Sendable (PagesProgress) async -> Void) async throws -> [TreeEntry] {
+        let paths = site.files.keys.sorted()
+        var entries = [TreeEntry(path: ".nojekyll", content: "")]
+        var remoteBlobs = await staged.identifiers.union(oldSite.blobs.values)
+        // Keep tree requests small even when a collection contains many long stories.
+        var inlineBytes = 256 * 1024
+        for (index, path) in paths.enumerated() {
+            try Task.checkCancellation()
+            guard let file = site.files[path] else { throw PagesError.invalidResponse }
+            let sha = Self.blobSHA(file.data)
+            if remoteBlobs.contains(sha) {
+                entries.append(TreeEntry(path: path, sha: sha))
+            } else if (file.format == .html || file.format == .css), file.data.count <= inlineBytes {
+                guard let text = String(data: file.data, encoding: .utf8) else { throw PagesError.invalidResponse }
+                entries.append(TreeEntry(path: path, content: text))
+                inlineBytes -= file.data.count
+            } else {
+                let blob: Object = try await api.write("/git/blobs", body: BlobUpdate(content: file.data.base64EncodedString()))
+                guard blob.sha == sha else { throw PagesError.invalidResponse }
+                remoteBlobs.insert(sha)
+                await staged.record(sha)
+                entries.append(TreeEntry(path: path, sha: sha))
+            }
+            await progress(.uploading(index + 1, paths.count))
+        }
+        return entries
+    }
+
+    private static let directories: Set<String> = ["assets", "posts", "styles"]
+
+    private static func validFilePath(_ path: String) -> Bool {
+        if path == BlogSite.homePath || path == "styles/site.css" { return true }
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, ["assets", "posts"].contains(parts[0]) else { return false }
+        let leaf = parts[1].split(separator: ".", omittingEmptySubsequences: false)
+        guard leaf.count == 2, let slug = leaf.first, !slug.isEmpty, slug.utf8.count <= 100,
+              slug.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return false }
+        return parts[0] == "posts" ? leaf[1] == "html" : ["jpg", "png"].contains(leaf[1])
+    }
+
+    private static func checkedSHA(_ value: String) throws -> String {
+        guard value.utf8.count == 40, value.allSatisfy({ "0123456789abcdef".contains($0) }) else {
+            throw PagesError.invalidResponse
+        }
+        return value
+    }
+
+    static func blobSHA(_ data: Data) -> String {
+        // GitHub Git objects are addressed by their Git blob identifier.
+        var hash = Insecure.SHA1()
+        hash.update(data: Data("blob \(data.count)\0".utf8))
+        hash.update(data: data)
+        return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+private actor StagedBlobs {
+    private(set) var identifiers: Set<String> = []
+
+    func record(_ sha: String) { identifiers.insert(sha) }
+}
+
+private struct Repository: Decodable {
+    struct Owner: Decodable { let id: Int64; let login: String }
+    let id: Int64
+    let full_name: String
+    let default_branch: String
+    let owner: Owner
+    let fork: Bool
+    let archived: Bool
+}
+
+private struct Pages: Decodable {
+    struct Source: Decodable { let branch: String; let path: String }
+    let html_url: String
+    let build_type: String?
+    let source: Source?
+    let publicSite: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case html_url, build_type, source
+        case publicSite = "public"
+    }
+}
+
+private struct Object: Decodable { let sha: String }
+private struct Commit: Decodable { let tree: Object }
+private struct Ref: Decodable { let object: Object }
+private struct Build: Decodable { let commit: String; let status: String }
+
+private struct GitTree: Decodable {
+    let sha: String
+    let truncated: Bool
+    let tree: [TreeEntry]
+}
+
+private struct TreeEntry: Codable {
+    let path: String
+    var mode = "100644"
+    var type = "blob"
+    var sha: String?
+    var content: String?
+}
+
+private struct TreeUpdate: Encodable {
+    var base_tree: String?
+    let tree: [TreeEntry]
+}
+
+private struct BlobUpdate: Encodable {
+    let content: String
+    let encoding = "base64"
+}
+
+private struct CommitUpdate: Encodable {
+    let message = "Publish Dream Atlas blog edition"
+    let tree: String
+    let parents: [String]
+    let author: Identity
+    let committer: Identity
+}
+
+private struct Identity: Encodable {
+    let name: String
+    let email: String
+}
+
+private struct RefUpdate: Encodable {
+    let sha: String
+    let force = false
+}
