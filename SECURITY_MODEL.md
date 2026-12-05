@@ -4,7 +4,9 @@
 
 ### 1. Controlli implementati
 
-La versione `0.2.0` esegue una UI SwiftUI con il database SwiftData locale `~/Library/Application Support/Dream Atlas/journal.store`. Sincronizzazione CloudKit disabilitata. L’app non apre porte né invia richieste di rete. `UserDefaults` conserva lingua e tema. Il JSON del bundle valida lingua, tema e limiti di testo, tag e immagini. Se il file manca o è invalido, l’app usa i valori predefiniti e registra un messaggio fisso.
+La versione `0.3.0` esegue una UI SwiftUI con il database SwiftData locale `~/Library/Application Support/Dream Atlas/journal.store`. Sincronizzazione CloudKit disabilitata. L’app non apre porte né invia richieste di rete. `UserDefaults` conserva lingua e tema. Il JSON del bundle valida lingua, tema e limiti di testo, tag e immagini. Se il file manca o è invalido, l’app usa i valori predefiniti e registra un messaggio fisso.
+
+La mappa genera in memoria un indice dei tag salvati. Il filtro del ramo consulta titolo, data, testo e tag già caricati per il diario. I collegamenti e le ricerche nella mappa non vengono salvati né inviati a servizi esterni.
 
 La directory del diario è creata con permessi `0700`. L’app verifica proprietario, tipo, permessi, tipo dei file del database e dei sidecar SQLite. Un lock esclusivo impedisce a una seconda istanza di aprire lo stesso archivio. Ogni scrittura è esplicita, controlla la revisione del record e annulla le modifiche della transazione in caso di errore. L’editor conserva la bozza in memoria. I messaggi di errore dell’app non riportano il testo dei sogni né i dettagli del database.
 
@@ -23,7 +25,9 @@ La firma ad hoc del bundle serve al collaudo locale. La distribuzione su altri M
 
 ### 1. Implemented controls
 
-Version `0.2.0` runs a SwiftUI interface with a local SwiftData database at `~/Library/Application Support/Dream Atlas/journal.store`. CloudKit sync is disabled. The app opens no ports and sends no network requests. `UserDefaults` stores interface language and appearance. The bundled JSON validates language, appearance, and text, tag and image limits. If the file is missing or invalid, the app uses defaults and logs a fixed message.
+Version `0.3.0` runs a SwiftUI interface with a local SwiftData database at `~/Library/Application Support/Dream Atlas/journal.store`. CloudKit sync is disabled. The app opens no ports and sends no network requests. `UserDefaults` stores interface language and appearance. The bundled JSON validates language, appearance, and text, tag and image limits. If the file is missing or invalid, the app uses defaults and logs a fixed message.
+
+The map builds an in-memory index of saved tags. Branch filtering uses the titles, dates, stories and tags already loaded for the journal. Map connections and searches are neither stored nor sent to external services.
 
 The journal directory is created with `0700` permissions. The app checks ownership, type and permissions for the directory, and the types of the database and SQLite sidecars. An exclusive lock prevents a second instance from opening the same archive. Each write is explicit, checks the record revision, and rolls back transactional changes on failure. The editor keeps the draft in memory. App error messages omit dream text and database details.
 

@@ -8,6 +8,8 @@ enum InterfaceString {
     case openFailed, tags, tagName, addTag, removeTag, invalidTag, tooManyTagEdits
     case images, image, addImage, importingImage, caption, removeImage, removeImageTitle
     case imageUnreadable, invalidImage, imageTooLarge, tooManyImages, captionTooLong
+    case map, correlationMap, close, openInJournal, returnToOrigin, sharedTags, relatedDreams
+    case filterRelatedDreams, connectedThrough, centerOnDream, dreamHasNoTags, noSharedTags
 
     func text(in language: InterfaceLanguage) -> String {
         switch (self, language) {
@@ -115,6 +117,30 @@ enum InterfaceString {
         case (.tooManyImages, .english): "You’ve reached the image limit for this dream."
         case (.captionTooLong, .italian): "Accorcia la didascalia e riprova."
         case (.captionTooLong, .english): "Shorten the caption and try again."
+        case (.map, .italian): "Mappa"
+        case (.map, .english): "Map"
+        case (.correlationMap, .italian): "Mappa delle correlazioni"
+        case (.correlationMap, .english): "Correlation Map"
+        case (.close, .italian): "Chiudi"
+        case (.close, .english): "Close"
+        case (.openInJournal, .italian): "Apri nel diario"
+        case (.openInJournal, .english): "Open in Journal"
+        case (.returnToOrigin, .italian): "Torna al sogno iniziale"
+        case (.returnToOrigin, .english): "Return to Starting Dream"
+        case (.sharedTags, .italian): "Tag condivisi"
+        case (.sharedTags, .english): "Shared Tags"
+        case (.relatedDreams, .italian): "Sogni collegati"
+        case (.relatedDreams, .english): "Related Dreams"
+        case (.filterRelatedDreams, .italian): "Filtra i sogni collegati"
+        case (.filterRelatedDreams, .english): "Filter Related Dreams"
+        case (.connectedThrough, .italian): "collegato tramite"
+        case (.connectedThrough, .english): "connected through"
+        case (.centerOnDream, .italian): "Centra la mappa su questo sogno."
+        case (.centerOnDream, .english): "Center the map on this dream."
+        case (.dreamHasNoTags, .italian): "Questo sogno non ha tag"
+        case (.dreamHasNoTags, .english): "This Dream Has No Tags"
+        case (.noSharedTags, .italian): "Nessun sogno con tag in comune"
+        case (.noSharedTags, .english): "No Dreams Share These Tags"
         }
     }
 

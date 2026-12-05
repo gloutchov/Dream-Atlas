@@ -11,6 +11,8 @@ struct JournalView: View {
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var pendingAction: Action?
+    @State private var showingMap = false
+    @State private var mapDestination: UUID?
 
     var body: some View {
         NavigationSplitView {
@@ -34,6 +36,12 @@ struct JournalView: View {
                 Button(text(.newDream), systemImage: "square.and.pencil") { request(.newDream) }
                     .help(text(.newDream))
             }
+            ToolbarItem(placement: .automatic) {
+                Button(text(.map), systemImage: "point.3.connected.trianglepath.dotted") { showingMap = true }
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
+                    .disabled(journal.selectedEntry == nil)
+                    .help(text(.map))
+            }
             if journal.draft != nil {
                 ToolbarItemGroup(placement: .automatic) {
                     if journal.selectedEntry != nil {
@@ -53,6 +61,14 @@ struct JournalView: View {
             Button(text(.cancel), role: .cancel) { pendingAction = nil }
         } message: {
             if pendingAction == .delete { Text(text(.deleteMessage)) }
+        }
+        .sheet(isPresented: $showingMap, onDismiss: openMapDestination) {
+            if let origin = journal.selectedEntry?.id {
+                CorrelationMapView(graph: CorrelationGraph(entries: journal.entries), origin: origin, language: language) { id in
+                    mapDestination = id
+                    showingMap = false
+                }
+            }
         }
         .focusedSceneValue(\.journalActions, JournalActions(newDream: { request(.newDream) }, save: journal.save,
                                                            canSave: journal.hasUnsavedChanges))
@@ -93,6 +109,11 @@ struct JournalView: View {
         } else {
             perform(action)
         }
+    }
+
+    private func openMapDestination() {
+        if let id = mapDestination, id != journal.selectedEntry?.id { request(.open(id)) }
+        mapDestination = nil
     }
 
     private func perform(_ action: Action) {

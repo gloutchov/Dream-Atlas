@@ -4,7 +4,7 @@
 
 ### 1. Base e obiettivo
 
-App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. C1 consegna il diario locale e C2 aggiunge immagini e hashtag. Le milestone M3–M7 sono pianificate.
+App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. C1 consegna il diario locale e C2 aggiunge immagini e hashtag. M3 è in collaudo e M4–M7 sono pianificate.
 
 ### 2. Sequenza esecutiva
 
@@ -24,6 +24,8 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 **Verifiche C2.** Ventiquattro test Swift Testing superati su Mac Apple Silicon con macOS 27.2.1, compresi migrazione di un database V1, riapertura di immagini e didascalie, rimozione degli allegati e filtro per hashtag. Editor verificato con dati sintetici in italiano scuro e inglese chiaro. Il progettista ha confermato l’esito positivo del collaudo interattivo della copia di revisione con archivio separato. ZIP locale `0.2.0` estratto e verificato con firma ad hoc e SHA-256. Il pacchetto è per Apple Silicon e la firma ad hoc è priva di notarizzazione. Il collaudo su macOS 14 resta aperto.
 
+**Verifiche M3.** Ventinove test Swift Testing superati su Mac Apple Silicon con macOS 27.2.1, compresi cicli, nodi isolati, filtri e aggiornamento dei collegamenti dopo salvataggi ed eliminazioni. Nella finestra SwiftUI con dati sintetici sono stati verificati cambio di tag, immissione nel filtro, cambio del sogno al centro, ritorno all’origine e destinazione di **Apri nel diario**, in italiano scuro e inglese chiaro. Avviata la copia di revisione con sandbox e cinque sogni sintetici. Estratto e verificato lo ZIP locale `0.3.0` per Apple Silicon, con firma ad hoc e SHA-256. Restano aperti il collaudo interattivo del bundle da tastiera e con VoiceOver e l’esecuzione su macOS 14.
+
 ### 3. Chiusura
 
 1. Verificare base e checkpoint precedente, creare il branch dedicato e tenere i commit locali fino alla revisione.
@@ -35,7 +37,7 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 ### 1. Baseline and goal
 
-A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. C1 delivers the local journal and C2 adds images and hashtags. Milestones M3–M7 are planned.
+A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. C1 delivers the local journal and C2 adds images and hashtags. M3 is in testing and M4–M7 are planned.
 
 ### 2. Implementation sequence
 
@@ -54,6 +56,8 @@ Each row targets a `+0.1.0` minor increment. Tags are reserved for closeout afte
 **C1 checks.** Fifteen Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including reopening an on-disk database. The sandboxed test bundle with a separate synthetic archive verified saving, searching, relaunching, cancelling dialogs and native shortcuts. Checked the UI in Italian with dark mode and English with light mode. Extracted the `0.1.0` ZIP for Apple Silicon and verified its ad hoc signature and SHA-256. Testing on macOS 14, the minimum build target, remains pending. The package is for Apple Silicon Macs and its ad hoc signature is not notarized.
 
 **C2 checks.** Twenty-four Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including V1 database migration, reopening images and captions, attachment removal, and hashtag filtering. Checked the editor with synthetic data in Italian dark mode and English light mode. The project owner confirmed the interactive smoke test on the review copy with a separate archive. Extracted the local `0.2.0` ZIP and verified the ad hoc signature and SHA-256. The package is for Apple Silicon and its ad hoc signature is not notarized. Testing on macOS 14 remains pending.
+
+**M3 checks.** Twenty-nine Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including cycles, isolated nodes, filters and link updates after saves and deletions. The SwiftUI window with synthetic data verified switching tags, typing a filter, recentering a dream, returning to the origin and the **Open in Journal** destination in Italian dark mode and English light mode. Launched the sandboxed review copy with five synthetic dreams. Extracted the local Apple Silicon `0.3.0` ZIP and verified its ad hoc signature and SHA-256. Interactive keyboard and VoiceOver testing of the bundle and testing on macOS 14 remain pending.
 
 ### 3. Closeout
 

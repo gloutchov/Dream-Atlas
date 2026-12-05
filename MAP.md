@@ -5,12 +5,12 @@
 ```text
 Dream-Atlas/
 |-- Sources/
-|   |-- DreamAtlas/          # Diario SwiftUI, editor di testo, tag, immagini e preferenze
-|   |-- DreamAtlasCore/      # Configurazione, bozze, hashtag e importazione immagini
+|   |-- DreamAtlas/          # Diario SwiftUI, editor e mappa interattiva (CorrelationMapView, CorrelationDiagram)
+|   |-- DreamAtlasCore/      # Configurazione, bozze, immagini, hashtag e indice dei collegamenti (CorrelationGraph)
 |   `-- DreamAtlasStorage/   # Archivio locale, schemi SwiftData e migrazione V1 → V2
 |-- Tests/
-|   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag e immagini sintetiche
-|   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni e permessi
+|   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
+|   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
 |-- config/                  # Configurazione JSON e metadati bundle
 |-- scripts/build-app.sh     # Build e firma ad hoc del bundle locale
 |-- Package.swift            # Target, piattaforma e toolchain Swift
@@ -30,12 +30,12 @@ Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo
 ```text
 Dream-Atlas/
 |-- Sources/
-|   |-- DreamAtlas/          # SwiftUI journal, text, tag and image editors, and preferences
-|   |-- DreamAtlasCore/      # Configuration, drafts, hashtags and image import
+|   |-- DreamAtlas/          # SwiftUI journal, editors and interactive map (CorrelationMapView, CorrelationDiagram)
+|   |-- DreamAtlasCore/      # Configuration, drafts, images, hashtags and connection index (CorrelationGraph)
 |   `-- DreamAtlasStorage/   # Local archive, SwiftData schemas and V1 → V2 migration
 |-- Tests/
-|   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags and synthetic images
-|   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions and permissions
+|   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
+|   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
 |-- config/                  # JSON configuration and bundle metadata
 |-- scripts/build-app.sh     # Local bundle build and ad hoc signing
 |-- Package.swift            # Swift targets, platform and toolchain

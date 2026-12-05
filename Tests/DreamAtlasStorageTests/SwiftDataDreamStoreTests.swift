@@ -141,6 +141,34 @@ private func attachmentCount(in directory: URL) throws -> Int {
     return try container.mainContext.fetchCount(FetchDescriptor<JournalSchemaV2.Attachment>())
 }
 
+@MainActor @Test func graphReflectsOnlyCommittedTagChangesAndDreamRemoval() throws {
+    try withTemporaryDirectory { directory in
+        let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+        let origin = try store.save(DreamDraft(title: "La casa", body: "#casa #luna"), replacing: nil)
+        let linked = try store.save(DreamDraft(title: "Il mare", body: "#casa"), replacing: nil)
+        _ = try store.save(DreamDraft(title: "La luna", body: "#luna"), replacing: nil)
+        let journal = try JournalSession(store: store, limits: .defaults)
+        journal.open(linked.id)
+        var draft = try #require(journal.draft)
+        try draft.tagEdits.remove("casa", in: draft.body, limit: journal.limits.tagEditsPerDream)
+        journal.update(draft)
+
+        let beforeSave = CorrelationGraph(entries: journal.entries)
+        #expect(beforeSave.neighborhood(of: origin.id)?.sharedTags.map(\.name) == ["casa", "luna"])
+        journal.save()
+        #expect(journal.issue == nil)
+        let afterSave = CorrelationGraph(entries: journal.entries)
+        #expect(afterSave.neighborhood(of: origin.id, preferredTag: "casa")?.activeTag?.name == "luna")
+        #expect(afterSave.neighborhood(of: linked.id)?.sharedTags.isEmpty == true)
+
+        journal.open(origin.id)
+        journal.deleteSelected()
+        let afterDelete = CorrelationGraph(entries: journal.entries)
+        #expect(afterDelete.neighborhood(of: origin.id) == nil)
+        #expect(afterDelete.neighborhood(of: linked.id)?.sharedTags.isEmpty == true)
+    }
+}
+
 private func sampleImage(in directory: URL) throws -> DreamImage {
     let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwaPgPAALDAcBv0mA2AAAAAElFTkSuQmCC"
     let fixture = try #require(Data(base64Encoded: png))

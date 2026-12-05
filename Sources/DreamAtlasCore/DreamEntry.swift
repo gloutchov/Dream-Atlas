@@ -20,8 +20,8 @@ public struct DreamSummary: Identifiable, Sendable {
     public let id: UUID
     public let title: String
     public let date: Date
+    public let tags: Set<String>
     private let body: String
-    private let tags: Set<String>
 
     public init(id: UUID, title: String, date: Date, body: String, tagEdits: DreamTagEdits) {
         self.id = id
