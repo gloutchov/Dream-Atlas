@@ -1,0 +1,80 @@
+import DreamAtlasCore
+import Foundation
+
+package enum BlogError: Error, Equatable {
+    case noPosts, invalidTitle, tooManyPosts, sizeLimit, invalidImage, invalidPath, exportFailed
+}
+
+package struct BlogPost: Sendable {
+    let title: String
+    let date: Date
+    let story: StoryDocument
+    let images: [DreamImage]
+
+    package var imageBytes: Int { images.reduce(0) { $0 + $1.data.count } }
+
+    package init(saved entry: DreamEntry, including imageIDs: Set<UUID>) {
+        title = entry.dream.title
+        date = entry.dream.date
+        story = entry.dream.story
+        images = entry.dream.images.filter { imageIDs.contains($0.id) }
+    }
+}
+
+package struct BlogFile: Sendable {
+    package enum Format: String, Sendable {
+        case html, css, jpg, png
+
+        package var mimeType: String {
+            switch self {
+            case .html: "text/html"
+            case .css: "text/css"
+            case .jpg: "image/jpeg"
+            case .png: "image/png"
+            }
+        }
+    }
+
+    package let format: Format
+    package let data: Data
+}
+
+package struct BlogSite: Sendable {
+    package static let homePath = "index.html"
+    package static let previewScheme = "dream-atlas-blog"
+    package static let previewHost = "edition"
+
+    package let files: [String: BlogFile]
+    let folderName: String
+
+    package func previewFile(at url: URL) -> BlogFile? {
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.scheme == Self.previewScheme, components.host == Self.previewHost,
+              components.user == nil, components.password == nil, components.port == nil,
+              components.query == nil, components.percentEncodedPath.hasPrefix("/") else { return nil }
+        let path = String(components.percentEncodedPath.dropFirst())
+        return files[path]
+    }
+}
+
+enum BlogPath {
+    static func slug(_ title: String, fallback: String) -> String {
+        let folded = title.folding(options: [.diacriticInsensitive, .widthInsensitive, .caseInsensitive],
+                                   locale: Locale(identifier: "en_US_POSIX"))
+        let words = folded.split { character in
+            !character.isASCII || !(character.isLetter || character.isNumber)
+        }
+        let slug = String(words.joined(separator: "-").prefix(54)).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        return slug.isEmpty ? fallback : slug
+    }
+
+    static func components(of path: String) -> [String]? {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard !parts.isEmpty, parts.allSatisfy({ part in
+            !part.isEmpty && part.first != "." && part.utf8.count <= 100 && part.allSatisfy {
+                $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == ".")
+            }
+        }) else { return nil }
+        return parts.map(String.init)
+    }
+}

@@ -71,17 +71,40 @@ import Testing
     #expect(journal.draft == draft)
 }
 
+@MainActor @Test func readsSavedDreamWithoutUsingOrChangingAnOpenDraft() throws {
+    let store = ControlledStore()
+    let journal = try JournalSession(store: store, limits: .defaults)
+    journal.newDream()
+    journal.update(DreamDraft(title: "Saved", body: "Saved story"))
+    journal.save()
+    let entry = try #require(journal.selectedEntry)
+    journal.beginEditing()
+    journal.update(DreamDraft(title: "Current draft", body: "Unsaved words"))
+    let editorID = journal.editorID
+
+    #expect(try journal.savedEntry(id: entry.id) == entry)
+    #expect(journal.editorID == editorID)
+    #expect(journal.isEditing && journal.hasUnsavedChanges)
+    #expect(journal.draft?.body == "Unsaved words")
+}
+
 @MainActor
 private final class ControlledStore: DreamStore {
     var failWrites = false
+    private var saved: DreamEntry?
 
     func summaries() -> [DreamSummary] { [] }
 
-    func entry(id: UUID) throws -> DreamEntry { throw JournalError.openFailed }
+    func entry(id: UUID) throws -> DreamEntry {
+        guard let saved, saved.id == id else { throw JournalError.openFailed }
+        return saved
+    }
 
     func save(_ draft: DreamDraft, replacing entry: DreamEntry?) throws -> DreamEntry {
         guard !failWrites else { throw JournalError.saveFailed }
-        return DreamEntry(id: UUID(), dream: draft, revision: 1)
+        let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
+        saved = entry
+        return entry
     }
 
     func delete(_ entry: DreamEntry) throws {}

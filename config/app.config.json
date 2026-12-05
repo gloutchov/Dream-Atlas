@@ -5,6 +5,10 @@
     "titleCharacters": 160,
     "bodyBytes": 262144,
     "tagEditsPerDream": 128,
+    "blog": {
+      "postCount": 50,
+      "siteBytes": 100663296
+    },
     "story": {
       "documentBytes": 4194304,
       "noteBytes": 16384,

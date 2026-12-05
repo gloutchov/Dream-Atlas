@@ -21,6 +21,12 @@ public struct DreamImage: Equatable, Identifiable, Sendable {
 }
 
 public enum DreamImageImporter {
+    package static func publicDerivative(of image: DreamImage) throws -> Data {
+        let limits = ImageLimits(count: 12, bytes: 10 * 1024 * 1024, pixels: 32_000_000, longestEdge: 1600,
+                                 captionCharacters: 1024, jpegQuality: 0.9)
+        return try convert(image.data, limits: limits).data
+    }
+
     public static func load(from url: URL, limits: ImageLimits) throws -> DreamImage {
         guard url.isFileURL else { throw JournalError.imageUnreadable }
         let scoped = url.startAccessingSecurityScopedResource()

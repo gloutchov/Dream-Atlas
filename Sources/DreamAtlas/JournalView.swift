@@ -12,6 +12,7 @@ struct JournalView: View {
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var pendingAction: Action?
+    @State private var showingBlog = false
     @State private var showingMap = false
     @State private var mapDestination: UUID?
     @State private var exporting = false
@@ -44,7 +45,9 @@ struct JournalView: View {
                 Button(text(.newDream), systemImage: "square.and.pencil") { request(.newDream) }
                     .help(text(.newDream))
             }
-            ToolbarItem(placement: .automatic) {
+            ToolbarItemGroup(placement: .automatic) {
+                Button(BlogString.blog.text(in: language), systemImage: "book.pages") { showingBlog = true }
+                    .help(BlogString.blog.text(in: language))
                 Button(text(.map), systemImage: "point.3.connected.trianglepath.dotted") { showingMap = true }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
                     .disabled(journal.selectedEntry == nil)
@@ -80,6 +83,9 @@ struct JournalView: View {
             Button(text(.cancel), role: .cancel) { pendingAction = nil }
         } message: {
             if pendingAction == .delete { Text(text(.deleteMessage)) }
+        }
+        .sheet(isPresented: $showingBlog) {
+            BlogSheet(journal: journal, language: language)
         }
         .sheet(isPresented: $showingMap, onDismiss: openMapDestination) {
             if let origin = journal.selectedEntry?.id {

@@ -36,6 +36,10 @@ public final class JournalSession {
 
     public var hasUnsavedChanges: Bool { draft != originalDraft }
 
+    package func savedEntry(id: UUID) throws -> DreamEntry {
+        try store.entry(id: id)
+    }
+
     public func open(_ id: UUID) {
         do {
             let entry = try store.entry(id: id)

@@ -6,10 +6,13 @@
 Dream-Atlas/
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
+|   |   `-- Blog*.swift     # Selezione, anteprima WebKit e destinazione del sito
+|   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
 |   |-- DreamAtlasDocument/  # Editor AppKit (StoryTextController), resa, impaginazione e stampa PDF
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- Tests/
+|   |-- DreamAtlasBlogTests/ # Selezione, HTML, metadati, percorsi e cartelle di export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, input AppKit e PDF multipagina
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
@@ -25,7 +28,7 @@ Dream-Atlas/
 `-- .build/                  # Output del compilatore SwiftPM
 ```
 
-Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova.
+Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e, se si scelgono immagini, `assets/` nella sottocartella creata nel percorso scelto.
 
 ## English
 
@@ -33,10 +36,13 @@ Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo
 Dream-Atlas/
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
+|   |   `-- Blog*.swift     # Selection, WebKit preview and export destination
+|   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
 |   |-- DreamAtlasDocument/  # AppKit editor (StoryTextController), rendering, pagination and PDF printing
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- Tests/
+|   |-- DreamAtlasBlogTests/ # Selection, HTML, metadata, paths and export folders
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, AppKit input and multipage PDF
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
@@ -52,4 +58,4 @@ Dream-Atlas/
 `-- .build/                  # SwiftPM compiler output
 ```
 
-The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database.
+The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and, when images are selected, `assets/` in a new subfolder of the chosen directory.

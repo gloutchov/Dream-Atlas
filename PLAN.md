@@ -4,7 +4,7 @@
 
 ### 1. Base e obiettivo
 
-App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. C1 consegna il diario locale, C2 aggiunge immagini e hashtag, C3 introduce la mappa delle correlazioni e C4 consegna l’editor avanzato con PDF e stampa. Le milestone M5–M8 sono pianificate.
+App nativa per macOS 14 o successivo, avviata direttamente sul diario. SwiftUI per l’interfaccia, SwiftData per il database locale. Il progetto usa la toolchain Apple e separa editor, archivio, grafo, blog e provider. La base `0.0.0` contiene il bundle di sviluppo, lingua e aspetto automatici con override persistenti, configurazione validata e test locali. C1 consegna il diario locale, C2 aggiunge immagini e hashtag, C3 introduce la mappa delle correlazioni e C4 consegna l’editor avanzato con PDF e stampa. M5 aggiunge il blog statico locale ed è in revisione. Le milestone M6–M8 sono pianificate.
 
 ### 2. Sequenza esecutiva
 
@@ -37,6 +37,8 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 **Verifiche C4.** Quaranta test Swift Testing superati su Mac Apple Silicon con macOS 27.2.1. Verificate le migrazioni da V1 e V2, la riapertura di immagini e formattazione, gli hashtag, Annulla dei caporali, lo spostamento delle immagini, la numerazione delle note e i link nel PDF. Controllo visivo dell’editor in italiano scuro, della lettura in inglese chiaro e di PDF A4 sintetici da una e tre pagine. Verificati l’avvio della copia sandbox, lo ZIP locale `0.4.0` per Apple Silicon, la firma ad hoc e SHA-256. Il collaudo interattivo di salvataggio e annullamento nel pannello PDF, la stampa fisica, VoiceOver e macOS 14 restano da verificare.
 
+**Verifiche M5.** Il blog seleziona i sogni salvati e le immagini singolarmente, mostra l’anteprima nel diario e crea offline una nuova cartella con home e pagine dei racconti. Il limite predefinito è 50 racconti e 96 MiB. Quarantanove test Swift Testing superati su Apple Silicon con macOS 27.2.1. WebKit ha verificato navigazione, note e immagini con navigazione esterna bloccata. Chromium ha verificato desktop e mobile emulato, tema chiaro e scuro, file locali e URL sotto un sottopercorso. Guide, modello di sicurezza e mappa aggiornati. Verificati lo ZIP locale `0.5.0` arm64, firma ad hoc, SHA-256 e avvio della copia sandbox con archivio sintetico separato. Restano da verificare VoiceOver nel blog, macOS 14 e la conferma interattiva della destinazione nel bundle. Checkpoint previsto `milestone/C5` dopo il controllo del commit.
+
 ### 3. Chiusura
 
 1. Verificare base e checkpoint precedente, creare il branch dedicato e tenere i commit locali fino alla revisione.
@@ -48,7 +50,7 @@ Ogni riga prevede un incremento minore `+0.1.0`. I tag sono riservati alla chius
 
 ### 1. Baseline and goal
 
-A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. C1 delivers the local journal, C2 adds images and hashtags, C3 introduces the correlation map, and C4 delivers the rich editor with PDF and printing. Milestones M5–M8 are planned.
+A native app for macOS 14 or later that opens directly to the journal. SwiftUI provides the interface and SwiftData manages the local database. The project uses Apple’s toolchain and separates editing, storage, graph, blog and providers. The `0.0.0` baseline includes the development bundle, system language and appearance with persistent overrides, validated configuration, and local tests. C1 delivers the local journal, C2 adds images and hashtags, C3 introduces the correlation map, and C4 delivers the rich editor with PDF and printing. M5 adds the local static blog and is under review. Milestones M6–M8 are planned.
 
 ### 2. Implementation sequence
 
@@ -80,6 +82,8 @@ Each row targets a `+0.1.0` minor increment. Tags are reserved for closeout afte
 **C3 checks.** Twenty-nine Swift Testing tests passed on Apple Silicon with macOS 27.2.1, including cycles, isolated nodes, filters and link updates after saves and deletions. The SwiftUI window with synthetic data verified switching tags, typing a filter, recentering a dream, returning to the origin and the **Open in Journal** destination in Italian dark mode and English light mode. Launched the sandboxed review copy with five synthetic dreams. Extracted the local Apple Silicon `0.3.0` ZIP and verified its ad hoc signature and SHA-256. Keyboard and VoiceOver navigation in the bundle and testing on macOS 14 remain pending.
 
 **C4 checks.** Forty Swift Testing tests passed on Apple Silicon with macOS 27.2.1. Verified V1 and V2 migrations, reopening images and formatting, hashtags, guillemet Undo, moving images, footnote numbering and PDF links. Visually checked the Italian dark-mode editor, the English light-mode reader and one- and three-page synthetic A4 PDFs. Verified the sandboxed review copy launch, the local Apple Silicon `0.4.0` ZIP, its ad hoc signature and SHA-256. Interactive saving and cancelling in the PDF picker, physical printing, VoiceOver and macOS 14 testing remain pending.
+
+**M5 checks.** The blog selects saved dreams and individual images, shows a preview in the journal and creates a new offline folder with a home page and story pages. The defaults are 50 stories and 96 MiB. Forty-nine Swift Testing tests passed on Apple Silicon with macOS 27.2.1. WebKit verified navigation, footnotes and images while blocking external navigation. Chromium verified desktop and mobile emulation, light and dark modes, local files and URLs under a subpath. Guides, security model and repository map updated. Verified the local arm64 `0.5.0` ZIP, ad hoc signature and SHA-256, and launched the sandboxed build with a separate synthetic archive. VoiceOver in the blog, macOS 14 and interactive confirmation of the output directory in the bundle remain pending. The planned checkpoint is `milestone/C5` after commit review.
 
 ### 3. Closeout
 

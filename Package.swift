@@ -9,9 +9,11 @@ let package = Package(
         .target(name: "DreamAtlasCore"),
         .target(name: "DreamAtlasStorage", dependencies: ["DreamAtlasCore"]),
         .target(name: "DreamAtlasDocument", dependencies: ["DreamAtlasCore"]),
-        .executableTarget(name: "DreamAtlas", dependencies: ["DreamAtlasCore", "DreamAtlasStorage", "DreamAtlasDocument"]),
+        .target(name: "DreamAtlasBlog", dependencies: ["DreamAtlasCore"]),
+        .executableTarget(name: "DreamAtlas", dependencies: ["DreamAtlasCore", "DreamAtlasStorage", "DreamAtlasDocument", "DreamAtlasBlog"]),
         .testTarget(name: "DreamAtlasCoreTests", dependencies: ["DreamAtlasCore"]),
         .testTarget(name: "DreamAtlasStorageTests", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"]),
-        .testTarget(name: "DreamAtlasDocumentTests", dependencies: ["DreamAtlasCore", "DreamAtlasDocument"])
+        .testTarget(name: "DreamAtlasDocumentTests", dependencies: ["DreamAtlasCore", "DreamAtlasDocument"]),
+        .testTarget(name: "DreamAtlasBlogTests", dependencies: ["DreamAtlasCore", "DreamAtlasBlog"])
     ]
 )

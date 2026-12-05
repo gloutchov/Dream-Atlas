@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.4.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
+Version `0.5.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
 
 ## 2. First launch and preferences
 
@@ -41,11 +41,20 @@ The map uses saved tags. For example, if “The City on the Water” and “The 
 
 Open the saved dream in the reading view and choose **Export or Print**. Use **Export PDF…** to choose where to save the file. **Print…** or `⌘P` opens the macOS print panel. PDF and print share a layout, keep images and captions in place, and place notes at the bottom of their pages. A long note can continue on later pages. Web links in the PDF remain clickable.
 
-## 8. Updating, copies and removal
+## 8. Static blog
 
-To try a later build, quit the app, run the script again, and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading to `0.4.0`, quit all instances and copy the entire folder to private storage. The app migrates the earlier database on first launch. To return to the earlier version, use the copy from before the upgrade. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately.
+1. Open **Blog** from the journal toolbar. Enter the **Site title** and select stories under **Saved dreams**. The blog uses the latest saved version of each dream.
+2. Under each selected story, check the individual images you want to include. All boxes start unchecked. The site preserves story formatting and links to footnotes at the bottom of the story page.
+3. Click **Generate preview**. Open each story from the home page to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. External web links open in the exported site. If you change the title or selection, generate a fresh preview.
+4. Click **Export site…**, choose a folder, and confirm with **Export here**. The app creates a new subfolder and adds a suffix if the name is taken. Use **Show in Finder** and open `index.html` in a browser. Keep the site files and folders together. The design follows the system or browser theme and adapts to small screens.
 
-## 9. Troubleshooting and limits
+Export creates local files. Anyone with a copy of the folder can read the selected content, including text, URLs and image pixels. The defaults are 50 stories and 96 MiB for the site files, with the same byte limit for selected images before conversion. Blog images have a maximum edge of 1,600 pixels.
+
+## 9. Updating, copies and removal
+
+To try a later build, quit the app, run the script again, and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. This version uses the same journal schema as `0.4.0`. If you are upgrading from an older version, the app migrates the archive on first launch. Keep the copy to reopen the archive in that version. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately.
+
+## 10. Troubleshooting and limits
 
 If `swift` is unavailable or reports an older toolchain, select the correct Xcode installation and check with `swift --version`. Ad hoc signing supports testing on the development Mac. Gatekeeper may restrict a copy transferred to another Mac.
 
@@ -53,4 +62,4 @@ If saving fails, the text stays in the editor. Resolve the error and try again, 
 
 The defaults allow 8 images, 128 footnotes and 128 manual tag edits per dream. Each input image can have up to 8 MiB and 20 million pixels. The copy in the journal has a maximum edge of 2,048 pixels, and the caption can have up to 300 characters. Each footnote can use up to 16 KiB of UTF-8. The formatted document has a separate 4 MiB limit, excluding image files. Developers can adjust these limits, margins and paper size in `config/app.config.json`. The default paper size is A4.
 
-The website and AI are in the [roadmap](PLAN.md). See the [security model](SECURITY_MODEL.md) for data handled by this version.
+GitHub Pages publishing and AI are in the [roadmap](PLAN.md). See the [security model](SECURITY_MODEL.md) for data handled by this version.

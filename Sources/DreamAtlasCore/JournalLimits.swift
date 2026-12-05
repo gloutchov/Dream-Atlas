@@ -5,21 +5,24 @@ public struct JournalLimits: Decodable, Equatable, Sendable {
     public let bodyBytes: Int
     public let images: ImageLimits
     public let story: StoryLimits
+    public let blog: BlogLimits
     public let tagEditsPerDream: Int
 
     public static let defaults = Self(titleCharacters: 160, bodyBytes: 256 * 1024,
-                                      images: .defaults, story: .defaults, tagEditsPerDream: 128)
+                                      images: .defaults, story: .defaults, blog: .defaults, tagEditsPerDream: 128)
 
-    private init(titleCharacters: Int, bodyBytes: Int, images: ImageLimits, story: StoryLimits, tagEditsPerDream: Int) {
+    private init(titleCharacters: Int, bodyBytes: Int, images: ImageLimits, story: StoryLimits,
+                 blog: BlogLimits, tagEditsPerDream: Int) {
         self.titleCharacters = titleCharacters
         self.bodyBytes = bodyBytes
         self.images = images
         self.story = story
+        self.blog = blog
         self.tagEditsPerDream = tagEditsPerDream
     }
 
     private enum CodingKeys: String, CodingKey {
-        case titleCharacters, bodyBytes, images, story, tagEditsPerDream
+        case titleCharacters, bodyBytes, images, story, blog, tagEditsPerDream
     }
 
     public init(from decoder: any Decoder) throws {
@@ -39,6 +42,7 @@ public struct JournalLimits: Decodable, Equatable, Sendable {
         self.init(titleCharacters: title, bodyBytes: body,
                   images: try fields.decodeIfPresent(ImageLimits.self, forKey: .images) ?? .defaults,
                   story: try fields.decodeIfPresent(StoryLimits.self, forKey: .story) ?? .defaults,
+                  blog: try fields.decodeIfPresent(BlogLimits.self, forKey: .blog) ?? .defaults,
                   tagEditsPerDream: tagEdits)
     }
 }

@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.4.0` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
+La versione `0.5.0` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
 
 ## 2. Primo avvio e preferenze
 
@@ -41,11 +41,20 @@ La mappa usa i tag salvati. Per esempio, con «La casa sull’acqua» e «Il cor
 
 Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…** permette di scegliere dove salvare il file. **Stampa…** oppure `⌘P` apre il pannello di stampa di macOS. PDF e stampa usano la stessa impaginazione, con immagini e didascalie al loro posto e note a piè di pagina. Una nota lunga può continuare sulle pagine successive. I link web nel PDF restano cliccabili.
 
-## 8. Aggiornamento, copie e rimozione
+## 8. Blog statico
 
-Per provare una build successiva chiudi l’app, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare alla `0.4.0`, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Il database precedente viene migrato al primo avvio. Per tornare alla versione precedente serve la copia fatta prima dell’aggiornamento. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app.
+1. Apri **Blog** dalla barra degli strumenti del diario. Inserisci il **Titolo del sito** e seleziona i racconti sotto **Sogni salvati**. Viene usata l’ultima versione salvata di ogni sogno.
+2. Sotto ogni racconto selezionato, spunta le singole immagini che vuoi includere. All’apertura tutte le caselle sono vuote. Il sito riprende la formattazione del racconto e include i richiami alle note, con le note al fondo della pagina.
+3. Premi **Genera anteprima**. Apri ogni racconto dalla home per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima.
+4. Premi **Esporta sito…**, scegli una cartella e conferma con **Esporta qui**. L’app crea una nuova sottocartella e aggiunge un suffisso al nome se esiste già. Usa **Mostra nel Finder** e apri `index.html` in un browser. Mantieni insieme tutte le cartelle e i file del sito. La grafica segue il tema del sistema o del browser e si adatta anche agli schermi piccoli.
 
-## 9. Problemi e limiti
+L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pixel delle immagini, è leggibile da chiunque abbia una copia della cartella. I limiti iniziali sono 50 racconti e 96 MiB per i file del sito, con lo stesso limite in byte per le immagini selezionate prima della conversione. Le immagini del blog hanno il lato lungo di massimo 1.600 pixel.
+
+## 9. Aggiornamento, copie e rimozione
+
+Per provare una build successiva chiudi l’app, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Questa versione usa lo stesso schema del diario della `0.4.0`. Se arrivi da una versione più vecchia, l’archivio viene migrato al primo avvio. Conserva la copia per riaprire l’archivio con quella versione. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app.
+
+## 10. Problemi e limiti
 
 Se `swift` non è disponibile o indica una toolchain precedente, seleziona l’installazione Xcode corretta e verifica con `swift --version`. La firma ad hoc permette il collaudo sulla macchina di sviluppo. Una copia trasferita può essere soggetta ai controlli di Gatekeeper.
 
@@ -53,4 +62,4 @@ Se il salvataggio fallisce, il testo resta nell’editor. Correggi l’errore e 
 
 I limiti iniziali sono 8 immagini, 128 note e 128 modifiche manuali ai tag per sogno. Ogni immagine può avere fino a 8 MiB e 20 milioni di pixel in ingresso. La copia nel diario ha il lato lungo di massimo 2.048 pixel e la didascalia può avere fino a 300 caratteri. Ogni nota può occupare fino a 16 KiB UTF-8. Il documento formattato ha un limite separato di 4 MiB, esclusi i file immagine. Chi compila l’app può regolare questi valori, i margini e il formato della pagina in `config/app.config.json`. Il formato predefinito è A4.
 
-Sito e AI sono nel [piano](PLAN.md). I dati gestiti da questa versione sono indicati nel [modello di sicurezza](SECURITY_MODEL.md).
+Pubblicazione su GitHub Pages e AI sono nel [piano](PLAN.md). I dati gestiti da questa versione sono indicati nel [modello di sicurezza](SECURITY_MODEL.md).

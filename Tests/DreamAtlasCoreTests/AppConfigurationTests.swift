@@ -44,3 +44,14 @@ import Testing
     let journal = Data(#"{"titleCharacters":160,"bodyBytes":262144,"tagEditsPerDream":0}"#.utf8)
     #expect(throws: DecodingError.self) { try JSONDecoder().decode(JournalLimits.self, from: journal) }
 }
+
+@Test func validatesOptionalBlogLimits() throws {
+    let existing = Data(#"{"titleCharacters":160,"bodyBytes":262144}"#.utf8)
+    let options = Data(#"{"titleCharacters":160,"bodyBytes":262144,"blog":{"postCount":12,"siteBytes":4096}}"#.utf8)
+    let invalid = Data(#"{"titleCharacters":160,"bodyBytes":262144,"blog":{"postCount":151,"siteBytes":4096}}"#.utf8)
+    let decoder = JSONDecoder()
+    #expect(try decoder.decode(JournalLimits.self, from: existing).blog == .defaults)
+    let limits = try decoder.decode(JournalLimits.self, from: options)
+    #expect(limits.blog.postCount == 12 && limits.blog.siteBytes == 4096)
+    #expect(throws: DecodingError.self) { try decoder.decode(JournalLimits.self, from: invalid) }
+}
