@@ -8,7 +8,7 @@ To test with a separate archive, run `bash scripts/build-app.sh --review` and op
 
 ## 2. First launch and preferences
 
-The journal header shows the logo. The same artwork, with rounded transparent corners, is the Dream Atlas icon in Finder and the Dock.
+The logo appears next to the **Dream Atlas** title in the window toolbar. The same artwork, with rounded transparent corners, is the Dream Atlas icon in Finder and the Dock.
 
 The app opens the journal window. In **Dream Atlas → Settings**, choose a **Language** and **Appearance**. For example, select **English** and **Dark**, then quit and reopen the app. Your choices persist. **System default** follows macOS preferences and uses the English interface when Italian is not the primary language.
 

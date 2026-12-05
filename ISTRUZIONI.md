@@ -8,7 +8,7 @@ Per fare prove con un archivio separato, esegui `bash scripts/build-app.sh --rev
 
 ## 2. Primo avvio e preferenze
 
-Il logo è visibile nell’intestazione del diario. La stessa illustrazione, con angoli arrotondati e trasparenti, è l’icona di Dream Atlas nel Finder e nel Dock.
+Il logo è visibile accanto al titolo **Dream Atlas** nella barra della finestra. La stessa illustrazione, con angoli arrotondati e trasparenti, è l’icona di Dream Atlas nel Finder e nel Dock.
 
 L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi scegliere **Lingua** e **Aspetto**. Per esempio, seleziona **Italiano** e **Scuro**, chiudi l’app e riaprila. Le scelte persistono. **Come il sistema** segue le preferenze di macOS, con interfaccia in inglese se la lingua preferita è diversa dall’italiano.
 

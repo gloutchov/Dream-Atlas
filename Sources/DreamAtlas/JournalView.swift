@@ -44,6 +44,12 @@ struct JournalView: View {
         }
         .searchable(text: $query, placement: .sidebar, prompt: Text(text(.search)))
         .toolbar {
+            if #available(macOS 26.0, *) {
+                ToolbarItem(placement: .navigation) { windowTitle }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .navigation) { windowTitle }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button(text(.newDream), systemImage: "square.and.pencil") { request(.newDream) }
                     .help(text(.newDream))
@@ -78,6 +84,7 @@ struct JournalView: View {
                 }
             }
         }
+        .replacingWindowTitle()
         .confirmationDialog(text(pendingAction == .delete ? .deleteTitle : .discardTitle),
                             isPresented: confirmationPresented, titleVisibility: .visible) {
             if let action = pendingAction {
@@ -113,6 +120,21 @@ struct JournalView: View {
                                                            canPrint: journal.selectedEntry != nil && !journal.isEditing))
     }
 
+    private var windowTitle: some View {
+        HStack(spacing: 6) {
+            if let logo = Self.logo {
+                Image(nsImage: logo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 22)
+                    .clipShape(RoundedRectangle(cornerRadius: 5))
+                    .accessibilityHidden(true)
+            }
+            Text("Dream Atlas").font(.headline)
+        }
+        .fixedSize()
+    }
+
     private var sidebar: some View {
         let visibleEntries = journal.entries.filter { $0.matches(query, locale: locale) }
         let selection = Binding(get: { journal.selectedEntry?.id }, set: { id in
@@ -135,22 +157,12 @@ struct JournalView: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            HStack(spacing: 10) {
-                if let logo = Self.logo {
-                    Image(nsImage: logo)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 42, height: 42)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                        .accessibilityHidden(true)
-                }
-                Text(text(.journal))
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            Text(text(.journal))
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
         }
         .navigationSplitViewColumnWidth(min: 200, ideal: 256)
     }
@@ -211,4 +223,27 @@ struct JournalView: View {
     }
 
     private func text(_ string: InterfaceString) -> String { string.text(in: language) }
+}
+
+private extension View {
+    @ViewBuilder
+    func replacingWindowTitle() -> some View {
+        if #available(macOS 15.0, *) {
+            toolbar(removing: .title)
+        } else {
+            background(LegacyWindowTitleVisibility())
+        }
+    }
+}
+
+private struct LegacyWindowTitleVisibility: NSViewRepresentable {
+    func makeNSView(context: Context) -> TitleVisibilityView { TitleVisibilityView() }
+    func updateNSView(_ view: TitleVisibilityView, context: Context) {}
+
+    final class TitleVisibilityView: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            window?.titleVisibility = .hidden
+        }
+    }
 }
