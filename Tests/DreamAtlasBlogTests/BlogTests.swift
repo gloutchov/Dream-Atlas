@@ -34,7 +34,9 @@ import UniformTypeIdentifiers
     let site = try BlogRenderer.render(title: #"Diario < "notturno""#,
                                        posts: [BlogPost(saved: entry, including: [image.id])],
                                        language: .italian, limits: .defaults)
-    #expect(Set(site.files.keys) == ["index.html", "posts/citta-luna.html", "assets/citta-luna-1.png", "styles/site.css"])
+    #expect(Set(site.files.keys) == [
+        "index.html", "posts/citta-luna.html", "assets/citta-luna-1.png", BlogSite.logoPath, "styles/site.css"
+    ])
 
     let home = try html(site, at: "index.html")
     let post = try html(site, at: "posts/citta-luna.html")
@@ -74,13 +76,45 @@ import UniformTypeIdentifiers
     }
     let site = try BlogRenderer.render(title: "🌙", posts: posts, language: .english, limits: .defaults)
     #expect(Set(site.files.keys) == ["index.html", "styles/site.css", "posts/luna.html", "posts/luna-2.html",
-                                    "posts/luna-3.html", "posts/dream.html"])
+                                    "posts/luna-3.html", "posts/dream.html", BlogSite.logoPath])
     #expect(site.folderName == "dream-atlas-blog")
     let post = try html(site, at: "posts/dream.html")
     #expect(post.contains("<html lang=\"en\">"))
     #expect(post.contains("<time datetime=\"2026-12-05\">December 5, 2026</time>"))
     #expect(post.contains("Legacy text"))
     #expect(!post.contains("LEGACY_PRIVATE_CAPTION"))
+}
+
+@Test func usesTheBundledLogoAndFeaturesTheNewestStoryBeforeTheOtherCards() throws {
+    let date = try #require(DreamDay.calendar.date(from: DateComponents(year: 2026, month: 12, day: 5)))
+    let old = DreamDraft(title: "Oldest", date: date.addingTimeInterval(-172_800), body: "Older sample")
+    let newest = DreamDraft(title: "Newest", date: date, body: "The most recent sample")
+    let photo = DreamImage(data: try picture(.png), caption: "Visible")
+    let older = DreamDraft(title: "Older", date: date.addingTimeInterval(-86_400), body: "Another sample", images: [photo])
+    let posts = [old, newest, older].map {
+        BlogPost(saved: DreamEntry(id: UUID(), dream: $0, revision: 1), including: [photo.id])
+    }
+
+    let site = try BlogRenderer.render(title: "Reading room", posts: posts, language: .english, limits: .defaults)
+    let home = try html(site, at: "index.html")
+    let logo = try #require(site.files[BlogSite.logoPath])
+    #expect(logo.format == .png)
+    let source = try #require(CGImageSourceCreateWithData(logo.data as CFData, nil))
+    let pixels = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    #expect(pixels.width == 510 && pixels.height == 523)
+    let logoTag = try #require(home.range(of: "<img class=\"masthead-logo\" src=\"\(BlogSite.logoPath)\" alt=\"\">"))
+    let title = try #require(home.range(of: "<h1>Reading room</h1>"))
+    #expect(logoTag.lowerBound < title.lowerBound)
+    let featured = try #require(home.range(of: "<article class=\"card featured\">"))
+    let newestLink = try #require(home.range(of: "href=\"posts/newest.html\""))
+    let list = try #require(home.range(of: "<ul class=\"post-list\""))
+    let olderLink = try #require(home.range(of: "href=\"posts/older.html\""))
+    let oldestLink = try #require(home.range(of: "href=\"posts/oldest.html\""))
+    #expect(featured.lowerBound < newestLink.lowerBound && newestLink.lowerBound < list.lowerBound)
+    #expect(list.lowerBound < olderLink.lowerBound && olderLink.lowerBound < oldestLink.lowerBound)
+    #expect(home.components(separatedBy: "class=\"card-media\"").count == 4)
+    #expect(home.components(separatedBy: "class=\"cover\"").count == 2)
+    #expect(home.contains("src=\"assets/older-1.png\""))
 }
 
 @Test(arguments: [UTType.jpeg, .png])

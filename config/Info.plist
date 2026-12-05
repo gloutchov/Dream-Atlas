@@ -4,6 +4,8 @@
 <dict>
     <key>CFBundleExecutable</key>
     <string>DreamAtlas</string>
+    <key>CFBundleIconFile</key>
+    <string>DreamAtlas.icns</string>
     <key>CFBundleIdentifier</key>
     <string>it.glaucosilvestri.dreamatlas</string>
     <key>CFBundleName</key>

@@ -31,7 +31,20 @@ body {
   overflow-wrap: anywhere;
 }
 .shell { width: min(100% - 2.5rem, 67rem); margin: 0 auto; padding: 2rem 0 4rem; }
-.masthead { padding: clamp(2.5rem, 9vw, 8rem) 0 clamp(2rem, 6vw, 4rem); border-bottom: 1px solid var(--line); }
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: clamp(.85rem, 3vw, 2rem);
+  padding: clamp(2.5rem, 9vw, 8rem) 0 clamp(2rem, 6vw, 4rem);
+  border-bottom: 1px solid var(--line);
+}
+.masthead-logo {
+  flex: none;
+  width: clamp(3.55rem, 9vw, 6.625rem);
+  height: auto;
+  border-radius: 20%;
+}
+.masthead h1 { min-width: 0; }
 h1, h2 { margin: 0; line-height: 1.08; font-weight: normal; }
 h1 { font-size: clamp(2.65rem, 8vw, 6rem); letter-spacing: -.05em; }
 a { color: var(--accent); text-underline-offset: .18em; }
@@ -44,8 +57,8 @@ time { display: block; color: var(--muted); margin-bottom: .7rem; }
   padding: 0;
   margin: 1.5rem 0 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  grid-auto-rows: 1fr;
   gap: 1rem;
 }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 1.1rem; overflow: hidden; min-width: 0; }
@@ -53,7 +66,22 @@ time { display: block; color: var(--muted); margin-bottom: .7rem; }
 .card-text { padding: 1.4rem; }
 .card h2 { font-size: clamp(1.6rem, 3.2vw, 2.05rem); }
 .card p { font-size: 1rem; margin: .8rem 0 0; }
-.cover { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--sky); }
+.card-media {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: radial-gradient(ellipse at 68% 28%, var(--wash), transparent 70%),
+              linear-gradient(135deg, var(--sky), var(--paper));
+}
+.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: clamp(15rem, 26vw, 22rem);
+  margin-top: 1.5rem;
+}
+.featured .card-media { aspect-ratio: auto; }
+.featured .card-text { align-self: center; padding: clamp(1.4rem, 4vw, 3rem); }
+.featured h2 { font-size: clamp(2.2rem, 4vw, 3.5rem); }
 .article-shell { width: min(100% - 2.5rem, 46rem); }
 .article-header { padding: 2.5rem 0 1.6rem; border-bottom: 1px solid var(--line); margin-bottom: 1.6rem; }
 .article-header h1 { font-size: clamp(2.5rem, 7vw, 4.7rem); }
@@ -77,6 +105,10 @@ figcaption { margin-top: .5rem; text-align: center; color: var(--muted); font: .
 .notes ol { padding-inline-start: 1.5rem; font-size: .95rem; }
 .notes li + li { margin-top: .55rem; }
 :target { outline: 2px solid var(--accent); outline-offset: .2em; }
+@media (max-width: 43rem) {
+  .featured { grid-template-columns: 1fr; min-height: 0; }
+  .featured .card-media { aspect-ratio: 4/3; }
+}
 @media (max-width: 34rem) {
   .shell { padding-top: 1.3rem; padding-bottom: 2.5rem; }
   .card-text { padding: 1.1rem; }

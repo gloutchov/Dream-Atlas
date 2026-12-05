@@ -26,6 +26,8 @@ mkdir -p "$app_path/Contents/MacOS" "$app_path/Contents/Resources"
 install -m 755 "$binary_dir/DreamAtlas" "$app_path/Contents/MacOS/DreamAtlas"
 install -m 644 config/Info.plist "$app_path/Contents/Info.plist"
 install -m 644 config/app.config.json "$app_path/Contents/Resources/app.config.json"
+install -m 644 "assets/Dream Atlas.png" "$app_path/Contents/Resources/Dream Atlas.png"
+install -m 644 assets/DreamAtlas.icns "$app_path/Contents/Resources/DreamAtlas.icns"
 /usr/bin/plutil -insert CFBundleShortVersionString -string "$(cat VERSION)" "$app_path/Contents/Info.plist"
 if "$review"; then
     /usr/bin/plutil -replace CFBundleIdentifier -string it.glaucosilvestri.dreamatlas.review "$app_path/Contents/Info.plist"

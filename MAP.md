@@ -4,6 +4,7 @@
 
 ```text
 Dream-Atlas/
+|-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
 |   |   `-- Blog*.swift     # Selezione, anteprima WebKit e destinazione del sito
@@ -28,12 +29,13 @@ Dream-Atlas/
 `-- .build/                  # Output del compilatore SwiftPM
 ```
 
-Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e, se si scelgono immagini, `assets/` nella sottocartella creata nel percorso scelto.
+Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e `assets/` con il logo e le immagini scelte nella sottocartella creata nel percorso scelto.
 
 ## English
 
 ```text
 Dream-Atlas/
+|-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
 |   |   `-- Blog*.swift     # Selection, WebKit preview and export destination
@@ -58,4 +60,4 @@ Dream-Atlas/
 `-- .build/                  # SwiftPM compiler output
 ```
 
-The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and, when images are selected, `assets/` in a new subfolder of the chosen directory.
+The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and `assets/` with the logo and any selected images in a new subfolder of the chosen directory.

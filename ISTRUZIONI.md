@@ -8,6 +8,8 @@ Per fare prove con un archivio separato, esegui `bash scripts/build-app.sh --rev
 
 ## 2. Primo avvio e preferenze
 
+Il logo è visibile nell’intestazione del diario. La stessa illustrazione, con angoli arrotondati e trasparenti, è l’icona di Dream Atlas nel Finder e nel Dock.
+
 L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi scegliere **Lingua** e **Aspetto**. Per esempio, seleziona **Italiano** e **Scuro**, chiudi l’app e riaprila. Le scelte persistono. **Come il sistema** segue le preferenze di macOS, con interfaccia in inglese se la lingua preferita è diversa dall’italiano.
 
 ## 3. Scrittura e ricerca
@@ -47,7 +49,7 @@ Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…
 
 1. Apri **Blog** dalla barra degli strumenti del diario. Inserisci il **Titolo del sito** e seleziona i racconti sotto **Sogni salvati**. Viene usata l’ultima versione salvata di ogni sogno.
 2. Sotto ogni racconto selezionato, spunta le singole immagini che vuoi includere. All’apertura tutte le caselle sono vuote. Il sito riprende la formattazione del racconto e include i richiami alle note, con le note al fondo della pagina.
-3. Premi **Genera anteprima**. Apri ogni racconto dalla home per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima. Se l’anteprima segnala un errore, premi **Pagina iniziale** per ricaricarla.
+3. Premi **Genera anteprima**. Nella home il logo è a sinistra del titolo e il sogno con la data più recente ha un riquadro più grande. Gli altri riquadri hanno le stesse dimensioni, anche quando manca la foto. Apri ogni racconto per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima. Se l’anteprima segnala un errore, premi **Pagina iniziale** per ricaricarla.
 4. Premi **Esporta sito…**, scegli una cartella e conferma con **Esporta qui**. L’app crea una nuova sottocartella e aggiunge un suffisso al nome se esiste già. Usa **Mostra nel Finder** e apri `index.html` in un browser. Mantieni insieme tutte le cartelle e i file del sito. La grafica segue il tema del sistema o del browser e si adatta anche agli schermi piccoli.
 
 L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pixel delle immagini, è leggibile da chiunque abbia una copia della cartella. I limiti iniziali sono 50 racconti e 96 MiB per i file del sito, con lo stesso limite in byte per le immagini selezionate prima della conversione. Le immagini del blog hanno il lato lungo di massimo 1.600 pixel.

@@ -1,3 +1,4 @@
+import DreamAtlasBranding
 import DreamAtlasCore
 import Foundation
 
@@ -14,10 +15,17 @@ package enum BlogRenderer {
 
         var files = SiteFiles(byteLimit: limits.siteBytes)
         try files.add("styles/site.css", text: blogCSS, format: .css)
+        if let source = DreamAtlasArtwork.logo {
+            let logo: Data
+            do { logo = try DreamImageImporter.publicDerivative(of: source) }
+            catch { throw BlogError.invalidImage }
+            try files.add(BlogSite.logoPath, file: BlogFile(format: .png, data: logo))
+        }
         var usedSlugs: Set<String> = []
         var cards: [String] = []
         let html = BlogHTML(title: title, language: language)
-        for post in posts {
+        let newestFirst = posts.sorted { $0.date > $1.date }
+        for (index, post) in newestFirst.enumerated() {
             try Task.checkCancellation()
             let base = BlogPath.slug(post.title, fallback: "dream")
             var slug = base
@@ -31,7 +39,7 @@ package enum BlogRenderer {
             for (index, image) in post.images.enumerated() {
                 try Task.checkCancellation()
                 let data: Data
-                do { data = try DreamImageImporter.publicDerivative(of: image) }
+                do { data = try DreamImageImporter.publicDerivative(of: image.data) }
                 catch { throw BlogError.invalidImage }
                 let format: BlogFile.Format = data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) ? .png : .jpg
                 let path = "assets/\(slug)-\(index + 1).\(format.rawValue)"
@@ -46,9 +54,11 @@ package enum BlogRenderer {
                 guard case let .image(id) = run else { return nil }
                 return pictures[id]
             }.first
-            cards.append(html.card(post, path: path, cover: cover))
+            cards.append(html.card(post, path: path, cover: cover, featured: index == 0))
         }
-        try files.add(BlogSite.homePath, text: html.home(cards: cards), format: .html)
+        let logoPath = files.contents[BlogSite.logoPath] == nil ? nil : BlogSite.logoPath
+        let featured = cards.removeFirst()
+        try files.add(BlogSite.homePath, text: html.home(featured: featured, cards: cards, logoPath: logoPath), format: .html)
         return BlogSite(files: files.contents, folderName: BlogPath.slug(title, fallback: "dream-atlas") + "-blog")
     }
 }

@@ -7,33 +7,42 @@ struct BlogHTML {
 
     private var italian: Bool { language == .italian }
 
-    func home(cards: [String]) -> String {
-        page(title: title, root: "", body: """
-        <main class="shell">
-          <header class="masthead">
-            <h1>\(escape(title))</h1>
-          </header>
+    func home(featured: String, cards: [String], logoPath: String?) -> String {
+        let logo = logoPath.map { "<img class=\"masthead-logo\" src=\"\($0)\" alt=\"\">" } ?? ""
+        let list = cards.isEmpty ? "" : """
           <ul class="post-list" aria-label="\(italian ? "Racconti" : "Stories")">
             \(cards.joined(separator: "\n"))
           </ul>
+        """
+        return page(title: title, root: "", body: """
+        <main class="shell">
+          <header class="masthead">
+            \(logo)
+            <h1>\(escape(title))</h1>
+          </header>
+          \(featured)
+          \(list)
         </main>
         """)
     }
 
-    func card(_ post: BlogPost, path: String, cover: BlogPicture?) -> String {
+    func card(_ post: BlogPost, path: String, cover: BlogPicture?, featured: Bool) -> String {
         let words = post.story.plainText.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let short = String(words.prefix(160)) + (words.count > 160 ? "…" : "")
         let description = short.isEmpty ? "" : "<p>\(escape(short))</p>"
-        let image = cover.map { "<img class=\"cover\" src=\"\($0.path)\" alt=\"\" loading=\"lazy\">" } ?? ""
+        let loading = featured ? "eager" : "lazy"
+        let image = cover.map { "<img class=\"cover\" src=\"\($0.path)\" alt=\"\" loading=\"\(loading)\">" } ?? ""
+        let tag = featured ? "article" : "li"
+        let style = featured ? "card featured" : "card"
         return """
-        <li class="card">
-          \(image)
+        <\(tag) class="\(style)">
+          <div class="card-media" aria-hidden="true">\(image)</div>
           <div class="card-text">
             \(date(post.date))
             <h2><a href="\(path)">\(escape(post.title))</a></h2>
             \(description)
           </div>
-        </li>
+        </\(tag)>
         """
     }
 

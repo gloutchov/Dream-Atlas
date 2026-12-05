@@ -1,8 +1,11 @@
+import DreamAtlasBranding
 import DreamAtlasCore
 import DreamAtlasDocument
 import SwiftUI
 
 struct JournalView: View {
+    private static let logo = DreamAtlasArtwork.logo.flatMap(NSImage.init(data:))
+
     private enum Action: Equatable {
         case newDream, open(UUID), delete, cancelEditing
     }
@@ -131,7 +134,24 @@ struct JournalView: View {
                                        systemImage: journal.entries.isEmpty ? "books.vertical" : "magnifyingglass")
             }
         }
-        .navigationTitle(text(.journal))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack(spacing: 10) {
+                if let logo = Self.logo {
+                    Image(nsImage: logo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 42, height: 42)
+                        .clipShape(RoundedRectangle(cornerRadius: 9))
+                        .accessibilityHidden(true)
+                }
+                Text(text(.journal))
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+        }
         .navigationSplitViewColumnWidth(min: 200, ideal: 256)
     }
 
