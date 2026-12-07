@@ -4,6 +4,10 @@
 
 Dream Atlas è un diario onirico privato per Mac. La versione `0.9.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti e le immagini scelti, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
+### Pagina di presentazione
+
+Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) richiedono un account GitHub con accesso al progetto.
+
 ### Avvio locale
 
 Servono macOS 14 o successivo e una toolchain Xcode con Swift 6. Dalla root del progetto, esegui:
@@ -29,6 +33,10 @@ Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale ing
 ## English
 
 Dream Atlas is a private dream journal for Mac. Version `0.9.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and images, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The home page shows the Dream Atlas logo and features the newest dream. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
+
+### Product website
+
+Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) require a GitHub account with project access.
 
 ### Local launch
 

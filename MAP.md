@@ -24,6 +24,11 @@ Dream-Atlas/
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
+|-- docs/                    # Pagina di presentazione statica dell’app
+|   |-- index.html            # Contenuti e collegamenti
+|   |-- styles.css / site.js # Layout, tema e preferenze di lingua
+|   |-- assets/              # Icone e schermate con dati sintetici
+|   `-- .nojekyll            # Pubblicazione statica compatibile con GitHub Pages
 |-- config/                  # Configurazione JSON e metadati bundle
 |-- scripts/                 # Build e packaging macOS
 |   |-- build-app.sh         # Build e firma ad hoc. --review usa config/review.entitlements
@@ -66,6 +71,11 @@ Dream-Atlas/
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
+|-- docs/                    # Static product website
+|   |-- index.html            # Content and links
+|   |-- styles.css / site.js # Layout, appearance and language preferences
+|   |-- assets/              # Icons and screenshots with synthetic data
+|   `-- .nojekyll            # Static publishing compatible with GitHub Pages
 |-- config/                  # JSON configuration and bundle metadata
 |-- scripts/                 # macOS build and packaging
 |   |-- build-app.sh         # Build and ad hoc signing. --review uses config/review.entitlements

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Dream Atlas is a private dream journal for Mac. Write, connect and share the dreams you choose.">
+  <title>Dream Atlas · A dream journal for Mac</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/icon.png">
+  <link rel="icon" sizes="any" href="assets/favicon.ico">
+  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-text="skip">Skip to content</a>
+  <header class="masthead wrap">
+    <a class="brand" href="./index.html">
+      <img src="assets/icon.png" width="36" height="36" alt="">
+      <span>Dream Atlas</span>
+    </a>
+    <div class="preferences">
+      <div class="choice" role="group" aria-label="Language" data-label="language">
+        <button type="button" data-language="system" aria-label="Browser language" data-label="autoLanguage" aria-pressed="true">Auto</button>
+        <button type="button" lang="it" data-language="it" aria-label="Italiano" aria-pressed="false">IT</button>
+        <button type="button" lang="en" data-language="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <div class="choice" role="group" aria-label="Appearance" data-label="appearance">
+        <button type="button" data-theme-option="system" aria-label="System appearance" data-label="autoTheme" aria-pressed="true">Auto</button>
+        <button type="button" data-theme-option="light" aria-label="Light theme" data-label="light" aria-pressed="false"><span aria-hidden="true">☀</span></button>
+        <button type="button" data-theme-option="dark" aria-label="Dark theme" data-label="dark" aria-pressed="false"><span aria-hidden="true">☾</span></button>
+      </div>
+      <a class="home" href="https://glaucosilvestri.it/" aria-label="Glauco Silvestri’s homepage" data-label="home"><span aria-hidden="true">⌂</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="platform">macOS · Apple Silicon</p>
+        <h1 id="hero-title" data-text="headline">A place for your dreams.</h1>
+        <p class="lede" data-text="intro">Dream Atlas is a private dream journal for Mac. Write down what you remember, connect recurring themes, and share the stories you choose.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/gloutchov/Dream-Atlas/releases/latest">
+            <span data-text="download">Download for Mac</span><span aria-hidden="true">↓</span>
+          </a>
+          <a class="button secondary" href="https://github.com/gloutchov/Dream-Atlas">
+            <span data-text="repository">GitHub repository</span><span aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="requirements" data-text="requirements">macOS 14 or later · DMG and ZIP</p>
+      </div>
+      <figure class="hero-figure">
+        <div class="stage">
+          <img src="assets/editor.webp" width="1360" height="1097" alt="Dream Atlas editor showing an illustrated example dream, formatting controls and tags" data-alt="journalAlt" fetchpriority="high">
+        </div>
+        <figcaption data-text="journalCaption">An example journal with fictional dreams.</figcaption>
+      </figure>
+    </section>
+
+    <section class="features wrap" aria-label="Features" data-label="features">
+      <div class="feature-list">
+        <article>
+          <h2 data-text="write">Keep a dream journal</h2>
+          <p data-text="writeDetails">Write with formatted text, images and footnotes. Find entries by title, text or hashtag. Save the original date of an old dream and export a copy as PDF.</p>
+        </article>
+        <article>
+          <h2 data-text="ai">Proofread with local AI</h2>
+          <p data-text="aiDetails">Ask Ollama, LM Studio, Unsloth Studio or Colibrì for a correction or reflection prompts. Review each suggested edit before applying it.</p>
+        </article>
+      </div>
+      <div class="gallery">
+        <figure>
+          <div class="stage map-stage">
+            <img src="assets/map.webp" width="1280" height="813" alt="Dream map showing journal entries linked by a shared hashtag" data-alt="mapAlt" loading="lazy">
+          </div>
+          <figcaption>
+            <h2 data-text="map">Follow recurring themes</h2>
+            <p data-text="mapDetails">Add hashtags as you write. The map shows dreams with a shared tag and lets you open any connected entry.</p>
+          </figcaption>
+        </figure>
+        <figure>
+          <div class="stage blog-stage">
+            <img src="assets/blog.webp" width="1280" height="822" alt="Preview of a blog featuring a fictional dream with a lighthouse illustration" data-alt="blogAlt" loading="lazy">
+          </div>
+          <figcaption>
+            <h2 data-text="blog">Share a selection</h2>
+            <p data-text="blogDetails">Preview a blog with the dreams and images you select. Export it as a static site or publish it to GitHub Pages.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="privacy wrap" aria-labelledby="privacy-title">
+      <h2 id="privacy-title" data-text="privacy">Your journal stays on your Mac.</h2>
+      <div>
+        <p data-text="privacyDetails">AI is optional and uses models on your Mac. When you publish a blog, only the edition you preview and confirm is sent to GitHub.</p>
+        <a class="text-link" href="https://github.com/gloutchov/Dream-Atlas/blob/main/INSTRUCTIONS.md" id="manual">
+          <span data-text="manual">Read the manual</span><span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <p>Dream Atlas <span aria-hidden="true">·</span> <a href="https://github.com/gloutchov/Dream-Atlas/blob/main/LICENSE">Apache 2.0</a></p>
+  </footer>
+</body>
+</html>

@@ -36,6 +36,8 @@ La build facoltativa `--review` usa un identificatore distinto e l’archivio ne
 
 ZIP e DMG contengono lo stesso bundle con firma ad hoc. Il DMG aggiunge un collegamento ad Applicazioni. `SHA256SUMS.txt` permette di verificare l’integrità dei due pacchetti. La firma è priva di notarizzazione e Gatekeeper può mostrare un avviso.
 
+La pagina di presentazione in `docs/` serve HTML, CSS, script e immagini dal proprio percorso. Le schermate contengono solo dati sintetici. La pagina salva in `localStorage` le sole scelte manuali di lingua e tema. Non usa cookie, analytics, font esterni o accessi al diario. I collegamenti esterni si aprono su azione del visitatore. Questa pagina è distinta dal blog generato dall’app.
+
 ### 2. Controlli pianificati
 
 - **AI remota.** OpenAI e Ollama Cloud sono registrati come idea P8 da pianificare. L’eventuale progettazione prevede impostazioni e consensi espliciti, HTTPS, limiti, chiavi nel Portachiavi e anteprima del testo prima dell’invio.
@@ -75,6 +77,8 @@ The user confirms each request. The selected provider receives only saved story 
 The optional `--review` build uses a different bundle identifier and stores its archive in its App Sandbox container. The signature enables printing, access to files chosen in macOS pickers, and the client entitlement that WebKit needs to start in the sandbox even when it uses only the local scheme. The preview continues to serve only generated in-memory assets and blocks external navigation. Use synthetic data in the review journal.
 
 The ZIP and DMG include the same ad hoc signed bundle. The DMG adds a link to Applications. Use `SHA256SUMS.txt` to check the integrity of both packages. The signature has no notarization and Gatekeeper can show a warning.
+
+The product website in `docs/` serves HTML, CSS, scripts and images from its own path. Its screenshots contain only synthetic data. The page stores only manual language and appearance choices in `localStorage`. It uses no cookies, analytics, external fonts or journal access. External links open when the visitor follows them. The product website is separate from the blog exported by the app.
 
 ### 2. Planned controls
 
