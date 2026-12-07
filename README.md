@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Dream Atlas è un diario onirico privato per Mac. La versione `0.7.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti e le immagini scelti, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
+Dream Atlas è un diario onirico privato per Mac. La versione `0.8.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti e le immagini scelti, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
 ### Avvio locale
 
@@ -21,14 +21,14 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 - `swift test` verifica diario, immagini, migrazione, mappa, editor, impaginazione PDF ed esportazione e pubblicazione del blog con dati sintetici, archivi temporanei e GitHub simulato. Copre anche l’importazione da un clone Git sintetico e i flussi Ollama con trasporto simulato. Compila anche l’app in debug.
 - `bash scripts/build-app.sh` genera e verifica un bundle con firma ad hoc nella directory temporanea di macOS, fuori da eventuali cartelle del progetto sincronizzate da Finder.
 - `bash scripts/build-app.sh --review` prepara **Dream Atlas Review**, con sandbox e archivio di prova separato dal diario principale.
-- La build è destinata al Mac di sviluppo. Le modalità di distribuzione e il formato degli artifact sono nel piano.
+- `bash scripts/package-app.sh` crea ZIP, DMG e `SHA256SUMS.txt` dalla stessa build e stampa la cartella dei pacchetti. Per installare dal DMG, aprilo e trascina **Dream Atlas** in **Applicazioni**. La firma ad hoc è priva di notarizzazione.
 - Il diario è in `~/Library/Application Support/Dream Atlas/`. SwiftData usa l’archivio locale con iCloud disabilitato. Consulta il modello di sicurezza per permessi, copie e limiti.
 
 Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale inglese](INSTRUCTIONS.md) · [Sicurezza](SECURITY_MODEL.md) · [Mappa](MAP.md) · [Piano](PLAN.md)
 
 ## English
 
-Dream Atlas is a private dream journal for Mac. Version `0.7.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and images, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The home page shows the Dream Atlas logo and features the newest dream. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
+Dream Atlas is a private dream journal for Mac. Version `0.8.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and images, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The home page shows the Dream Atlas logo and features the newest dream. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
 
 ### Local launch
 
@@ -47,7 +47,7 @@ Use **Settings → Ollama** to set up optional local AI. Ask for reflection prom
 - `swift test` checks the journal, images, migration, map, editor, PDF layout and blog export and publishing with synthetic data, temporary archives and mocked GitHub responses. It also checks import from a synthetic Git clone and Ollama workflows with mocked transport. The test command builds the app in debug mode.
 - `bash scripts/build-app.sh` creates and verifies an ad hoc signed bundle in the macOS temporary directory, outside any Finder-synced project folders.
 - `bash scripts/build-app.sh --review` creates **Dream Atlas Review** with App Sandbox and a test archive separate from the main journal.
-- The bundle is for the development Mac. See the roadmap for distribution and packaging.
+- `bash scripts/package-app.sh` creates the ZIP, DMG and `SHA256SUMS.txt` from the same build and prints the package directory. To install from the DMG, open it and drag **Dream Atlas** to **Applications**. The ad hoc signature has no notarization.
 - The journal lives in `~/Library/Application Support/Dream Atlas/`. SwiftData uses the local archive with iCloud disabled. See the security model for permissions, copies and limits.
 
 [Apache 2.0](LICENSE) license. [Italian manual](ISTRUZIONI.md) · [English manual](INSTRUCTIONS.md) · [Security](SECURITY_MODEL.md) · [Map](MAP.md) · [Roadmap](PLAN.md)

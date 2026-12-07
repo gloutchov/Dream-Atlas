@@ -126,7 +126,7 @@ private func makePublisher(_ mock: MockGitHub) throws -> PagesPublisher {
 }
 
 private func site() throws -> BlogSite {
-    let draft = DreamDraft(title: "Synthetic Dream", body: "A test story")
+    let draft = DreamDraft(title: "Synthetic Dream", body: "A test #story")
     let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
     return try BlogRenderer.render(title: "Synthetic edition", posts: [BlogPost(saved: entry, including: [])],
                                    language: .english, limits: .defaults)
@@ -220,8 +220,10 @@ private actor MockGitHub {
                 return try response(["sha": newRoot])
             }
             result.paths = Set(entries.compactMap { $0["path"] })
-            result.hasExactText = entries.first(where: { $0["path"] == "posts/synthetic-dream.html" })?["content"]?
-                .contains("A test story") == true
+            let article = entries.first { $0["path"] == "posts/synthetic-dream.html" }?["content"] ?? ""
+            let home = entries.first { $0["path"] == "index.html" }?["content"] ?? ""
+            result.hasExactText = article.contains("A test story") && home.contains("A test story")
+                && !article.contains("A test #story") && !home.contains("A test #story")
             return try response(["sha": mode == .sameEdition ? oldEdition : newEdition])
         case ("POST", "/git/commits"):
             let object = try body(request)

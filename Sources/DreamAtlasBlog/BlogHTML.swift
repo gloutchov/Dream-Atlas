@@ -27,8 +27,8 @@ struct BlogHTML {
         """)
     }
 
-    func card(_ post: BlogPost, path: String, cover: BlogPicture?, featured: Bool) -> String {
-        let words = post.story.plainText.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    func card(_ post: BlogPost, story: StoryDocument, path: String, cover: BlogPicture?, featured: Bool) -> String {
+        let words = story.plainText.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         let short = String(words.prefix(160)) + (words.count > 160 ? "…" : "")
         let description = short.isEmpty ? "" : "<p>\(escape(short))</p>"
         let loading = featured ? "eager" : "lazy"
@@ -47,9 +47,9 @@ struct BlogHTML {
         """
     }
 
-    func article(_ post: BlogPost, pictures: [UUID: BlogPicture]) -> String {
-        var story = BlogStoryHTML(italian: italian)
-        let content = story.render(post.story, pictures: pictures)
+    func article(_ post: BlogPost, story: StoryDocument, pictures: [UUID: BlogPicture]) -> String {
+        var renderer = BlogStoryHTML(italian: italian)
+        let content = renderer.render(story, pictures: pictures)
         return page(title: "\(post.title) · \(title)", root: "../", body: """
         <main class="shell article-shell">
           <nav aria-label="\(italian ? "Navigazione" : "Navigation")">

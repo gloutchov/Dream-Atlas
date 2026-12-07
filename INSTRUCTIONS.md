@@ -2,7 +2,9 @@
 
 ## 1. Requirements and installation
 
-Version `0.7.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
+Version `0.8.0` requires macOS 14 or later. The release package is for Apple Silicon. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+
+Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
 To test with a separate archive, run `bash scripts/build-app.sh --review` and open **Dream Atlas Review** at the printed path. Create a sample dream with **New Dream** when you first open the review copy.
 
@@ -55,6 +57,8 @@ Open the saved dream in the reading view and choose **Export or Print**. Use **E
 3. Click **Generate preview**. On the home page, the logo sits to the left of the title and the dream with the latest date has a larger card. The other cards are the same size, including stories without a photo. Open each story to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. External web links open in the exported site. If you change the title or selection, generate a fresh preview. If the preview reports an error, click **Home page** to reload it.
 4. Click **Export site…**, choose a folder, and confirm with **Export here**. The app creates a new subfolder and adds a suffix if the name is taken. Use **Show in Finder** and open `index.html` in a browser. Keep the site files and folders together. The design follows the system or browser theme and adapts to small screens.
 
+Recognized hashtags appear as words in blog stories and excerpts. For example, `#sea` appears as `sea`. The journal text keeps the `#`. To update an existing edition, generate a fresh preview and export or publish it again.
+
 Export creates local files. Anyone with a copy of the folder can read the selected content, including text, URLs and image pixels. The defaults are 50 stories and 96 MiB for the site files, with the same byte limit for selected images before conversion. Blog images have a maximum edge of 1,600 pixels.
 
 ### Publishing to GitHub Pages
@@ -82,7 +86,7 @@ The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments f
 
 ## 10. Updating, copies and removal
 
-To try a later build, quit the app, run the script again, and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. This version uses the same journal schema as `0.4.0`. If you are upgrading from an older version, the app migrates the archive on first launch. Keep the copy to reopen the archive in that version. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately. When upgrading from `0.6.0` to `0.6.1`, the new app identifier requires setting any custom language and appearance again and reconfiguring GitHub, including the token.
+To update Dream Atlas, quit the app and replace the bundle in **Applications** with the new release. If you build from source, run the script again and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. This version uses the same journal schema as `0.4.0`. If you are upgrading from an older version, the app migrates the archive on first launch. Keep the copy to reopen the archive in that version. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately. When upgrading from `0.6.0` to `0.6.1`, the new app identifier requires setting any custom language and appearance again and reconfiguring GitHub, including the token.
 
 ## 11. Troubleshooting and limits
 

@@ -2,7 +2,9 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.7.0` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
+La versione `0.8.0` richiede macOS 14 o successivo. Il pacchetto della release è per Apple Silicon. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+
+Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
 Per fare prove con un archivio separato, esegui `bash scripts/build-app.sh --review` e apri **Dream Atlas Review** dal percorso stampato. Crea un sogno di esempio con **Nuovo sogno** alla prima apertura della copia.
 
@@ -55,6 +57,8 @@ Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…
 3. Premi **Genera anteprima**. Nella home il logo è a sinistra del titolo e il sogno con la data più recente ha un riquadro più grande. Gli altri riquadri hanno le stesse dimensioni, anche quando manca la foto. Apri ogni racconto per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima. Se l’anteprima segnala un errore, premi **Pagina iniziale** per ricaricarla.
 4. Premi **Esporta sito…**, scegli una cartella e conferma con **Esporta qui**. L’app crea una nuova sottocartella e aggiunge un suffisso al nome se esiste già. Usa **Mostra nel Finder** e apri `index.html` in un browser. Mantieni insieme tutte le cartelle e i file del sito. La grafica segue il tema del sistema o del browser e si adatta anche agli schermi piccoli.
 
+Nel testo dei racconti e negli estratti del blog, gli hashtag riconosciuti compaiono come parole. Per esempio, `#mare` diventa `mare`. Il testo nel diario conserva il `#`. Per aggiornare un’edizione esistente, genera una nuova anteprima e riesporta o ripubblica.
+
 L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pixel delle immagini, è leggibile da chiunque abbia una copia della cartella. I limiti iniziali sono 50 racconti e 96 MiB per i file del sito, con lo stesso limite in byte per le immagini selezionate prima della conversione. Le immagini del blog hanno il lato lungo di massimo 1.600 pixel.
 
 ### Pubblicazione su GitHub Pages
@@ -82,7 +86,7 @@ Il limite predefinito è 6.000 byte UTF-8 per il testo e, per la correzione, 60 
 
 ## 10. Aggiornamento, copie e rimozione
 
-Per provare una build successiva chiudi l’app, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Questa versione usa lo stesso schema del diario della `0.4.0`. Se arrivi da una versione più vecchia, l’archivio viene migrato al primo avvio. Conserva la copia per riaprire l’archivio con quella versione. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app. Passando dalla `0.6.0` alla `0.6.1`, il nuovo identificatore dell’app richiede di reimpostare lingua e tema se personalizzati e di configurare nuovamente GitHub, incluso il token.
+Per aggiornare Dream Atlas, chiudi l’app e sostituisci il bundle in **Applicazioni** con quello della nuova release. Se usi la compilazione da sorgenti, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Questa versione usa lo stesso schema del diario della `0.4.0`. Se arrivi da una versione più vecchia, l’archivio viene migrato al primo avvio. Conserva la copia per riaprire l’archivio con quella versione. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app. Passando dalla `0.6.0` alla `0.6.1`, il nuovo identificatore dell’app richiede di reimpostare lingua e tema se personalizzati e di configurare nuovamente GitHub, incluso il token.
 
 ## 11. Problemi e limiti
 

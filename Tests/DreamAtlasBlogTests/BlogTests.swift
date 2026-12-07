@@ -70,6 +70,49 @@ import UniformTypeIdentifiers
     #expect(before.upperBound < figure.lowerBound && figure.upperBound < after.lowerBound)
 }
 
+@Test func displaysRecognizedHashtagsAsWordsInPreviewAndExport() throws {
+    var bold = StoryStyle()
+    bold.bold = true
+    var link = StoryStyle()
+    link.link = "https://example.test/guida#ancora"
+    let note = StoryNote(text: "Richiamo letterale #nota")
+    let tooLong = "#" + String(repeating: "a", count: 49)
+    let story = StoryDocument(runs: [
+        .text("🌙 Una #", StoryStyle()), .text("Citta\u{0300}", bold),
+        .text(" e #月_2. Vedi ", StoryStyle()), .text("#Guida", link),
+        .text(". Canti", StoryStyle()), .text("#letterale", bold),
+        .text(" ##titolo #️⃣ \(tooLong)", StoryStyle()), .note(note)
+    ])
+    let draft = try DreamDraft(title: "Città di notte", richStory: story).validated(limits: .defaults)
+    let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
+    let post = BlogPost(saved: entry, including: [])
+    let site = try BlogRenderer.render(title: "Diario", posts: [post], language: .italian, limits: .defaults)
+
+    let homePath = BlogSite.homePath
+    let articlePath = "posts/citta-di-notte.html"
+    let home = try html(site, at: homePath)
+    let article = try html(site, at: articlePath)
+    #expect(home.contains("🌙 Una Città e 月_2. Vedi Guida. Canti#letterale ##titolo #️⃣"))
+    #expect(article.contains("🌙 Una <strong>Città</strong> e 月_2."))
+    #expect(article.contains("href=\"https://example.test/guida#ancora\" rel=\"noopener noreferrer\">Guida</a>"))
+    #expect(article.contains("Canti<strong>#letterale</strong> ##titolo #️⃣ \(tooLong)"))
+    #expect(article.contains("Richiamo letterale #nota"))
+    #expect(article.contains("href=\"#note-1\""))
+
+    let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: parent) }
+    let exported = try BlogExporter.write(site, inside: parent)
+    for (path, expected) in [(homePath, home), (articlePath, article)] {
+        let url = try #require(URL(string: "dream-atlas-blog://edition/\(path)"))
+        let preview = try #require(site.previewFile(at: url))
+        #expect(String(decoding: preview.data, as: UTF8.self) == expected)
+        #expect(try String(contentsOf: exported.appendingPathComponent(path), encoding: .utf8) == expected)
+    }
+    #expect(entry.dream.story == story)
+    #expect(entry.summary.matches("#città", locale: Locale(identifier: "it_IT")))
+}
+
 @Test func localizesDatesAndHandlesCollidingSlugsAndLegacyStories() throws {
     let date = try #require(DreamDay.calendar.date(from: DateComponents(year: 2026, month: 12, day: 5)))
     let posts = ["Luna", "Luna 2", "Lunà", "🌙"].map { title in

@@ -12,19 +12,22 @@ Dream-Atlas/
 |   |   `-- Ollama*.swift   # Impostazioni, confronto per racconto o selezione e spunti di interpretazione
 |   |-- DreamAtlasAI/        # Trasporto Ollama, controllo cloud e risposte strutturate
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
+|   |   `-- BlogStoryText.swift # Resa degli hashtag del racconto senza il prefisso
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
 |   |-- DreamAtlasPages/     # Client GitHub, preferenze locali, Portachiavi, stato Pages e importazione origin da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- Tests/
 |   |-- DreamAtlasAITests/   # Trasporto simulato, limiti e protezione dei dati del diario
-|   |-- DreamAtlasBlogTests/ # Selezione, HTML, metadati, percorsi e cartelle di export
+|   |-- DreamAtlasBlogTests/ # Selezione, resa degli hashtag, HTML, metadati e cartelle di export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
 |-- config/                  # Configurazione JSON e metadati bundle
-|-- scripts/build-app.sh     # Build e firma ad hoc del bundle locale. --review usa config/review.entitlements
+|-- scripts/                 # Build e packaging macOS
+|   |-- build-app.sh         # Build e firma ad hoc. --review usa config/review.entitlements
+|   `-- package-app.sh       # ZIP, DMG con collegamento ad Applicazioni e SHA256SUMS.txt
 |-- Package.swift            # Target, piattaforma e toolchain Swift
 |-- VERSION                  # Versione canonica
 |-- AGENTS.md / PLAN.md      # Regole operative e piano
@@ -51,19 +54,22 @@ Dream-Atlas/
 |   |   `-- Ollama*.swift   # Settings, whole-story and selection comparison, and reflection prompts
 |   |-- DreamAtlasAI/        # Ollama transport, cloud checks and structured replies
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
+|   |   `-- BlogStoryText.swift # Blog rendering of story hashtags without the prefix
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
 |   |-- DreamAtlasPages/     # GitHub client, local preferences, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- Tests/
 |   |-- DreamAtlasAITests/   # Mocked transport, bounds and journal data protection
-|   |-- DreamAtlasBlogTests/ # Selection, HTML, metadata, paths and export folders
+|   |-- DreamAtlasBlogTests/ # Selection, hashtag rendering, HTML, metadata and export folders
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
 |-- config/                  # JSON configuration and bundle metadata
-|-- scripts/build-app.sh     # Local bundle build and ad hoc signing. --review uses config/review.entitlements
+|-- scripts/                 # macOS build and packaging
+|   |-- build-app.sh         # Build and ad hoc signing. --review uses config/review.entitlements
+|   `-- package-app.sh       # ZIP, DMG with an Applications link, and SHA256SUMS.txt
 |-- Package.swift            # Swift targets, platform and toolchain
 |-- VERSION                  # Canonical version
 |-- AGENTS.md / PLAN.md      # Operating rules and roadmap

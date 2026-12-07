@@ -18,14 +18,24 @@ public enum DreamTag {
     }
 
     public static func detected(in body: String) -> Set<String> {
-        let range = NSRange(body.startIndex..., in: body)
         var tags: Set<String> = []
-        hashtag.enumerateMatches(in: body, range: range) { match, _, _ in
+        forEachHashtag(in: body) { name, _ in tags.insert(name) }
+        return tags
+    }
+
+    package static func hashtagMarkerOffsets(in body: String) -> [Int] {
+        var offsets: [Int] = []
+        forEachHashtag(in: body) { _, offset in offsets.append(offset) }
+        return offsets
+    }
+
+    private static func forEachHashtag(in body: String, visit: @escaping (String, Int) -> Void) {
+        let bounds = NSRange(body.startIndex..., in: body)
+        hashtag.enumerateMatches(in: body, range: bounds) { match, _, _ in
             guard let match, let range = Range(match.range(at: 1), in: body),
                   let tag = normalized(String(body[range])) else { return }
-            tags.insert(tag)
+            visit(tag, match.range.location)
         }
-        return tags
     }
 }
 

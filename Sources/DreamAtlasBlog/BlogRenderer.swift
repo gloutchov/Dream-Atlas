@@ -54,13 +54,14 @@ package enum BlogRenderer {
             }
 
             let path = "posts/\(slug).html"
-            let article = html.article(post, pictures: pictures)
+            let story = post.story.withoutHashtagMarkers
+            let article = html.article(post, story: story, pictures: pictures)
             try files.add(path, text: article, format: .html)
             let cover = post.story.runs.lazy.compactMap { run -> BlogPicture? in
                 guard case let .image(id) = run else { return nil }
                 return pictures[id]
             }.first
-            cards.append(html.card(post, path: path, cover: cover, featured: index == 0))
+            cards.append(html.card(post, story: story, path: path, cover: cover, featured: index == 0))
         }
         let featured = cards.removeFirst()
         try files.add(BlogSite.homePath, text: html.home(featured: featured, cards: cards, logoPath: logoPath), format: .html)
