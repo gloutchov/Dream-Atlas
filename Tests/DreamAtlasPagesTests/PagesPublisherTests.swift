@@ -32,6 +32,31 @@ private let revision = String(repeating: "6", count: 40)
     #expect(snapshot.uploadedBytes == edition.files.values.filter { $0.format == .png }.map(\.data))
 }
 
+@Test func publishesAtTheCustomDomainAndPreservesTheExistingCNAMEBlob() async throws {
+    let mock = MockGitHub(.customDomain)
+    let edition = try site()
+    let receipt = try await makePublisher(mock).publish(edition) { _ in }
+    #expect(receipt.url.absoluteString == "https://dreams.example.test/")
+    #expect(receipt.editionURL.absoluteString == "https://dreams.example.test/?edition=\(revision)")
+    let snapshot = await mock.snapshot()
+    #expect(snapshot.paths == Set(edition.files.keys).union([".nojekyll", "CNAME"]))
+    #expect(snapshot.preservedDomainBlob)
+    #expect(snapshot.refUpdated && snapshot.includesOnlyGitHubRequests)
+    #expect(snapshot.uploadedBytes == edition.files.values.filter { $0.format == .png }.map(\.data))
+}
+
+@Test func rejectsUnverifiedCustomDomainsBeforeWriting() async throws {
+    for (mode, expected) in [(MockGitHub.Mode.mismatchedDomainURL, PagesError.setup),
+                             (.missingCNAME, .customDomain), (.mismatchedCNAME, .customDomain),
+                             (.linkedCNAME, .protectedFolder), (.unconfiguredCNAME, .protectedFolder)] {
+        let mock = MockGitHub(mode)
+        let publisher = try makePublisher(mock)
+        let edition = try site()
+        await #expect(throws: expected) { try await publisher.publish(edition) { _ in } }
+        #expect(await mock.snapshot().writeCount == 0)
+    }
+}
+
 @Test func rejectsWrongRepositoryPagesSourceAndOtherFilesBeforeWriting() async throws {
     for mode in [MockGitHub.Mode.wrongID, .wrongSource, .wrongHost, .unknownFile, .symlink, .missingMarker] {
         let mock = MockGitHub(mode)
@@ -135,6 +160,7 @@ private func site() throws -> BlogSite {
 private actor MockGitHub {
     enum Mode {
         case normal, wrongID, wrongSource, wrongHost, unknownFile, symlink, missingMarker
+        case customDomain, missingCNAME, mismatchedCNAME, linkedCNAME, mismatchedDomainURL, unconfiguredCNAME
         case changedHead, racedUpdate, lostResponse, sameEdition, limitedTreeOnce
     }
 
@@ -144,6 +170,7 @@ private actor MockGitHub {
         var refIsNonForcing = false
         var includesOnlyGitHubRequests = true
         var hasExactText = false
+        var preservedDomainBlob = false
         var paths: Set<String> = []
         var uploadedBytes: [Data] = []
         var writeCount = 0
@@ -151,6 +178,12 @@ private actor MockGitHub {
 
     let mode: Mode
     private var result = Snapshot()
+    private var custom: Bool {
+        [.customDomain, .missingCNAME, .mismatchedCNAME, .linkedCNAME, .mismatchedDomainURL].contains(mode)
+    }
+    private var domainBytes: Data {
+        Data((mode == .mismatchedCNAME ? "elsewhere.example.test\n" : "dreams.example.test\n").utf8)
+    }
     private var refReads = 0
     private var didLimit = false
     private var buildCommit = initial
@@ -180,10 +213,13 @@ private actor MockGitHub {
                                  "full_name": repositoryName, "fork": false, "archived": false,
                                  "owner": ["id": 4321, "login": "owner-for-tests"]])
         case ("GET", "/pages"):
-            let url = mode == .wrongHost ? "https://example.test/Synthetic-Blog/" : "https://owner-for-tests.github.io/Synthetic-Blog/"
+            var url = mode == .wrongHost ? "https://example.test/Synthetic-Blog/" : "https://owner-for-tests.github.io/Synthetic-Blog/"
+            if custom { url = mode == .mismatchedDomainURL ? "https://elsewhere.example.test/" : "https://dreams.example.test/" }
             let branch = mode == .wrongSource ? "gh-pages" : "main"
-            return try response(["build_type": "legacy", "public": true, "html_url": url,
-                                 "source": ["path": "/docs", "branch": branch]])
+            var pages: [String: Any] = ["build_type": "legacy", "public": true, "html_url": url,
+                                        "source": ["path": "/docs", "branch": branch]]
+            if custom { pages["cname"] = "dreams.example.test" }
+            return try response(pages)
         case ("GET", "/git/ref/heads/main"):
             refReads += 1
             let head = result.refUpdated || (mode == .changedHead && refReads > 1) ? revision : initial
@@ -193,12 +229,19 @@ private actor MockGitHub {
         case ("GET", "/git/trees/\(root)"):
             return try tree(sha: root, files: [["path": "docs", "type": "tree", "mode": "040000", "sha": oldEdition]])
         case ("GET", "/git/trees/\(oldEdition)"):
-            var files = [item(path: "posts/obsolete.html", sha: initial, mode: mode == .symlink ? "120000" : "100644")]
+            var files: [[String: Any]] = [item(path: "posts/obsolete.html", sha: initial, mode: mode == .symlink ? "120000" : "100644")]
+            if (custom && mode != .missingCNAME) || mode == .unconfiguredCNAME {
+                files.append(["path": "CNAME", "mode": mode == .linkedCNAME ? "120000" : "100644",
+                              "sha": PagesPublisher.blobSHA(domainBytes), "type": "blob", "size": domainBytes.count])
+            }
             if mode != .missingMarker {
                 files.append(item(path: ".nojekyll", sha: PagesPublisher.blobSHA(Data())))
             }
             if mode == .unknownFile { files.append(item(path: "notes.txt", sha: initial)) }
             return try tree(sha: oldEdition, files: files)
+        case ("GET", "/git/blobs/\(PagesPublisher.blobSHA(domainBytes))"):
+            return try response(["sha": PagesPublisher.blobSHA(domainBytes), "size": domainBytes.count,
+                                 "encoding": "base64", "content": domainBytes.base64EncodedString()])
         case ("POST", "/git/blobs"):
             let object = try body(request)
             let content = try #require(object["content"] as? String)
@@ -220,6 +263,9 @@ private actor MockGitHub {
                 return try response(["sha": newRoot])
             }
             result.paths = Set(entries.compactMap { $0["path"] })
+            let cname = entries.first { $0["path"] == "CNAME" }
+            result.preservedDomainBlob = cname?["sha"] == PagesPublisher.blobSHA(domainBytes)
+                && cname?["content"] == nil
             let article = entries.first { $0["path"] == "posts/synthetic-dream.html" }?["content"] ?? ""
             let home = entries.first { $0["path"] == "index.html" }?["content"] ?? ""
             result.hasExactText = article.contains("A test story") && home.contains("A test story")
@@ -253,7 +299,7 @@ private actor MockGitHub {
         ["path": path, "type": "blob", "mode": mode, "sha": sha]
     }
 
-    private func tree(sha: String, files: [[String: String]]) throws -> PagesHTTPResponse {
+    private func tree(sha: String, files: [[String: Any]]) throws -> PagesHTTPResponse {
         try response(["sha": sha, "truncated": false, "tree": files])
     }
 

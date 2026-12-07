@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.8.0` requires macOS 14 or later. The release package is for Apple Silicon. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.9.0` requires macOS 14 or later. The release package is for Apple Silicon. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -52,7 +52,7 @@ Open the saved dream in the reading view and choose **Export or Print**. Use **E
 
 ## 8. Static blog
 
-1. Open **Blog** from the journal toolbar. Enter the **Site title** and select stories under **Saved dreams**. The blog uses the latest saved version of each dream.
+1. Set the **Site title** in **Dream Atlas → Settings → Blog**, or edit it in the **Blog** window. The title is saved on this Mac. Leave the field blank to use **Blog Title**. Select stories under **Saved dreams**. The blog uses the latest saved version of each dream.
 2. Under each selected story, check the individual images you want to include. All boxes start unchecked. The site preserves story formatting and links to footnotes at the bottom of the story page. On wide screens, text wraps around images according to the saved layout. On narrow screens, images appear on separate lines.
 3. Click **Generate preview**. On the home page, the logo sits to the left of the title and the dream with the latest date has a larger card. The other cards are the same size, including stories without a photo. Open each story to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. External web links open in the exported site. If you change the title or selection, generate a fresh preview. If the preview reports an error, click **Home page** to reload it.
 4. Click **Export site…**, choose a folder, and confirm with **Export here**. The app creates a new subfolder and adds a suffix if the name is taken. Use **Show in Finder** and open `index.html` in a browser. Keep the site files and folders together. The design follows the system or browser theme and adapts to small screens.
@@ -63,7 +63,7 @@ Export creates local files. Anyone with a copy of the folder can read the select
 
 ### Publishing to GitHub Pages
 
-1. Prepare a public repository dedicated to the blog, with `main` as its default branch and an empty `/docs/.nojekyll` file. In GitHub Pages, choose **Deploy from a branch**, then **main** and **/docs**. Use the default GitHub Pages address and keep manually maintained files outside `/docs`.
+1. Prepare a public repository dedicated to the blog, with `main` as its default branch and an empty `/docs/.nojekyll` file. In GitHub Pages, choose **Deploy from a branch**, then **main** and **/docs**. Use the default address or an HTTPS domain configured in **Settings → Pages → Custom domain**. GitHub adds `/docs/CNAME` for the custom domain. Dream Atlas checks its contents and keeps it in new editions. Keep other manually maintained files outside `/docs`.
 2. Open **Dream Atlas → Settings → GitHub**. **Publish on GitHub…** opens the same setup on your first attempt after generating a preview. Enter the GitHub owner, repository name and numeric ID. **Find the repository ID on GitHub** opens the repository’s public metadata in the browser. Copy the value of the `id` field.
 3. If you already have a clone of the blog, choose **Import from a Git clone…** and select its folder. The app suggests the owner and name from `origin` for GitHub HTTPS and SSH URLs. Review the values, fill in the ID and save. You can always enter the details manually, including on a Mac without Git.
 4. Use **Create a token on GitHub** to create a fine-grained token restricted to your blog repository. Set **Contents** to **Read and write** and **Pages** to **Read-only**. Paste the token and click **Save GitHub settings**. Local preferences hold the destination, and Keychain holds the token. To replace it, paste the new token and save. Use **Remove token** to remove it from this Mac. You can revoke it on GitHub.
@@ -72,17 +72,25 @@ Export creates local files. Anyone with a copy of the folder can read the select
 
 [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
-## 9. Local Ollama
+## 9. Local AI
 
-AI is optional and starts disabled. To use it, install an Ollama version that exposes cloud status, download a local text generation model, and start Ollama with cloud disabled. In an existing installation, you can add `"disable_ollama_cloud": true` to `~/.ollama/server.json` and restart Ollama. You can also start a local service in Terminal with `OLLAMA_NO_CLOUD=1 ollama serve` when the port is free. [Install Ollama](https://ollama.com/download) · [Local-only mode](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features)
+AI is optional and starts disabled. Run the provider’s server on the same Mac at `127.0.0.1` and prepare a text generation model.
 
-1. Open **Dream Atlas → Settings → Ollama**. Leave **Local port** set to `11434` if you use the default. Click **Check and load models**, choose an **Installed model**, and switch on **Enable local AI**.
-2. Open a saved story in the reading view. In the **Ollama** menu choose **Check spelling and grammar…** or **Ask for reflection prompts…**. Click **Run with Ollama** to send the text to the service on this Mac. **Stop** cancels the operation in the app.
-3. To proofread, compare **Original** and **Suggestion**. **Open suggestion in editor** creates a draft with the proposed correction. Read the draft before saving it. Reflection prompts appear in a separate panel and are discarded when it closes.
+| Provider | Default port | Setup |
+| --- | --- | --- |
+| Ollama | `11434` | Install a local model and disable cloud features. Add `"disable_ollama_cloud": true` to `~/.ollama/server.json` and restart Ollama, or run `OLLAMA_NO_CLOUD=1 ollama serve` when the port is free. [Local-only mode](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features) |
+| LM Studio | `1234` | Start the server from the **Developer** tab and load a local GGUF or MLX chat model. If authentication is enabled, use the server’s key. [LM Studio server](https://lmstudio.ai/docs/cli/serve/server-start) |
+| Unsloth Studio | `8888` | Start the local API and load a GGUF chat model. Create an inference-only key in **Settings → API**. If you start Studio from the command line, use `--disable-tools`. [Unsloth local API](https://unsloth.ai/docs/basics/api) |
+| Colibrì | `8000` | Start `coli serve` on `127.0.0.1` with a local chat model loaded. If you set an API key, enter it in the app. [Colibrì API](https://github.com/JustVugg/colibri/blob/main/docs/api.md) |
 
-To proofread a sentence directly in the editor, select it and click **Proofread selection…** in the formatting toolbar. Select text only, leaving out images and footnote markers. Click **Run with Ollama** to send the selection, including from an unsaved draft. Compare **Original** and **Suggestion**, then click **Apply to selection** or close the panel to discard it. Use `⌘Z` to undo the replacement. Click **Save** to keep it in the journal.
+1. Open **Dream Atlas → Settings → Local AI** and choose a **Provider** and **Local port**. If required, enter the **Local API key** and click **Save key**. Keychain stores keys by provider and port. **Remove key** removes the key for the displayed port.
+2. Click **Check and load models** to refresh the list, choose a **Local model** and switch on **Enable local AI**. Dream Atlas uses models already available on the server. It remembers the port and model for each provider and keeps existing Ollama preferences.
+3. Open a saved story in the reading view. In the menu named after the provider, choose **Check spelling and grammar…** or **Ask for reflection prompts…**. Click **Run locally** to send the text to the service on this Mac. **Stop** cancels the operation in the app.
+4. To proofread, compare **Original** and **Suggestion**. **Open suggestion in editor** creates a draft with the proposed correction. Read it before saving. Reflection prompts appear in a separate panel and are discarded when it closes.
 
-The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments for proofreading. The app preserves styles, links, images and notes when preparing the draft. You can keep editing longer stories or revise unsuitable suggestions in the editor. If the check fails, verify that Ollama is running, the port is correct, a model is installed and cloud is disabled. If Ollama reports insufficient memory, choose a smaller model in the **Ollama** tab.
+To proofread a sentence in the editor, select it and click **Proofread selection…**. Select text only, leaving out images and footnote markers. Click **Run locally**, compare versions and choose **Apply to selection**. Use `⌘Z` to undo the replacement. Click **Save** to keep it in the journal.
+
+The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments for proofreading. If verification fails, check the service, port, key, model and local-only setup. If the model cannot fit in memory, choose a smaller one. Use trusted local servers.
 
 ## 10. Updating, copies and removal
 

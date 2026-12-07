@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.8.0` richiede macOS 14 o successivo. Il pacchetto della release è per Apple Silicon. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.9.0` richiede macOS 14 o successivo. Il pacchetto della release è per Apple Silicon. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -52,7 +52,7 @@ Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…
 
 ## 8. Blog statico
 
-1. Apri **Blog** dalla barra degli strumenti del diario. Inserisci il **Titolo del sito** e seleziona i racconti sotto **Sogni salvati**. Viene usata l’ultima versione salvata di ogni sogno.
+1. Imposta il **Titolo del sito** in **Dream Atlas → Impostazioni → Blog**, oppure modificalo nella finestra **Blog**. Il titolo si conserva sul Mac. Lascia il campo vuoto per usare **Titolo del Blog**. Seleziona i racconti sotto **Sogni salvati**. Viene usata l’ultima versione salvata di ogni sogno.
 2. Sotto ogni racconto selezionato, spunta le singole immagini che vuoi includere. All’apertura tutte le caselle sono vuote. Il sito riprende la formattazione del racconto e include i richiami alle note, con le note al fondo della pagina. Su schermi larghi il testo affianca le immagini secondo la disposizione salvata. Su schermi stretti le immagini sono su righe separate.
 3. Premi **Genera anteprima**. Nella home il logo è a sinistra del titolo e il sogno con la data più recente ha un riquadro più grande. Gli altri riquadri hanno le stesse dimensioni, anche quando manca la foto. Apri ogni racconto per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima. Se l’anteprima segnala un errore, premi **Pagina iniziale** per ricaricarla.
 4. Premi **Esporta sito…**, scegli una cartella e conferma con **Esporta qui**. L’app crea una nuova sottocartella e aggiunge un suffisso al nome se esiste già. Usa **Mostra nel Finder** e apri `index.html` in un browser. Mantieni insieme tutte le cartelle e i file del sito. La grafica segue il tema del sistema o del browser e si adatta anche agli schermi piccoli.
@@ -63,7 +63,7 @@ L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pi
 
 ### Pubblicazione su GitHub Pages
 
-1. Prepara un repository pubblico dedicato al blog, con un ramo predefinito `main` e un file vuoto `/docs/.nojekyll`. In GitHub Pages scegli **Deploy from a branch**, ramo **main**, cartella **/docs**. Usa l’indirizzo predefinito di GitHub Pages e conserva i file mantenuti a mano fuori da `/docs`.
+1. Prepara un repository pubblico dedicato al blog, con un ramo predefinito `main` e un file vuoto `/docs/.nojekyll`. In GitHub Pages scegli **Deploy from a branch**, ramo **main**, cartella **/docs**. Puoi usare l’indirizzo predefinito o un dominio HTTPS configurato in **Settings → Pages → Custom domain**. Con un dominio personalizzato GitHub aggiunge `/docs/CNAME`. Dream Atlas ne verifica il contenuto e lo conserva nelle nuove edizioni. Tieni gli altri file mantenuti a mano fuori da `/docs`.
 2. Apri **Dream Atlas → Impostazioni → GitHub**. La stessa configurazione si apre da **Pubblica su GitHub…** al primo tentativo, dopo aver generato l’anteprima. Inserisci il proprietario GitHub, il nome del repository e l’ID numerico. **Trova l’ID del repository su GitHub** apre i dati pubblici del repository nel browser. Copia il valore del campo `id`.
 3. Se hai già un clone del blog, scegli **Importa da un clone Git…** e seleziona la cartella del clone. L’app propone proprietario e nome da `origin` per URL GitHub HTTPS o SSH. Controlla i valori, completa l’ID e salva. Puoi sempre inserire i dati a mano, anche senza Git.
 4. Usa **Crea un token su GitHub** per generare un token con accesso granulare limitato al tuo repository del blog. Imposta **Contents** su **Read and write** e **Pages** su **Read-only**. Incolla il token e premi **Salva impostazioni GitHub**. Le preferenze locali conservano la destinazione e il Portachiavi conserva il token. Per sostituirlo, incolla il nuovo token e salva. Per eliminarlo dal Mac, usa **Rimuovi token**. Da GitHub puoi revocarlo.
@@ -72,17 +72,25 @@ L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pi
 
 [Configurazione di GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Token GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
-## 9. Ollama locale
+## 9. AI locale
 
-L’AI è facoltativa e parte disattivata. Per usarla, installa una versione di Ollama che esponga lo stato del cloud, scarica un modello locale per la generazione di testo e avvia Ollama con il cloud disattivato. In una configurazione esistente puoi aggiungere `"disable_ollama_cloud": true` a `~/.ollama/server.json` e riavviare Ollama. In alternativa, puoi avviare dal Terminale un servizio locale con `OLLAMA_NO_CLOUD=1 ollama serve`, quando la porta è libera. [Installazione di Ollama](https://ollama.com/download) · [Modalità solo locale](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features)
+L’AI è facoltativa e parte disattivata. Avvia il server del provider sullo stesso Mac, all’indirizzo locale `127.0.0.1`, e prepara un modello per la generazione di testo.
 
-1. Apri **Dream Atlas → Impostazioni → Ollama**. Lascia la **Porta locale** su `11434` se usi quella standard. Premi **Verifica e carica modelli**, scegli un **Modello installato** e abilita l’interruttore **Attiva l’AI locale**.
-2. Apri un racconto salvato in lettura. Nel menu **Ollama** scegli **Correggi ortografia e grammatica…** oppure **Chiedi spunti di interpretazione…**. Premi **Elabora con Ollama** per inviare il testo al servizio su questo Mac. **Interrompi** annulla l’operazione dal lato dell’app.
-3. Per correggere, confronta **Originale** e **Proposta**. **Apri la proposta nell’editor** crea una bozza con la correzione. Salvala solo dopo averla riletta. Gli spunti di interpretazione appaiono in un pannello separato e si perdono alla chiusura.
+| Provider | Porta predefinita | Preparazione |
+| --- | --- | --- |
+| Ollama | `11434` | Installa un modello locale e disattiva il cloud. Puoi aggiungere `"disable_ollama_cloud": true` a `~/.ollama/server.json` e riavviare Ollama, oppure avviare `OLLAMA_NO_CLOUD=1 ollama serve` quando la porta è libera. [Modalità solo locale](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features) |
+| LM Studio | `1234` | Avvia il server dalla scheda **Developer** e carica un modello locale GGUF o MLX per la chat. Se hai attivato l’autenticazione, usa la chiave del server. [Server di LM Studio](https://lmstudio.ai/docs/cli/serve/server-start) |
+| Unsloth Studio | `8888` | Avvia l’API locale e carica un modello GGUF per la chat. Crea una chiave di sola inferenza in **Settings → API**. Se avvii Studio da riga di comando, usa `--disable-tools`. [API locale di Unsloth](https://unsloth.ai/docs/basics/api) |
+| Colibrì | `8000` | Avvia `coli serve` su `127.0.0.1` con un modello chat locale già caricato. Se hai configurato una chiave, inseriscila nell’app. [API di Colibrì](https://github.com/JustVugg/colibri/blob/main/docs/api.md) |
 
-Per correggere una frase direttamente nell’editor, selezionala e premi **Correggi selezione…** nella barra di formattazione. Seleziona solo testo, lasciando fuori immagini e richiami delle note. Premi **Elabora con Ollama** per inviare la selezione, anche se la bozza non è ancora salvata. Confronta **Originale** e **Proposta**, poi premi **Applica alla selezione** oppure chiudi il pannello per scartarla. Puoi usare `⌘Z` per annullare la sostituzione. Premi **Salva** per conservarla nel diario.
+1. Apri **Dream Atlas → Impostazioni → AI locale** e scegli **Provider** e **Porta locale**. Se serve, inserisci la **Chiave API locale** e premi **Salva chiave**. Le chiavi sono nel Portachiavi, associate al provider e alla porta. **Rimuovi chiave** elimina la chiave della porta indicata.
+2. Premi **Verifica e carica modelli** per aggiornare l’elenco, scegli un **Modello locale** e abilita **Attiva l’AI locale**. Dream Atlas usa i modelli già disponibili sul server. L’app conserva porta e modello per ciascun provider e riprende le preferenze Ollama già salvate.
+3. Apri un racconto salvato in lettura. Nel menu con il nome del provider scegli **Correggi ortografia e grammatica…** oppure **Chiedi spunti di interpretazione…**. Premi **Elabora in locale** per inviare il testo al servizio su questo Mac. **Interrompi** annulla l’operazione dal lato dell’app.
+4. Per correggere, confronta **Originale** e **Proposta**. **Apri la proposta nell’editor** crea una bozza con la correzione. Salvala dopo averla riletta. Gli spunti appaiono in un pannello separato e si perdono alla chiusura.
 
-Il limite predefinito è 6.000 byte UTF-8 per il testo e, per la correzione, 60 frammenti formattati. L’app conserva stili, link, immagini e note quando prepara la bozza. Per testi più lunghi o risposte poco pertinenti, puoi continuare a modificare il racconto nell’editor. Se la verifica fallisce, controlla avvio del servizio, porta, presenza del modello e modalità solo locale. Se Ollama segnala memoria insufficiente, seleziona un modello più piccolo nella scheda **Ollama**.
+Per correggere una frase nell’editor, selezionala e premi **Correggi selezione…**. Seleziona solo testo, lasciando fuori immagini e richiami delle note. Premi **Elabora in locale**, confronta le versioni e scegli **Applica alla selezione**. Puoi annullare la sostituzione con `⌘Z`. Premi **Salva** per conservarla nel diario.
+
+Il limite predefinito è 6.000 byte UTF-8 per il testo e 60 frammenti formattati per la correzione. Se la verifica fallisce, controlla il servizio, la porta, la chiave, il modello e la configurazione solo locale. Se il modello non entra in memoria, selezionane uno più piccolo. Usa server locali fidati.
 
 ## 10. Aggiornamento, copie e rimozione
 

@@ -71,3 +71,18 @@ import Testing
     #expect(try JSONDecoder().decode(PagesDestination.self, from: stored) == destination)
     #expect(PagesDestination(repository: repository, repositoryID: 0) == nil)
 }
+
+@Test func preservesLegacyOllamaSettingsAndValidatesProviderPorts() throws {
+    let legacy = Data(#"{"language":"system","appearance":"system","ollama":{"port":11437,"generationSeconds":90}}"#.utf8)
+    let migrated = try JSONDecoder().decode(AppConfiguration.self, from: legacy).localAI
+    #expect(migrated.port(for: .ollama) == 11437)
+    #expect(migrated.port(for: .lmStudio) == 1234)
+    #expect(migrated.generationSeconds == 90)
+    let options = Data(#"{"language":"system","appearance":"system","localAI":{"lmStudioPort":1235,"unslothPort":8889,"colibriPort":8001}}"#.utf8)
+    let configured = try JSONDecoder().decode(AppConfiguration.self, from: options).localAI
+    #expect(configured.port(for: .lmStudio) == 1235)
+    #expect(configured.port(for: .unsloth) == 8889)
+    #expect(configured.port(for: .colibri) == 8001)
+    let invalid = Data(#"{"language":"system","appearance":"system","localAI":{"colibriPort":65536}}"#.utf8)
+    #expect(throws: DecodingError.self) { try JSONDecoder().decode(AppConfiguration.self, from: invalid) }
+}

@@ -2,7 +2,7 @@ import DreamAtlasCore
 import Foundation
 
 package enum PagesError: Error, Equatable {
-    case credential, keychain, destination, setup, protectedFolder, conflict, rateLimit, network, invalidResponse
+    case credential, keychain, destination, setup, customDomain, protectedFolder, conflict, rateLimit, network, invalidResponse
 }
 
 struct PagesHTTPResponse: Sendable {

@@ -7,10 +7,10 @@ Dream-Atlas/
 |-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
-|   |   |-- Blog*.swift     # Selezione, anteprima WebKit, export e pubblicazione
+|   |   |-- Blog*.swift     # Titolo del blog, selezione, anteprima WebKit, export e pubblicazione
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
-|   |   `-- Ollama*.swift   # Impostazioni, confronto per racconto o selezione e spunti di interpretazione
-|   |-- DreamAtlasAI/        # Trasporto Ollama, controllo cloud e risposte strutturate
+|   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
+|   |-- DreamAtlasAI/        # Trasporto loopback, provider locali, correzione e spunti
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
 |   |   `-- BlogStoryText.swift # Resa degli hashtag del racconto senza il prefisso
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
@@ -18,7 +18,7 @@ Dream-Atlas/
 |   |-- DreamAtlasPages/     # Client GitHub, preferenze locali, Portachiavi, stato Pages e importazione origin da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- Tests/
-|   |-- DreamAtlasAITests/   # Trasporto simulato, limiti e protezione dei dati del diario
+|   |-- DreamAtlasAITests/   # Cataloghi simulati, limiti, credenziali e protezione dei dati del diario
 |   |-- DreamAtlasBlogTests/ # Selezione, resa degli hashtag, HTML, metadati e cartelle di export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
@@ -40,7 +40,7 @@ Dream-Atlas/
 
 Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e `assets/` con il logo e le immagini scelte nella sottocartella creata nel percorso scelto.
 
-GitHub Pages serve `main:/docs` nel repository dedicato scelto dall’utente. Le preferenze di macOS conservano la destinazione e il Portachiavi conserva il token.
+GitHub Pages serve `main:/docs` nel repository dedicato scelto dall’utente. La pubblicazione conserva il `CNAME` verificato per i domini HTTPS personalizzati. Le preferenze di macOS conservano la destinazione e il Portachiavi conserva il token.
 
 ## English
 
@@ -49,10 +49,10 @@ Dream-Atlas/
 |-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
-|   |   |-- Blog*.swift     # Selection, WebKit preview, export and publishing
+|   |   |-- Blog*.swift     # Blog title, selection, WebKit preview, export and publishing
 |   |   |-- Pages*.swift    # GitHub setup form
-|   |   `-- Ollama*.swift   # Settings, whole-story and selection comparison, and reflection prompts
-|   |-- DreamAtlasAI/        # Ollama transport, cloud checks and structured replies
+|   |   `-- LocalAI*.swift   # Settings, Keychain and result review
+|   |-- DreamAtlasAI/        # Loopback transport, local providers, proofreading and reflections
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
 |   |   `-- BlogStoryText.swift # Blog rendering of story hashtags without the prefix
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
@@ -60,7 +60,7 @@ Dream-Atlas/
 |   |-- DreamAtlasPages/     # GitHub client, local preferences, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- Tests/
-|   |-- DreamAtlasAITests/   # Mocked transport, bounds and journal data protection
+|   |-- DreamAtlasAITests/   # Mocked catalogs, bounds, credentials and journal data protection
 |   |-- DreamAtlasBlogTests/ # Selection, hashtag rendering, HTML, metadata and export folders
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
@@ -82,4 +82,4 @@ Dream-Atlas/
 
 The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and `assets/` with the logo and any selected images in a new subfolder of the chosen directory.
 
-GitHub Pages serves `main:/docs` in the dedicated repository chosen by the user. macOS preferences hold the destination, and Keychain holds the token.
+GitHub Pages serves `main:/docs` in the dedicated repository chosen by the user. Publishing preserves a verified `CNAME` for custom HTTPS domains. macOS preferences hold the destination, and Keychain holds the token.

@@ -28,13 +28,13 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
     public let appearance: AppearancePreference
     public let journalLimits: JournalLimits
     public let pagesRequestTimeoutSeconds: Int
-    package let ollama: OllamaLimits
+    package let localAI: LocalAILimits
 
     public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults,
-                                      pagesRequestTimeoutSeconds: 20, ollama: .defaults)
+                                      pagesRequestTimeoutSeconds: 20, localAI: .defaults)
 
     private enum CodingKeys: String, CodingKey {
-        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, ollama
+        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, localAI, ollama
     }
 
     public init(from decoder: any Decoder) throws {
@@ -49,16 +49,17 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
                                                   debugDescription: "Invalid Pages request timeout")
         }
         pagesRequestTimeoutSeconds = timeout
-        ollama = try fields.decodeIfPresent(OllamaLimits.self, forKey: .ollama) ?? .defaults
+        localAI = try fields.decodeIfPresent(LocalAILimits.self, forKey: .localAI)
+            ?? fields.decodeIfPresent(LocalAILimits.self, forKey: .ollama) ?? .defaults
     }
 
     private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits,
-                 pagesRequestTimeoutSeconds: Int, ollama: OllamaLimits) {
+                 pagesRequestTimeoutSeconds: Int, localAI: LocalAILimits) {
         self.language = language
         self.appearance = appearance
         self.journalLimits = journalLimits
         self.pagesRequestTimeoutSeconds = pagesRequestTimeoutSeconds
-        self.ollama = ollama
+        self.localAI = localAI
     }
 
     public static func load(from url: URL) throws -> Self {

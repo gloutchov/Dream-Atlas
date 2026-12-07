@@ -35,10 +35,6 @@ final class BlogComposer {
     private(set) var busy: BlogString?
     private var job: Task<Void, Never>?
 
-    var title = "Dream Atlas" {
-        didSet { if title != oldValue { invalidate() } }
-    }
-
     init(journal: JournalSession) { self.journal = journal }
 
     var hasSelection: Bool { !selection.isEmpty }
@@ -83,7 +79,7 @@ final class BlogComposer {
         issue = nil
     }
 
-    func generate(language: InterfaceLanguage) {
+    func generate(title: String, language: InterfaceLanguage) {
         guard busy == nil else { return }
         invalidate()
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
