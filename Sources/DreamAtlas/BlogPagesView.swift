@@ -8,14 +8,10 @@ struct BlogPagesView: View {
     let language: InterfaceLanguage
     @Environment(\.dismiss) private var dismiss
     @State private var model: BlogPagesModel
-    @State private var token = ""
-    @State private var replacingToken = false
-    @State private var askingToRemoveToken = false
-
-    init(site: BlogSite, destination: PagesDestination, language: InterfaceLanguage) {
+    init(site: BlogSite, destination: PagesDestination, language: InterfaceLanguage, timeout: Int) {
         self.site = site
         self.language = language
-        _model = State(initialValue: BlogPagesModel(destination: destination))
+        _model = State(initialValue: BlogPagesModel(destination: destination, timeout: timeout))
     }
 
     var body: some View {
@@ -23,9 +19,6 @@ struct BlogPagesView: View {
             Text(text(.heading)).font(.title2.bold())
             summary
             Divider()
-            if model.receipt == nil {
-                tokenSection
-            }
             status
             HStack {
                 Spacer()
@@ -37,19 +30,14 @@ struct BlogPagesView: View {
                 if model.receipt == nil {
                     Button(text(.confirm)) { model.publish(site) }
                         .buttonStyle(.borderedProminent)
-                        .disabled(!model.hasToken || replacingToken || model.working)
+                        .disabled(model.working)
                 }
             }
         }
         .padding(22)
         .frame(width: 520)
-        .task { model.readTokenStatus() }
         .interactiveDismissDisabled(model.working)
         .onDisappear { model.cancel() }
-        .confirmationDialog(text(.confirmRemoval), isPresented: $askingToRemoveToken, titleVisibility: .visible) {
-            Button(text(.removeToken), role: .destructive, action: model.removeToken)
-            Button(text(.cancel), role: .cancel) {}
-        }
     }
 
     private var summary: some View {
@@ -74,40 +62,6 @@ struct BlogPagesView: View {
                 Text(title).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-    }
-
-    private var tokenSection: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(text(.tokenHeading)).font(.headline)
-            if model.hasToken && !replacingToken {
-                HStack {
-                    Label(text(.savedToken), systemImage: "lock")
-                    Spacer()
-                    Menu {
-                        Button(text(.replaceToken)) { replacingToken = true }
-                        Button(text(.removeToken), role: .destructive) { askingToRemoveToken = true }
-                    } label: { Image(systemName: "ellipsis.circle") }
-                    .accessibilityLabel(text(.tokenHeading))
-                    .fixedSize()
-                }
-            } else {
-                Text(text(.tokenHelp)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                if let url = URL(string: "https://github.com/settings/personal-access-tokens/new") {
-                    Link(text(.createToken), destination: url)
-                }
-                HStack {
-                    SecureField(text(.token), text: $token)
-                    Button(text(.saveToken)) {
-                        model.saveToken(token)
-                        token = ""
-                        if model.error == nil { replacingToken = false }
-                    }
-                    .disabled(token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    if replacingToken { Button(text(.cancel)) { token = ""; replacingToken = false } }
-                }
-            }
-        }
-        .disabled(model.working)
     }
 
     @ViewBuilder private var status: some View {

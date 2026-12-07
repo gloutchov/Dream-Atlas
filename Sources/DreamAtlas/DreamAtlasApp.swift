@@ -1,4 +1,5 @@
 import DreamAtlasCore
+import DreamAtlasPages
 import DreamAtlasStorage
 import OSLog
 import SwiftUI
@@ -10,7 +11,7 @@ struct DreamAtlasApp: App {
     @State private var journal: JournalSession?
     @State private var archiveIssue: JournalError?
     private let limits: JournalLimits
-    private let pagesDestination: PagesDestination?
+    @State private var pagesPreferences: PagesPreferences
 
     init() {
         let configuration: AppConfiguration
@@ -18,14 +19,14 @@ struct DreamAtlasApp: App {
            let loaded = try? AppConfiguration.load(from: url) {
             configuration = loaded
         } else {
-            Logger(subsystem: "it.glaucosilvestri.dreamatlas", category: "configuration")
+            Logger(subsystem: "org.dreamatlas.app", category: "configuration")
                 .notice("Using bundled configuration defaults")
             configuration = .defaults
         }
         _language = AppStorage(wrappedValue: configuration.language, "language")
         _appearance = AppStorage(wrappedValue: configuration.appearance, "appearance")
         limits = configuration.journalLimits
-        pagesDestination = configuration.pagesDestination
+        _pagesPreferences = State(initialValue: PagesPreferences(timeout: configuration.pagesRequestTimeoutSeconds))
     }
 
     private var colorScheme: ColorScheme? {
@@ -39,6 +40,7 @@ struct DreamAtlasApp: App {
     var body: some Scene {
         Window("Dream Atlas", id: "journal") {
             journalContent(language.resolved())
+                .environment(pagesPreferences)
                 .environment(\.locale, Locale(identifier: language.resolved().rawValue))
                 .preferredColorScheme(colorScheme)
                 .task {
@@ -48,6 +50,7 @@ struct DreamAtlasApp: App {
         .commands { JournalCommands(language: language.resolved()) }
         Settings {
             PreferencesView(languagePreference: $language, appearance: $appearance)
+                .environment(pagesPreferences)
                 .preferredColorScheme(colorScheme)
         }
     }
@@ -55,7 +58,7 @@ struct DreamAtlasApp: App {
     @ViewBuilder
     private func journalContent(_ language: InterfaceLanguage) -> some View {
         if let journal {
-            JournalView(journal: journal, language: language, pagesDestination: pagesDestination)
+            JournalView(journal: journal, language: language)
         } else if let archiveIssue {
             ContentUnavailableView {
                 Label(InterfaceString(error: archiveIssue).text(in: language), systemImage: "externaldrive.badge.exclamationmark")

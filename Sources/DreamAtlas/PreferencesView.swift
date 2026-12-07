@@ -8,6 +8,15 @@ struct PreferencesView: View {
     private var language: InterfaceLanguage { languagePreference.resolved() }
 
     var body: some View {
+        TabView {
+            general.tabItem { Label(BlogPagesString.general.text(in: language), systemImage: "gearshape") }
+            PagesSettingsView(language: language)
+                .tabItem { Label("GitHub", systemImage: "globe") }
+        }
+        .frame(width: 560, height: 440)
+    }
+
+    private var general: some View {
         Form {
             Picker(InterfaceString.language.text(in: language), selection: $languagePreference) {
                 Text(InterfaceString.system.text(in: language)).tag(LanguagePreference.system)

@@ -8,7 +8,7 @@ package struct PagesCredentials {
 
     package init(destination: PagesDestination, bundleIdentifier: String?) {
         self.destination = destination
-        service = (bundleIdentifier ?? "it.glaucosilvestri.dreamatlas") + ".pages"
+        service = (bundleIdentifier ?? "org.dreamatlas.app") + ".pages"
     }
 
     package static func isValid(_ token: String) -> Bool {
@@ -55,6 +55,6 @@ package struct PagesCredentials {
     private var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service,
-         kSecAttrAccount as String: String(destination.repositoryID)]
+         kSecAttrAccount as String: "\(destination.repositoryID):\(destination.name.lowercased())"]
     }
 }

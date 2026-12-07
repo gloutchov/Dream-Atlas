@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.6.0` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
+La versione `0.6.1` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
 
 Per fare prove con un archivio separato, esegui `bash scripts/build-app.sh --review` e apri **Dream Atlas Review** dal percorso stampato. Crea un sogno di esempio con **Nuovo sogno** alla prima apertura della copia.
 
@@ -57,18 +57,18 @@ L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pi
 
 ### Pubblicazione su GitHub Pages
 
-Per abilitare la pubblicazione, configura `pagesDestination` con i dati del tuo repository prima di compilare questa versione.
+1. Prepara un repository pubblico dedicato al blog, con un ramo predefinito `main` e un file vuoto `/docs/.nojekyll`. In GitHub Pages scegli **Deploy from a branch**, ramo **main**, cartella **/docs**. Usa l’indirizzo predefinito di GitHub Pages e conserva i file mantenuti a mano fuori da `/docs`.
+2. Apri **Dream Atlas → Impostazioni → GitHub**. La stessa configurazione si apre da **Pubblica su GitHub…** al primo tentativo, dopo aver generato l’anteprima. Inserisci il proprietario GitHub, il nome del repository e l’ID numerico. **Trova l’ID del repository su GitHub** apre i dati pubblici del repository nel browser. Copia il valore del campo `id`.
+3. Se hai già un clone del blog, scegli **Importa da un clone Git…** e seleziona la cartella del clone. L’app propone proprietario e nome da `origin` per URL GitHub HTTPS o SSH. Controlla i valori, completa l’ID e salva. Puoi sempre inserire i dati a mano, anche senza Git.
+4. Usa **Crea un token su GitHub** per generare un token con accesso granulare limitato al tuo repository del blog. Imposta **Contents** su **Read and write** e **Pages** su **Read-only**. Incolla il token e premi **Salva impostazioni GitHub**. Le preferenze locali conservano la destinazione e il Portachiavi conserva il token. Per sostituirlo, incolla il nuovo token e salva. Per eliminarlo dal Mac, usa **Rimuovi token**. Da GitHub puoi revocarlo.
+5. Genera l’anteprima e controlla ogni racconto scelto. Premi **Pubblica su GitHub…**, verifica destinazione e contenuti, poi premi **Pubblica edizione pubblica**. Ogni edizione sostituisce il contenuto del sito. Le edizioni precedenti possono restare nella cronologia del repository pubblico. Il diario, le bozze e le immagini escluse restano nel Mac.
+6. Se GitHub sta ancora elaborando il sito, premi **Aggiorna stato**. Al termine **Apri il blog** carica la home con l’identificativo dell’edizione pubblicata. Se il repository è cambiato durante l’operazione, controlla il contenuto pubblicato e genera una nuova anteprima prima di ritentare.
 
-1. Genera l’anteprima e controlla ogni racconto scelto. Premi **Pubblica su GitHub…** per vedere destinazione ed elenco dei racconti dell’edizione.
-2. Al primo uso, in **Crea un token su GitHub**, limita il token con accesso granulare al repository dedicato al blog. Imposta **Contents** su **Read and write** e **Pages** su **Read-only**. Incolla il token in Dream Atlas e premi **Salva nel Portachiavi**. Il menu **Accesso a GitHub** permette di sostituirlo o rimuoverlo dal Mac. Puoi revocare il token da GitHub.
-3. Premi **Pubblica edizione pubblica** quando hai controllato il contenuto. Ogni edizione sostituisce il contenuto del sito. Le edizioni precedenti possono restare nella cronologia del repository pubblico. Il diario, le bozze e le immagini escluse restano nel Mac.
-4. Se GitHub sta ancora elaborando il sito, premi **Aggiorna stato**. Al termine **Apri il blog** carica la home con l’identificativo dell’edizione pubblicata. Se il repository è cambiato durante l’operazione, controlla il contenuto pubblicato e genera una nuova anteprima prima di ritentare.
-
-Il sito usa l’indirizzo predefinito di GitHub Pages e la cartella `/docs` del ramo `main` del repository dedicato. Conserva `.nojekyll` in quella cartella e mantieni i file gestiti a mano fuori da `/docs`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Token GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+[Configurazione di GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Token GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
 ## 9. Aggiornamento, copie e rimozione
 
-Per provare una build successiva chiudi l’app, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Questa versione usa lo stesso schema del diario della `0.4.0`. Se arrivi da una versione più vecchia, l’archivio viene migrato al primo avvio. Conserva la copia per riaprire l’archivio con quella versione. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app.
+Per provare una build successiva chiudi l’app, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Questa versione usa lo stesso schema del diario della `0.4.0`. Se arrivi da una versione più vecchia, l’archivio viene migrato al primo avvio. Conserva la copia per riaprire l’archivio con quella versione. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app. Passando dalla `0.6.0` alla `0.6.1`, il nuovo identificatore dell’app richiede di reimpostare lingua e tema se personalizzati e di configurare nuovamente GitHub, incluso il token.
 
 ## 10. Problemi e limiti
 

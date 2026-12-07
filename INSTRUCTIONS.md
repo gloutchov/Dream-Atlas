@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.6.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
+Version `0.6.1` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
 
 To test with a separate archive, run `bash scripts/build-app.sh --review` and open **Dream Atlas Review** at the printed path. Create a sample dream with **New Dream** when you first open the review copy.
 
@@ -57,18 +57,18 @@ Export creates local files. Anyone with a copy of the folder can read the select
 
 ### Publishing to GitHub Pages
 
-To enable publishing, set `pagesDestination` to your repository details before building this version.
+1. Prepare a public repository dedicated to the blog, with `main` as its default branch and an empty `/docs/.nojekyll` file. In GitHub Pages, choose **Deploy from a branch**, then **main** and **/docs**. Use the default GitHub Pages address and keep manually maintained files outside `/docs`.
+2. Open **Dream Atlas → Settings → GitHub**. **Publish on GitHub…** opens the same setup on your first attempt after generating a preview. Enter the GitHub owner, repository name and numeric ID. **Find the repository ID on GitHub** opens the repository’s public metadata in the browser. Copy the value of the `id` field.
+3. If you already have a clone of the blog, choose **Import from a Git clone…** and select its folder. The app suggests the owner and name from `origin` for GitHub HTTPS and SSH URLs. Review the values, fill in the ID and save. You can always enter the details manually, including on a Mac without Git.
+4. Use **Create a token on GitHub** to create a fine-grained token restricted to your blog repository. Set **Contents** to **Read and write** and **Pages** to **Read-only**. Paste the token and click **Save GitHub settings**. Local preferences hold the destination, and Keychain holds the token. To replace it, paste the new token and save. Use **Remove token** to remove it from this Mac. You can revoke it on GitHub.
+5. Generate the preview and review every selected story. Click **Publish on GitHub…**, check the destination and contents, then click **Publish public edition**. Each edition replaces the site content. Previous editions may remain in the public repository’s history. The journal, drafts and excluded images stay on the Mac.
+6. If GitHub is still building the site, click **Refresh status**. When the build finishes, **Open blog** loads the home page with the published edition identifier. If the repository changed during publishing, check the deployed content and generate a fresh preview before retrying.
 
-1. Generate the preview and review every selected story. Click **Publish on GitHub…** to see the destination and the list of stories in the edition.
-2. On first use, go to **Create a token on GitHub** and restrict the fine-grained token to the dedicated blog repository. Set **Contents** to **Read and write** and **Pages** to **Read-only**. Paste the token into Dream Atlas and click **Save in Keychain**. The **GitHub access** menu lets you replace it or remove it from this Mac. You can revoke the token on GitHub.
-3. Click **Publish public edition** once you have reviewed the content. Each edition replaces the site content. Previous editions may remain in the public repository’s history. The journal, drafts and excluded images stay on the Mac.
-4. If GitHub is still building the site, click **Refresh status**. When the build finishes, **Open blog** loads the home page with the published edition identifier. If the repository changed during publishing, check the deployed content and generate a fresh preview before retrying.
-
-The site uses the default GitHub Pages address and the `/docs` folder of the dedicated repository’s `main` branch. Keep `.nojekyll` in that folder and keep manually maintained files outside `/docs`. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+[GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
 ## 9. Updating, copies and removal
 
-To try a later build, quit the app, run the script again, and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. This version uses the same journal schema as `0.4.0`. If you are upgrading from an older version, the app migrates the archive on first launch. Keep the copy to reopen the archive in that version. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately.
+To try a later build, quit the app, run the script again, and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. This version uses the same journal schema as `0.4.0`. If you are upgrading from an older version, the app migrates the archive on first launch. Keep the copy to reopen the archive in that version. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately. When upgrading from `0.6.0` to `0.6.1`, the new app identifier requires setting any custom language and appearance again and reconfiguring GitHub, including the token.
 
 ## 10. Troubleshooting and limits
 

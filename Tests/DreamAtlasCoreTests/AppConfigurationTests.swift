@@ -55,3 +55,19 @@ import Testing
     #expect(limits.blog.postCount == 12 && limits.blog.siteBytes == 4096)
     #expect(throws: DecodingError.self) { try decoder.decode(JournalLimits.self, from: invalid) }
 }
+
+@Test func validatesPagesTimeoutWithoutBundledRepositorySettings() throws {
+    let legacy = Data(#"{"language":"system","appearance":"system","pagesDestination":{"owner":"example-owner"}}"#.utf8)
+    let invalid = Data(#"{"language":"system","appearance":"system","pagesRequestTimeoutSeconds":0}"#.utf8)
+    let decoder = JSONDecoder()
+    #expect(try decoder.decode(AppConfiguration.self, from: legacy).pagesRequestTimeoutSeconds == 20)
+    #expect(throws: DecodingError.self) { try decoder.decode(AppConfiguration.self, from: invalid) }
+}
+
+@Test func roundTripsValidatedLocalPagesDestination() throws {
+    let repository = try #require(PagesRepository(owner: "example-owner", repository: "Dreams"))
+    let destination = try #require(PagesDestination(repository: repository, repositoryID: 42))
+    let stored = try JSONEncoder().encode(destination)
+    #expect(try JSONDecoder().decode(PagesDestination.self, from: stored) == destination)
+    #expect(PagesDestination(repository: repository, repositoryID: 0) == nil)
+}

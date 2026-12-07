@@ -1,6 +1,7 @@
 {
   "language": "system",
   "appearance": "system",
+  "pagesRequestTimeoutSeconds": 20,
   "journalLimits": {
     "titleCharacters": 160,
     "bodyBytes": 262144,

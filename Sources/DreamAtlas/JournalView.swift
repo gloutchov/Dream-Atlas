@@ -12,7 +12,6 @@ struct JournalView: View {
 
     let journal: JournalSession
     let language: InterfaceLanguage
-    var pagesDestination: PagesDestination? = nil
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var pendingAction: Action?
@@ -96,7 +95,7 @@ struct JournalView: View {
             if pendingAction == .delete { Text(text(.deleteMessage)) }
         }
         .sheet(isPresented: $showingBlog) {
-            BlogSheet(journal: journal, language: language, pagesDestination: pagesDestination)
+            BlogSheet(journal: journal, language: language)
         }
         .sheet(isPresented: $showingMap, onDismiss: openMapDestination) {
             if let origin = journal.selectedEntry?.id {

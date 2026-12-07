@@ -27,13 +27,14 @@ package struct PagesPublisher: Sendable {
     private let destination: PagesDestination
     private let staged = StagedBlobs()
 
-    package init(destination: PagesDestination, token: String) {
-        self.init(destination: destination, token: token, send: PagesAPI.network(timeout: destination.requestTimeoutSeconds))
+    package init(destination: PagesDestination, token: String, timeout: Int) {
+        self.init(destination: destination, token: token, timeout: timeout, send: PagesAPI.network(timeout: timeout))
     }
 
-    init(destination: PagesDestination, token: String, send: @escaping PagesAPI.Sender) {
+    init(destination: PagesDestination, token: String, timeout: Int = AppConfiguration.defaults.pagesRequestTimeoutSeconds,
+         send: @escaping PagesAPI.Sender) {
         self.destination = destination
-        api = PagesAPI(destination: destination, token: token, send: send)
+        api = PagesAPI(destination: destination, token: token, timeout: timeout, send: send)
     }
 
     package func publish(_ site: BlogSite, progress: @Sendable (PagesProgress) async -> Void) async throws -> PagesReceipt {

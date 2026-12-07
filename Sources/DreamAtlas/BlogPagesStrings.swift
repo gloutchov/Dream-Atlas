@@ -2,8 +2,10 @@ import DreamAtlasCore
 import DreamAtlasPages
 
 enum BlogPagesString {
-    case start, heading, summary(Int, Int), exposure, tokenHeading, token, savedToken, saveToken
-    case createToken, tokenHelp, replaceToken, removeToken, confirmRemoval, close, cancel, stop, confirm
+    case start, heading, summary(Int, Int), exposure, tokenHeading, token, savedToken
+    case createToken, tokenHelp, removeToken, confirmRemoval, close, cancel, stop, confirm
+    case general, configure, destinationHeading, owner, repository, repositoryID, findID, importGit, importFailed
+    case saveSettings, settingsSaved
     case checking, uploading(Int, Int), committing, checkingBuild, checkBuild, waiting, built, failed, openSite
     case issue(PagesError)
 
@@ -19,20 +21,38 @@ enum BlogPagesString {
             "Questa edizione sarà pubblica. La pubblicazione sostituisce il sito precedente. Le edizioni precedenti possono restare nella cronologia Git."
         case (.exposure, .english):
             "This edition will be public. Publishing replaces the previous site. Previous editions may remain in Git history."
+        case (.general, .italian): "Generali"
+        case (.general, .english): "General"
+        case (.configure, .italian): "Configura GitHub Pages"
+        case (.configure, .english): "Set up GitHub Pages"
+        case (.destinationHeading, .italian): "Repository del blog"
+        case (.destinationHeading, .english): "Blog repository"
+        case (.owner, .italian): "Proprietario GitHub"
+        case (.owner, .english): "GitHub owner"
+        case (.repository, .italian): "Nome del repository"
+        case (.repository, .english): "Repository name"
+        case (.repositoryID, .italian): "ID numerico del repository"
+        case (.repositoryID, .english): "Numeric repository ID"
+        case (.findID, .italian): "Trova l’ID del repository su GitHub"
+        case (.findID, .english): "Find the repository ID on GitHub"
+        case (.importGit, .italian): "Importa da un clone Git…"
+        case (.importGit, .english): "Import from a Git clone…"
+        case (.importFailed, .italian): "Nessun origin GitHub valido. Inserisci il repository a mano."
+        case (.importFailed, .english): "No valid GitHub origin. Enter the repository manually."
+        case (.saveSettings, .italian): "Salva impostazioni GitHub"
+        case (.saveSettings, .english): "Save GitHub settings"
+        case (.settingsSaved, .italian): "Impostazioni salvate"
+        case (.settingsSaved, .english): "Settings saved"
         case (.tokenHeading, .italian): "Accesso a GitHub"
         case (.tokenHeading, .english): "GitHub access"
         case (.token, .italian): "Token GitHub con accesso granulare"
         case (.token, .english): "Fine-grained GitHub token"
         case (.savedToken, .italian): "Token salvato nel Portachiavi"
         case (.savedToken, .english): "Token saved in Keychain"
-        case (.saveToken, .italian): "Salva nel Portachiavi"
-        case (.saveToken, .english): "Save in Keychain"
         case (.createToken, .italian): "Crea un token su GitHub"
         case (.createToken, .english): "Create a token on GitHub"
         case (.tokenHelp, .italian): "Limita il token al repository del blog. Imposta Contents su Read and write e Pages su Read-only."
         case (.tokenHelp, .english): "Limit the token to the blog repository. Set Contents to Read and write and Pages to Read-only."
-        case (.replaceToken, .italian): "Sostituisci token"
-        case (.replaceToken, .english): "Replace token"
         case (.removeToken, .italian): "Rimuovi token"
         case (.removeToken, .english): "Remove token"
         case (.confirmRemoval, .italian): "Rimuovere il token dal Portachiavi?"

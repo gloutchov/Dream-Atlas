@@ -7,7 +7,7 @@
     <key>CFBundleIconFile</key>
     <string>DreamAtlas.icns</string>
     <key>CFBundleIdentifier</key>
-    <string>it.glaucosilvestri.dreamatlas</string>
+    <string>org.dreamatlas.app</string>
     <key>CFBundleName</key>
     <string>Dream Atlas</string>
     <key>CFBundlePackageType</key>

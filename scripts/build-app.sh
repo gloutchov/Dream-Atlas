@@ -30,7 +30,7 @@ install -m 644 "assets/Dream Atlas.png" "$app_path/Contents/Resources/Dream Atla
 install -m 644 assets/DreamAtlas.icns "$app_path/Contents/Resources/DreamAtlas.icns"
 /usr/bin/plutil -insert CFBundleShortVersionString -string "$(cat VERSION)" "$app_path/Contents/Info.plist"
 if "$review"; then
-    /usr/bin/plutil -replace CFBundleIdentifier -string it.glaucosilvestri.dreamatlas.review "$app_path/Contents/Info.plist"
+    /usr/bin/plutil -replace CFBundleIdentifier -string org.dreamatlas.app.review "$app_path/Contents/Info.plist"
     /usr/bin/plutil -replace CFBundleName -string "$name" "$app_path/Contents/Info.plist"
     /usr/bin/codesign --force --sign - --entitlements config/review.entitlements "$app_path" >&2
 else

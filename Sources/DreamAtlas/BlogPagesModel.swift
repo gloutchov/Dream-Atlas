@@ -8,43 +8,21 @@ import Observation
 final class BlogPagesModel {
     let destination: PagesDestination
     private let credentials: PagesCredentials
-    private(set) var hasToken = false
+    private let timeout: Int
     private(set) var error: PagesError?
     private(set) var progress: PagesProgress?
     private(set) var checkingBuild = false
     private(set) var receipt: PagesReceipt?
     private(set) var build: PagesBuildStatus = .waiting
     private var operation: Task<Void, Never>?
-    private var publisher: PagesPublisher?
+    private var connection: (token: String, publisher: PagesPublisher)?
 
     var working: Bool { progress != nil || checkingBuild }
 
-    init(destination: PagesDestination) {
+    init(destination: PagesDestination, timeout: Int) {
         self.destination = destination
+        self.timeout = timeout
         credentials = PagesCredentials(destination: destination, bundleIdentifier: Bundle.main.bundleIdentifier)
-    }
-
-    func readTokenStatus() {
-        do { hasToken = try credentials.exists() }
-        catch { self.error = .keychain }
-    }
-
-    func saveToken(_ token: String) {
-        do {
-            try credentials.save(token.trimmingCharacters(in: .whitespacesAndNewlines))
-            publisher = nil
-            hasToken = true
-            error = nil
-        } catch { show(error) }
-    }
-
-    func removeToken() {
-        do {
-            try credentials.remove()
-            publisher = nil
-            hasToken = false
-            error = nil
-        } catch { show(error) }
     }
 
     func publish(_ site: BlogSite) {
@@ -80,10 +58,16 @@ final class BlogPagesModel {
     func cancel() { operation?.cancel() }
 
     private func makePublisher() throws -> PagesPublisher {
-        if let publisher { return publisher }
-        let opened = try PagesPublisher(destination: destination, token: credentials.read())
-        publisher = opened
-        return opened
+        do {
+            let token = try credentials.read()
+            if let connection, connection.token == token { return connection.publisher }
+            let publisher = PagesPublisher(destination: destination, token: token, timeout: timeout)
+            connection = (token, publisher)
+            return publisher
+        } catch {
+            connection = nil
+            throw error
+        }
     }
 
     private func report(_ value: PagesProgress) { progress = value }

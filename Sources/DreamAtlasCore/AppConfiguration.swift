@@ -27,12 +27,13 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
     public let language: LanguagePreference
     public let appearance: AppearancePreference
     public let journalLimits: JournalLimits
-    public let pagesDestination: PagesDestination?
+    public let pagesRequestTimeoutSeconds: Int
 
-    public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults, pagesDestination: nil)
+    public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults,
+                                      pagesRequestTimeoutSeconds: 20)
 
     private enum CodingKeys: String, CodingKey {
-        case language, appearance, journalLimits, pagesDestination
+        case language, appearance, journalLimits, pagesRequestTimeoutSeconds
     }
 
     public init(from decoder: any Decoder) throws {
@@ -40,15 +41,21 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
         language = try fields.decode(LanguagePreference.self, forKey: .language)
         appearance = try fields.decode(AppearancePreference.self, forKey: .appearance)
         journalLimits = try fields.decodeIfPresent(JournalLimits.self, forKey: .journalLimits) ?? .defaults
-        pagesDestination = try fields.decodeIfPresent(PagesDestination.self, forKey: .pagesDestination)
+        let timeout = try fields.decodeIfPresent(Int.self, forKey: .pagesRequestTimeoutSeconds)
+            ?? Self.defaults.pagesRequestTimeoutSeconds
+        guard (5...60).contains(timeout) else {
+            throw DecodingError.dataCorruptedError(forKey: .pagesRequestTimeoutSeconds, in: fields,
+                                                  debugDescription: "Invalid Pages request timeout")
+        }
+        pagesRequestTimeoutSeconds = timeout
     }
 
     private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits,
-                 pagesDestination: PagesDestination?) {
+                 pagesRequestTimeoutSeconds: Int) {
         self.language = language
         self.appearance = appearance
         self.journalLimits = journalLimits
-        self.pagesDestination = pagesDestination
+        self.pagesRequestTimeoutSeconds = pagesRequestTimeoutSeconds
     }
 
     public static func load(from url: URL) throws -> Self {

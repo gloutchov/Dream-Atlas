@@ -7,17 +7,18 @@ Dream-Atlas/
 |-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
-|   |   `-- Blog*.swift     # Selezione, anteprima WebKit, export e pubblicazione
+|   |   |-- Blog*.swift     # Selezione, anteprima WebKit, export e pubblicazione
+|   |   `-- Pages*.swift    # Schermata di configurazione GitHub
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
-|   |-- DreamAtlasPages/     # Client GitHub, token nel Portachiavi e stato Pages
+|   |-- DreamAtlasPages/     # Client GitHub, preferenze locali, Portachiavi, stato Pages e importazione origin da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- Tests/
 |   |-- DreamAtlasBlogTests/ # Selezione, HTML, metadati, percorsi e cartelle di export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, input AppKit e PDF multipagina
-|   |-- DreamAtlasPagesTests/ # Pubblicazione, concorrenza e stato con GitHub simulato
+|   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
 |-- config/                  # Configurazione JSON e metadati bundle
 |-- scripts/build-app.sh     # Build e firma ad hoc del bundle locale. --review usa config/review.entitlements
@@ -33,7 +34,7 @@ Dream-Atlas/
 
 Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e `assets/` con il logo e le immagini scelte nella sottocartella creata nel percorso scelto.
 
-GitHub Pages serve `main:/docs` nel repository dedicato all’edizione pubblica.
+GitHub Pages serve `main:/docs` nel repository dedicato scelto dall’utente. Le preferenze di macOS conservano la destinazione e il Portachiavi conserva il token.
 
 ## English
 
@@ -42,17 +43,18 @@ Dream-Atlas/
 |-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
-|   |   `-- Blog*.swift     # Selection, WebKit preview, export and publishing
+|   |   |-- Blog*.swift     # Selection, WebKit preview, export and publishing
+|   |   `-- Pages*.swift    # GitHub setup form
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
-|   |-- DreamAtlasPages/     # GitHub client, Keychain token and Pages status
+|   |-- DreamAtlasPages/     # GitHub client, local preferences, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- Tests/
 |   |-- DreamAtlasBlogTests/ # Selection, HTML, metadata, paths and export folders
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, AppKit input and multipage PDF
-|   |-- DreamAtlasPagesTests/ # Publishing, concurrency and status with mocked GitHub
+|   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
 |-- config/                  # JSON configuration and bundle metadata
 |-- scripts/build-app.sh     # Local bundle build and ad hoc signing. --review uses config/review.entitlements
@@ -68,4 +70,4 @@ Dream-Atlas/
 
 The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and `assets/` with the logo and any selected images in a new subfolder of the chosen directory.
 
-GitHub Pages serves `main:/docs` in the dedicated repository for the public edition.
+GitHub Pages serves `main:/docs` in the dedicated repository chosen by the user. macOS preferences hold the destination, and Keychain holds the token.

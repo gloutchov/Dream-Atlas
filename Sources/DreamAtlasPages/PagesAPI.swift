@@ -21,11 +21,13 @@ struct PagesAPI: Sendable {
     typealias Sender = @Sendable (URLRequest) async throws -> PagesHTTPResponse
 
     let destination: PagesDestination
+    private let timeout: Int
     private let token: String
     private let send: Sender
 
-    init(destination: PagesDestination, token: String, send: @escaping Sender) {
+    init(destination: PagesDestination, token: String, timeout: Int, send: @escaping Sender) {
         self.destination = destination
+        self.timeout = timeout
         self.token = token
         self.send = send
     }
@@ -77,7 +79,7 @@ struct PagesAPI: Sendable {
         endpoint.path = "/repos/\(destination.name)\(path)"
         if recursive { endpoint.queryItems = [URLQueryItem(name: "recursive", value: "1")] }
         guard let url = endpoint.url else { throw PagesError.destination }
-        var request = URLRequest(url: url, timeoutInterval: Double(destination.requestTimeoutSeconds))
+        var request = URLRequest(url: url, timeoutInterval: Double(timeout))
         request.httpMethod = method
         request.httpBody = data
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
