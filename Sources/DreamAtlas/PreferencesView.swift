@@ -12,6 +12,8 @@ struct PreferencesView: View {
             general.tabItem { Label(BlogPagesString.general.text(in: language), systemImage: "gearshape") }
             PagesSettingsView(language: language)
                 .tabItem { Label("GitHub", systemImage: "globe") }
+            OllamaSettingsView(language: language)
+                .tabItem { Label("Ollama", systemImage: "cpu") }
         }
         .frame(width: 560, height: 440)
     }

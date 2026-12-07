@@ -12,6 +12,7 @@ struct DreamAtlasApp: App {
     @State private var archiveIssue: JournalError?
     private let limits: JournalLimits
     @State private var pagesPreferences: PagesPreferences
+    @State private var ollamaPreferences: OllamaPreferences
 
     init() {
         let configuration: AppConfiguration
@@ -27,6 +28,7 @@ struct DreamAtlasApp: App {
         _appearance = AppStorage(wrappedValue: configuration.appearance, "appearance")
         limits = configuration.journalLimits
         _pagesPreferences = State(initialValue: PagesPreferences(timeout: configuration.pagesRequestTimeoutSeconds))
+        _ollamaPreferences = State(initialValue: OllamaPreferences(limits: configuration.ollama))
     }
 
     private var colorScheme: ColorScheme? {
@@ -41,6 +43,7 @@ struct DreamAtlasApp: App {
         Window("Dream Atlas", id: "journal") {
             journalContent(language.resolved())
                 .environment(pagesPreferences)
+                .environment(ollamaPreferences)
                 .environment(\.locale, Locale(identifier: language.resolved().rawValue))
                 .preferredColorScheme(colorScheme)
                 .task {
@@ -51,6 +54,7 @@ struct DreamAtlasApp: App {
         Settings {
             PreferencesView(languagePreference: $language, appearance: $appearance)
                 .environment(pagesPreferences)
+                .environment(ollamaPreferences)
                 .preferredColorScheme(colorScheme)
         }
     }

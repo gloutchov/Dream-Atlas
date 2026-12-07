@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.6.1` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
+La versione `0.7.0` richiede macOS 14 o successivo e la toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto, esegui `bash scripts/build-app.sh` e apri il bundle `Dream Atlas.app` dal percorso restituito. Puoi compilarlo e aprirlo in un passaggio con `open "$(bash scripts/build-app.sh)"`.
 
 Per fare prove con un archivio separato, esegui `bash scripts/build-app.sh --review` e apri **Dream Atlas Review** dal percorso stampato. Crea un sogno di esempio con **Nuovo sogno** alla prima apertura della copia.
 
@@ -66,11 +66,21 @@ L’esportazione crea file locali. Il contenuto scelto, compresi testo, URL e pi
 
 [Configurazione di GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Token GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
-## 9. Aggiornamento, copie e rimozione
+## 9. Ollama locale
+
+L’AI è facoltativa e parte disattivata. Per usarla, installa una versione di Ollama che esponga lo stato del cloud, scarica un modello locale per la generazione di testo e avvia Ollama con il cloud disattivato. In una configurazione esistente puoi aggiungere `"disable_ollama_cloud": true` a `~/.ollama/server.json` e riavviare Ollama. In alternativa, puoi avviare dal Terminale un servizio locale con `OLLAMA_NO_CLOUD=1 ollama serve`, quando la porta è libera. [Installazione di Ollama](https://ollama.com/download) · [Modalità solo locale](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features)
+
+1. Apri **Dream Atlas → Impostazioni → Ollama**. Lascia la **Porta locale** su `11434` se usi quella standard. Premi **Verifica e carica modelli**, scegli un **Modello installato** e abilita l’interruttore **Attiva l’AI locale**.
+2. Apri un racconto salvato in lettura. Nel menu **Ollama** scegli **Correggi ortografia e grammatica…** oppure **Chiedi spunti di interpretazione…**. Premi **Elabora con Ollama** per inviare il testo al servizio su questo Mac. **Interrompi** annulla l’operazione dal lato dell’app.
+3. Per correggere, confronta **Originale** e **Proposta**. **Apri la proposta nell’editor** crea una bozza con la correzione. Salvala solo dopo averla riletta. Gli spunti di interpretazione appaiono in un pannello separato e si perdono alla chiusura.
+
+Il limite predefinito è 6.000 byte UTF-8 per il testo e, per la correzione, 60 frammenti formattati. L’app conserva stili, link, immagini e note quando prepara la bozza. Per testi più lunghi o risposte poco pertinenti, puoi continuare a modificare il racconto nell’editor. Se la verifica fallisce, controlla avvio del servizio, porta, presenza del modello e modalità solo locale.
+
+## 10. Aggiornamento, copie e rimozione
 
 Per provare una build successiva chiudi l’app, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Questa versione usa lo stesso schema del diario della `0.4.0`. Se arrivi da una versione più vecchia, l’archivio viene migrato al primo avvio. Conserva la copia per riaprire l’archivio con quella versione. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app. Passando dalla `0.6.0` alla `0.6.1`, il nuovo identificatore dell’app richiede di reimpostare lingua e tema se personalizzati e di configurare nuovamente GitHub, incluso il token.
 
-## 10. Problemi e limiti
+## 11. Problemi e limiti
 
 Se `swift` non è disponibile o indica una toolchain precedente, seleziona l’installazione Xcode corretta e verifica con `swift --version`. La firma ad hoc permette il collaudo sulla macchina di sviluppo. Una copia trasferita può essere soggetta ai controlli di Gatekeeper.
 
@@ -78,4 +88,4 @@ Se il salvataggio fallisce, il testo resta nell’editor. Correggi l’errore e 
 
 I limiti iniziali sono 8 immagini, 128 note e 128 modifiche manuali ai tag per sogno. Ogni immagine può avere fino a 8 MiB e 20 milioni di pixel in ingresso. La copia nel diario ha il lato lungo di massimo 2.048 pixel e la didascalia può avere fino a 300 caratteri. Ogni nota può occupare fino a 16 KiB UTF-8. Il documento formattato ha un limite separato di 4 MiB, esclusi i file immagine. Chi compila l’app può regolare questi valori, i margini e il formato della pagina in `config/app.config.json`. Il formato predefinito è A4.
 
-Le funzioni AI sono nel [piano](PLAN.md). I dati gestiti da questa versione sono indicati nel [modello di sicurezza](SECURITY_MODEL.md).
+I provider AI remoti sono nel [piano](PLAN.md). I dati gestiti da questa versione sono indicati nel [modello di sicurezza](SECURITY_MODEL.md).

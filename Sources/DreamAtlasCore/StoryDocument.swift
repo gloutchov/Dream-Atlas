@@ -58,6 +58,10 @@ public struct StoryDocument: Codable, Equatable, Sendable {
         imagePlacements?[imageID] ?? .block
     }
 
+    package func replacingRuns(_ runs: [StoryRun]) -> Self {
+        Self(runs: runs, imagePlacements: imagePlacements ?? [:])
+    }
+
     public static func legacy(body: String, images: [DreamImage]) -> Self {
         var runs: [StoryRun] = body.isEmpty ? [] : [.text(body, StoryStyle())]
         for image in images {

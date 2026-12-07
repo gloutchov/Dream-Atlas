@@ -61,6 +61,17 @@ public final class JournalSession {
         display(selectedEntry, editing: true)
     }
 
+    package func editSuggestedStory(_ story: StoryDocument, for source: DreamEntry) throws {
+        guard let entry = selectedEntry, !isEditing, entry.id == source.id, entry.revision == source.revision,
+              try store.entry(id: entry.id).revision == source.revision else { throw JournalError.entryChanged }
+        var candidate = entry.dream
+        candidate.richStory = story
+        candidate = try candidate.validated(limits: limits)
+        _ = try story.encoded(limits: limits.story)
+        beginEditing()
+        update(candidate)
+    }
+
     public func cancelEditing() {
         guard isEditing else { return }
         editorID = UUID()

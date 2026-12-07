@@ -28,12 +28,13 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
     public let appearance: AppearancePreference
     public let journalLimits: JournalLimits
     public let pagesRequestTimeoutSeconds: Int
+    package let ollama: OllamaLimits
 
     public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults,
-                                      pagesRequestTimeoutSeconds: 20)
+                                      pagesRequestTimeoutSeconds: 20, ollama: .defaults)
 
     private enum CodingKeys: String, CodingKey {
-        case language, appearance, journalLimits, pagesRequestTimeoutSeconds
+        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, ollama
     }
 
     public init(from decoder: any Decoder) throws {
@@ -48,14 +49,16 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
                                                   debugDescription: "Invalid Pages request timeout")
         }
         pagesRequestTimeoutSeconds = timeout
+        ollama = try fields.decodeIfPresent(OllamaLimits.self, forKey: .ollama) ?? .defaults
     }
 
     private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits,
-                 pagesRequestTimeoutSeconds: Int) {
+                 pagesRequestTimeoutSeconds: Int, ollama: OllamaLimits) {
         self.language = language
         self.appearance = appearance
         self.journalLimits = journalLimits
         self.pagesRequestTimeoutSeconds = pagesRequestTimeoutSeconds
+        self.ollama = ollama
     }
 
     public static func load(from url: URL) throws -> Self {

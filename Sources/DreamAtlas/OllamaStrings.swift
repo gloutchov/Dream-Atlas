@@ -1,0 +1,73 @@
+import DreamAtlasAI
+import DreamAtlasCore
+
+enum OllamaString {
+    case enabled, port, model, chooseModel, check, checking, ready, noModels, cloudRequired, invalidPort
+    case proofread, reflect, localConsent, run, running, cancel, close, original, proposed, edit, unchanged
+    case issue(OllamaError)
+
+    func text(_ language: InterfaceLanguage) -> String {
+        switch (self, language) {
+        case (.enabled, .italian): "Attiva l’AI locale"
+        case (.enabled, .english): "Enable local AI"
+        case (.port, .italian): "Porta locale"
+        case (.port, .english): "Local port"
+        case (.model, .italian): "Modello installato"
+        case (.model, .english): "Installed model"
+        case (.chooseModel, .italian): "Scegli un modello"
+        case (.chooseModel, .english): "Choose a model"
+        case (.check, .italian): "Verifica e carica modelli"
+        case (.check, .english): "Check and load models"
+        case (.checking, .italian): "Verifica di Ollama…"
+        case (.checking, .english): "Checking Ollama…"
+        case (.ready, .italian): "Ollama locale disponibile"
+        case (.ready, .english): "Local Ollama is available"
+        case (.noModels, .italian): "Installa un modello locale in Ollama, poi aggiorna l’elenco."
+        case (.noModels, .english): "Install a local model in Ollama, then refresh the list."
+        case (.cloudRequired, .italian): "Avvia Ollama sul Mac con il cloud disattivato."
+        case (.cloudRequired, .english): "Start Ollama on this Mac with cloud disabled."
+        case (.invalidPort, .italian): "Inserisci una porta tra 1 e 65.535."
+        case (.invalidPort, .english): "Enter a port between 1 and 65,535."
+        case (.proofread, .italian): "Correggi ortografia e grammatica…"
+        case (.proofread, .english): "Check spelling and grammar…"
+        case (.reflect, .italian): "Chiedi spunti di interpretazione…"
+        case (.reflect, .english): "Ask for reflection prompts…"
+        case (.localConsent, .italian): "L’app invierà il testo del racconto salvato a Ollama su questo Mac."
+        case (.localConsent, .english): "The app will send the saved story text to Ollama on this Mac."
+        case (.run, .italian): "Elabora con Ollama"
+        case (.run, .english): "Run with Ollama"
+        case (.running, .italian): "Elaborazione con Ollama…"
+        case (.running, .english): "Running Ollama…"
+        case (.cancel, .italian): "Interrompi"
+        case (.cancel, .english): "Stop"
+        case (.close, .italian): "Chiudi"
+        case (.close, .english): "Close"
+        case (.original, .italian): "Originale"
+        case (.original, .english): "Original"
+        case (.proposed, .italian): "Proposta"
+        case (.proposed, .english): "Suggestion"
+        case (.edit, .italian): "Apri la proposta nell’editor"
+        case (.edit, .english): "Open suggestion in editor"
+        case (.unchanged, .italian): "Ollama non ha proposto modifiche."
+        case (.unchanged, .english): "Ollama suggested no changes."
+        case (.issue(.unavailable), .italian): "Impossibile raggiungere Ollama sulla porta locale."
+        case (.issue(.unavailable), .english): "Could not reach Ollama on the local port."
+        case (.issue(.timedOut), .italian): "Ollama non ha risposto entro il tempo previsto."
+        case (.issue(.timedOut), .english): "Ollama timed out."
+        case (.issue(.cloudActive), .italian): "Disattiva il cloud in Ollama e riavvia il servizio."
+        case (.issue(.cloudActive), .english): "Disable cloud in Ollama and restart the service."
+        case (.issue(.cloudStatusUnavailable), .italian): "Impossibile verificare lo stato del cloud. Aggiorna Ollama."
+        case (.issue(.cloudStatusUnavailable), .english): "Could not verify cloud status. Update Ollama."
+        case (.issue(.modelUnavailable), .italian): "Scegli un modello locale installato che genera testo."
+        case (.issue(.modelUnavailable), .english): "Choose an installed local text generation model."
+        case (.issue(.invalidResponse), .italian): "Ollama ha restituito una risposta non utilizzabile."
+        case (.issue(.invalidResponse), .english): "Ollama returned an unusable response."
+        case (.issue(.emptyStory), .italian): "Il racconto salvato non contiene testo."
+        case (.issue(.emptyStory), .english): "The saved story has no text."
+        case (.issue(.storyTooLong), .italian): "Il testo supera i limiti impostati per Ollama."
+        case (.issue(.storyTooLong), .english): "The text exceeds the configured Ollama limits."
+        case (.issue(.storyChanged), .italian): "Il racconto è cambiato. Genera una nuova proposta."
+        case (.issue(.storyChanged), .english): "The story changed. Generate a new suggestion."
+        }
+    }
+}

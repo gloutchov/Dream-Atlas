@@ -1,3 +1,4 @@
+import DreamAtlasAI
 import DreamAtlasBranding
 import DreamAtlasCore
 import DreamAtlasDocument
@@ -12,6 +13,8 @@ struct JournalView: View {
 
     let journal: JournalSession
     let language: InterfaceLanguage
+    @Environment(OllamaPreferences.self) private var ollama
+    @State private var ollamaRequest: OllamaReviewRequest?
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var pendingAction: Action?
@@ -72,6 +75,7 @@ struct JournalView: View {
                         Button(StoryString.cancelEditing.text(in: language)) { request(.cancelEditing) }
                         Button(text(.save), action: journal.save).disabled(!journal.hasUnsavedChanges)
                     } else {
+                        if ollama.enabled { ollamaMenu }
                         Menu {
                             Button(StoryString.exportPDF.text(in: language), action: exportPDF)
                             Button(StoryString.printPost.text(in: language), action: printPost)
@@ -93,6 +97,11 @@ struct JournalView: View {
             Button(text(.cancel), role: .cancel) { pendingAction = nil }
         } message: {
             if pendingAction == .delete { Text(text(.deleteMessage)) }
+        }
+        .sheet(item: $ollamaRequest) { request in
+            OllamaReviewSheet(request: request, language: language) { story, source in
+                try journal.editSuggestedStory(story, for: source)
+            }
         }
         .sheet(isPresented: $showingBlog) {
             BlogSheet(journal: journal, language: language)
@@ -118,6 +127,22 @@ struct JournalView: View {
                                                            canSave: journal.isEditing && journal.hasUnsavedChanges,
                                                            printPost: printPost,
                                                            canPrint: journal.selectedEntry != nil && !journal.isEditing))
+    }
+
+    private var ollamaMenu: some View {
+        Menu {
+            Button(OllamaString.proofread.text(language)) { requestOllama(.correction) }
+            Button(OllamaString.reflect.text(language)) { requestOllama(.reflection) }
+        } label: {
+            Label("Ollama", systemImage: "cpu")
+        }
+        .disabled(ollama.model == nil)
+        .help("Ollama")
+    }
+
+    private func requestOllama(_ action: DreamAssistanceAction) {
+        guard ollama.enabled, ollama.model != nil, let entry = journal.selectedEntry, !journal.isEditing else { return }
+        ollamaRequest = OllamaReviewRequest(entry: entry, action: action)
     }
 
     private var windowTitle: some View {

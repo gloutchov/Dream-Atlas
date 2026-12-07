@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.6.1` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
+Version `0.7.0` requires macOS 14 or later and an Xcode toolchain with Swift 6. Open Terminal in the project folder, run `bash scripts/build-app.sh`, and open `Dream Atlas.app` at the printed path. You can build and open it in one step with `open "$(bash scripts/build-app.sh)"`.
 
 To test with a separate archive, run `bash scripts/build-app.sh --review` and open **Dream Atlas Review** at the printed path. Create a sample dream with **New Dream** when you first open the review copy.
 
@@ -66,11 +66,21 @@ Export creates local files. Anyone with a copy of the folder can read the select
 
 [GitHub Pages setup](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 
-## 9. Updating, copies and removal
+## 9. Local Ollama
+
+AI is optional and starts disabled. To use it, install an Ollama version that exposes cloud status, download a local text generation model, and start Ollama with cloud disabled. In an existing installation, you can add `"disable_ollama_cloud": true` to `~/.ollama/server.json` and restart Ollama. You can also start a local service in Terminal with `OLLAMA_NO_CLOUD=1 ollama serve` when the port is free. [Install Ollama](https://ollama.com/download) · [Local-only mode](https://docs.ollama.com/faq#how-do-i-disable-ollama-cloud-features)
+
+1. Open **Dream Atlas → Settings → Ollama**. Leave **Local port** set to `11434` if you use the default. Click **Check and load models**, choose an **Installed model**, and switch on **Enable local AI**.
+2. Open a saved story in the reading view. In the **Ollama** menu choose **Check spelling and grammar…** or **Ask for reflection prompts…**. Click **Run with Ollama** to send the text to the service on this Mac. **Stop** cancels the operation in the app.
+3. To proofread, compare **Original** and **Suggestion**. **Open suggestion in editor** creates a draft with the proposed correction. Read the draft before saving it. Reflection prompts appear in a separate panel and are discarded when it closes.
+
+The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments for proofreading. The app preserves styles, links, images and notes when preparing the draft. You can keep editing longer stories or revise unsuitable suggestions in the editor. If the check fails, verify that Ollama is running, the port is correct, a model is installed and cloud is disabled.
+
+## 10. Updating, copies and removal
 
 To try a later build, quit the app, run the script again, and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. This version uses the same journal schema as `0.4.0`. If you are upgrading from an older version, the app migrates the archive on first launch. Keep the copy to reopen the archive in that version. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately. When upgrading from `0.6.0` to `0.6.1`, the new app identifier requires setting any custom language and appearance again and reconfiguring GitHub, including the token.
 
-## 10. Troubleshooting and limits
+## 11. Troubleshooting and limits
 
 If `swift` is unavailable or reports an older toolchain, select the correct Xcode installation and check with `swift --version`. Ad hoc signing supports testing on the development Mac. Gatekeeper may restrict a copy transferred to another Mac.
 
@@ -78,4 +88,4 @@ If saving fails, the text stays in the editor. Resolve the error and try again, 
 
 The defaults allow 8 images, 128 footnotes and 128 manual tag edits per dream. Each input image can have up to 8 MiB and 20 million pixels. The copy in the journal has a maximum edge of 2,048 pixels, and the caption can have up to 300 characters. Each footnote can use up to 16 KiB of UTF-8. The formatted document has a separate 4 MiB limit, excluding image files. Developers can adjust these limits, margins and paper size in `config/app.config.json`. The default paper size is A4.
 
-AI features are in the [roadmap](PLAN.md). See the [security model](SECURITY_MODEL.md) for data handled by this version.
+Remote AI providers are in the [roadmap](PLAN.md). See the [security model](SECURITY_MODEL.md) for data handled by this version.

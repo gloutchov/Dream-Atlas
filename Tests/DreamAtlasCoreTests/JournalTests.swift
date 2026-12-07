@@ -109,3 +109,22 @@ private final class ControlledStore: DreamStore {
 
     func delete(_ entry: DreamEntry) throws {}
 }
+
+@MainActor @Test func opensASuggestionAsADraftOnlyForItsSavedSource() throws {
+    let store = ControlledStore()
+    let journal = try JournalSession(store: store, limits: .defaults)
+    journal.newDream()
+    journal.update(DreamDraft(title: "Synthetic", body: "A blew door."))
+    journal.save()
+    let source = try #require(journal.selectedEntry)
+    let suggestion = StoryDocument(runs: [.text("A blue door.", StoryStyle())])
+
+    try journal.editSuggestedStory(suggestion, for: source)
+    #expect(journal.isEditing && journal.hasUnsavedChanges)
+    #expect(journal.draft?.body == "A blue door.")
+    #expect(try store.entry(id: source.id) == source)
+    #expect(throws: JournalError.entryChanged) { try journal.editSuggestedStory(suggestion, for: source) }
+    journal.cancelEditing()
+    journal.newDream()
+    #expect(throws: JournalError.entryChanged) { try journal.editSuggestedStory(suggestion, for: source) }
+}

@@ -2,6 +2,15 @@
   "language": "system",
   "appearance": "system",
   "pagesRequestTimeoutSeconds": 20,
+  "ollama": {
+    "port": 11434,
+    "probeSeconds": 5,
+    "generationSeconds": 120,
+    "storyBytes": 6000,
+    "fragmentCount": 60,
+    "responseBytes": 262144,
+    "outputTokens": 2048
+  },
   "journalLimits": {
     "titleCharacters": 160,
     "bodyBytes": 262144,

@@ -8,13 +8,16 @@ Dream-Atlas/
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
 |   |   |-- Blog*.swift     # Selezione, anteprima WebKit, export e pubblicazione
-|   |   `-- Pages*.swift    # Schermata di configurazione GitHub
+|   |   |-- Pages*.swift    # Schermata di configurazione GitHub
+|   |   `-- Ollama*.swift   # Impostazioni, confronto e spunti di interpretazione
+|   |-- DreamAtlasAI/        # Trasporto Ollama, controllo cloud e risposte strutturate
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
 |   |-- DreamAtlasPages/     # Client GitHub, preferenze locali, Portachiavi, stato Pages e importazione origin da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- Tests/
+|   |-- DreamAtlasAITests/   # Trasporto simulato, limiti e protezione dei dati del diario
 |   |-- DreamAtlasBlogTests/ # Selezione, HTML, metadati, percorsi e cartelle di export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, input AppKit e PDF multipagina
@@ -44,13 +47,16 @@ Dream-Atlas/
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
 |   |   |-- Blog*.swift     # Selection, WebKit preview, export and publishing
-|   |   `-- Pages*.swift    # GitHub setup form
+|   |   |-- Pages*.swift    # GitHub setup form
+|   |   `-- Ollama*.swift   # Settings, suggestion comparison and reflections
+|   |-- DreamAtlasAI/        # Ollama transport, cloud checks and structured replies
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
 |   |-- DreamAtlasPages/     # GitHub client, local preferences, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- Tests/
+|   |-- DreamAtlasAITests/   # Mocked transport, bounds and journal data protection
 |   |-- DreamAtlasBlogTests/ # Selection, HTML, metadata, paths and export folders
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, AppKit input and multipage PDF
