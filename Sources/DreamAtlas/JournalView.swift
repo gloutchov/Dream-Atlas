@@ -13,8 +13,8 @@ struct JournalView: View {
 
     let journal: JournalSession
     let language: InterfaceLanguage
-    @Environment(OllamaPreferences.self) private var ollama
-    @State private var ollamaRequest: OllamaReviewRequest?
+    @Environment(LocalAIPreferences.self) private var localAI
+    @State private var aiRequest: LocalAIReviewRequest?
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var pendingAction: Action?
@@ -75,7 +75,7 @@ struct JournalView: View {
                         Button(StoryString.cancelEditing.text(in: language)) { request(.cancelEditing) }
                         Button(text(.save), action: journal.save).disabled(!journal.hasUnsavedChanges)
                     } else {
-                        if ollama.enabled { ollamaMenu }
+                        if localAI.enabled { aiMenu }
                         Menu {
                             Button(StoryString.exportPDF.text(in: language), action: exportPDF)
                             Button(StoryString.printPost.text(in: language), action: printPost)
@@ -98,8 +98,8 @@ struct JournalView: View {
         } message: {
             if pendingAction == .delete { Text(text(.deleteMessage)) }
         }
-        .sheet(item: $ollamaRequest) { request in
-            OllamaReviewSheet(original: request.entry.dream.story, action: request.action,
+        .sheet(item: $aiRequest) { request in
+            LocalAIReviewSheet(original: request.entry.dream.story, action: request.action,
                               scope: .savedStory, language: language) { story in
                 try journal.editSuggestedStory(story, for: request.entry)
             }
@@ -130,20 +130,20 @@ struct JournalView: View {
                                                            canPrint: journal.selectedEntry != nil && !journal.isEditing))
     }
 
-    private var ollamaMenu: some View {
+    private var aiMenu: some View {
         Menu {
-            Button(OllamaString.proofread.text(language)) { requestOllama(.correction) }
-            Button(OllamaString.reflect.text(language)) { requestOllama(.reflection) }
+            Button(LocalAIString.proofread.text(language)) { requestAI(.correction) }
+            Button(LocalAIString.reflect.text(language)) { requestAI(.reflection) }
         } label: {
-            Label("Ollama", systemImage: "cpu")
+            Label(localAI.provider.name, systemImage: "cpu")
         }
-        .disabled(ollama.model == nil)
-        .help("Ollama")
+        .disabled(localAI.model == nil)
+        .help(localAI.provider.name)
     }
 
-    private func requestOllama(_ action: DreamAssistanceAction) {
-        guard ollama.enabled, ollama.model != nil, let entry = journal.selectedEntry, !journal.isEditing else { return }
-        ollamaRequest = OllamaReviewRequest(entry: entry, action: action)
+    private func requestAI(_ action: DreamAssistanceAction) {
+        guard localAI.enabled, localAI.model != nil, let entry = journal.selectedEntry, !journal.isEditing else { return }
+        aiRequest = LocalAIReviewRequest(entry: entry, action: action)
     }
 
     private var windowTitle: some View {

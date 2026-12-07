@@ -2,7 +2,7 @@ import DreamAtlasBlog
 import DreamAtlasCore
 
 enum BlogString {
-    case blog, siteTitle, savedDreams, noDreams, selectionHelp, image(Int), preview, home, export, choose, destination
+    case blog, siteTitle, defaultSiteTitle, savedDreams, noDreams, selectionHelp, image(Int), preview, home, export, choose, destination
     case close, previewPrompt, loadingPreview, previewFailed, previewRetry, generating, exporting, saved, reveal, loadFailed
     case invalidTitle, noPosts, tooManyPosts, sizeLimit, invalidImage, exportFailed
 
@@ -22,6 +22,8 @@ enum BlogString {
         case (.blog, _): "Blog"
         case (.siteTitle, .italian): "Titolo del sito"
         case (.siteTitle, .english): "Site title"
+        case (.defaultSiteTitle, .italian): "Titolo del Blog"
+        case (.defaultSiteTitle, .english): "Blog Title"
         case (.savedDreams, .italian): "Sogni salvati"
         case (.savedDreams, .english): "Saved dreams"
         case (.noDreams, .italian): "Salva un sogno per aggiungerlo al blog."

@@ -10,6 +10,7 @@ struct BlogSheet: View {
     @Environment(PagesPreferences.self) private var pagesPreferences
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @AppStorage(BlogTitlePreference.key) private var blogTitle = ""
     @State private var composer: BlogComposer
     @State private var homeRequest = 0
     @State private var editionToPublish: EditionToPublish?
@@ -28,18 +29,19 @@ struct BlogSheet: View {
     }
 
     var body: some View {
-        @Bindable var composer = composer
         VStack(spacing: 0) {
             HStack(spacing: 16) {
                 Text(text(.blog)).font(.title2.bold())
                 Spacer()
                 HStack(spacing: 8) {
                     Text(text(.siteTitle))
-                    TextField(text(.siteTitle), text: $composer.title)
+                    BlogTitleField(title: $blogTitle, language: language)
                         .labelsHidden()
                 }
                 .frame(maxWidth: 360)
-                Button(text(.preview), action: { composer.generate(language: language) })
+                Button(text(.preview)) {
+                    composer.generate(title: BlogTitlePreference.resolved(blogTitle, language: language), language: language)
+                }
                     .disabled(!composer.hasSelection || composer.busy != nil)
             }
             .padding(16)
@@ -73,6 +75,10 @@ struct BlogSheet: View {
                 }.padding()
             }
             .frame(width: 560, height: 500)
+        }
+        .onChange(of: blogTitle) { _, _ in
+            composer.cancel()
+            composer.invalidate()
         }
         .onChange(of: language) { _, _ in
             composer.cancel()

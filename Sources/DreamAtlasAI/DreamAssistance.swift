@@ -9,28 +9,28 @@ package enum DreamAssistanceResult: Sendable {
 }
 
 package struct DreamAssistance: Sendable {
-    let client: OllamaClient
+    let client: any DreamAIClient
 
-    package init(client: OllamaClient) { self.client = client }
+    package init(client: any DreamAIClient) { self.client = client }
 
     package func run(_ action: DreamAssistanceAction, story: StoryDocument, model: String,
                      language: InterfaceLanguage) async throws -> DreamAssistanceResult {
         let text = story.plainText
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw OllamaError.emptyStory }
-        guard text.utf8.count <= client.limits.storyBytes else { throw OllamaError.storyTooLong }
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw LocalAIError.emptyStory }
+        guard text.utf8.count <= client.limits.storyBytes else { throw LocalAIError.storyTooLong }
         switch action {
         case .correction:
             let fragments = story.runs.enumerated().compactMap { index, run -> Fragment? in
                 guard case let .text(text, style) = run, text.contains(where: { !$0.isWhitespace }) else { return nil }
                 return Fragment(index: index, text: text, style: style)
             }
-            guard fragments.count <= client.limits.fragmentCount else { throw OllamaError.storyTooLong }
+            guard fragments.count <= client.limits.fragmentCount else { throw LocalAIError.storyTooLong }
             let input = try JSONEncoder().encode(Corrections(fragments: fragments.map(\.text)))
             let prompt = language == .italian ? Self.italianCorrectionPrompt : Self.englishCorrectionPrompt
             let output = try await client.complete(model: model, instructions: prompt,
                                                    input: String(decoding: input, as: UTF8.self), structured: true)
             guard let corrections = try? JSONDecoder().decode(Corrections.self, from: Data(output.utf8)),
-                  corrections.fragments.count == fragments.count else { throw OllamaError.invalidResponse }
+                  corrections.fragments.count == fragments.count else { throw LocalAIError.invalidResponse }
             return .correction(try corrected(story, fragments: fragments, corrections: corrections.fragments))
         case .reflection:
             let input = try JSONEncoder().encode(Reflection(story: text))
@@ -45,17 +45,17 @@ package struct DreamAssistance: Sendable {
         var runs = story.runs
         for (original, corrected) in zip(fragments, corrections) {
             let content = corrected.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !content.isEmpty, !content.contains("\0") else { throw OllamaError.invalidResponse }
+            guard !content.isEmpty, !content.contains("\0") else { throw LocalAIError.invalidResponse }
             let prefix = original.text.prefix(while: \.isWhitespace)
             let suffix = original.text.reversed().prefix(while: \.isWhitespace).reversed()
             let replacement = String(prefix) + content + String(suffix)
             guard replacement.filter(\.isNewline) == original.text.filter(\.isNewline) else {
-                throw OllamaError.invalidResponse
+                throw LocalAIError.invalidResponse
             }
             runs[original.index] = .text(replacement, original.style)
         }
         let revised = story.replacingRuns(runs)
-        guard revised.plainText.utf8.count <= client.limits.storyBytes else { throw OllamaError.invalidResponse }
+        guard revised.plainText.utf8.count <= client.limits.storyBytes else { throw LocalAIError.invalidResponse }
         return revised
     }
 

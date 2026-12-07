@@ -2,8 +2,11 @@
   "language": "system",
   "appearance": "system",
   "pagesRequestTimeoutSeconds": 20,
-  "ollama": {
-    "port": 11434,
+  "localAI": {
+    "ollamaPort": 11434,
+    "lmStudioPort": 1234,
+    "unslothPort": 8888,
+    "colibriPort": 8000,
     "probeSeconds": 5,
     "generationSeconds": 120,
     "storyBytes": 6000,

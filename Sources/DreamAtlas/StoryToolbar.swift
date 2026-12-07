@@ -105,7 +105,7 @@ struct StoryToolbar: View {
                 glyph(.addNote, icon: "text.append", active: false, action: addNote)
                     .disabled(!canInsertNote)
                 if let proofreadSelection {
-                    let title = OllamaString.proofreadSelection.text(language)
+                    let title = LocalAIString.proofreadSelection.text(language)
                     Button(title, systemImage: "text.badge.checkmark", action: proofreadSelection)
                         .labelStyle(.iconOnly)
                         .help(title)

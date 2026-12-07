@@ -66,7 +66,7 @@ private let model = "qwen-fixture:small"
     let mock = MockOllama(mode: .cloudReenabled)
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
     let story = StoryDocument(runs: [.text("Invented dream.", StoryStyle())])
-    await #expect(throws: OllamaError.cloudActive) {
+    await #expect(throws: LocalAIError.cloudActive) {
         try await DreamAssistance(client: client).run(.reflection, story: story, model: model, language: .english)
     }
     let snapshot = await mock.snapshot()
@@ -78,7 +78,7 @@ private let model = "qwen-fixture:small"
     for mode in [MockOllama.Mode.unknownPolicy, .remoteAlias] {
         let mock = MockOllama(mode: mode)
         let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
-        let expected: OllamaError = mode == .unknownPolicy ? .cloudStatusUnavailable : .modelUnavailable
+        let expected: LocalAIError = mode == .unknownPolicy ? .cloudStatusUnavailable : .modelUnavailable
         await #expect(throws: expected) {
             try await client.complete(model: model, instructions: "Fixture", input: "Synthetic", structured: false)
         }
@@ -87,7 +87,7 @@ private let model = "qwen-fixture:small"
     let mock = MockOllama()
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
     #expect(try await client.localModels() == [model])
-    await #expect(throws: OllamaError.modelUnavailable) {
+    await #expect(throws: LocalAIError.modelUnavailable) {
         try await client.complete(model: "fixture:cloud", instructions: "Fixture", input: "Synthetic", structured: false)
     }
 }
@@ -96,12 +96,12 @@ private let model = "qwen-fixture:small"
     let mock = MockOllama(completion: #"{"fragments":[]}"#)
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
     let assistant = DreamAssistance(client: client)
-    await #expect(throws: OllamaError.storyTooLong) {
-        let huge = StoryDocument(runs: [.text(String(repeating: "a", count: OllamaLimits.defaults.storyBytes + 1), StoryStyle())])
+    await #expect(throws: LocalAIError.storyTooLong) {
+        let huge = StoryDocument(runs: [.text(String(repeating: "a", count: LocalAILimits.defaults.storyBytes + 1), StoryStyle())])
         return try await assistant.run(.correction, story: huge, model: model, language: .english)
     }
     #expect(await mock.snapshot().paths.isEmpty)
-    await #expect(throws: OllamaError.invalidResponse) {
+    await #expect(throws: LocalAIError.invalidResponse) {
         let story = StoryDocument(runs: [.text("One paragraph.", StoryStyle())])
         return try await assistant.run(.correction, story: story, model: model, language: .english)
     }
@@ -109,11 +109,11 @@ private let model = "qwen-fixture:small"
 
 @Test func reportsTimeoutAndPropagatesCancellation() async {
     let timedOut = OllamaClient(port: 11434, limits: .defaults, send: { _ in throw URLError(.timedOut) })
-    await #expect(throws: OllamaError.timedOut) { try await timedOut.localModels() }
+    await #expect(throws: LocalAIError.timedOut) { try await timedOut.localModels() }
 
     let cancelled = OllamaClient(port: 11434, limits: .defaults, send: { _ in
         try await Task.sleep(for: .seconds(60))
-        throw OllamaError.invalidResponse
+        throw LocalAIError.invalidResponse
     })
     let task = Task { try await cancelled.localModels() }
     task.cancel()
@@ -121,11 +121,11 @@ private let model = "qwen-fixture:small"
 }
 
 @Test(arguments: [
-    ("model requires 12.0 GiB but only 7.5 GiB are available (after 256.0 MiB overhead)", OllamaError.insufficientMemory),
-    ("model requires more system memory (9 GiB) than is available (4 GiB)", OllamaError.insufficientMemory),
-    ("fixture: runner stopped", OllamaError.serverFailure)
+    ("model requires 12.0 GiB but only 7.5 GiB are available (after 256.0 MiB overhead)", LocalAIError.insufficientMemory),
+    ("model requires more system memory (9 GiB) than is available (4 GiB)", LocalAIError.insufficientMemory),
+    ("fixture: runner stopped", LocalAIError.serverFailure)
 ])
-func reportsModelLoadingFailuresWithoutExposingTheServerMessage(message: String, expected: OllamaError) async {
+func reportsModelLoadingFailuresWithoutExposingTheServerMessage(message: String, expected: LocalAIError) async {
     let mock = MockOllama(chatError: message)
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
     await #expect(throws: expected) {
@@ -147,13 +147,13 @@ private actor MockOllama {
         self.chatError = chatError
     }
 
-    func send(_ request: URLRequest) throws -> OllamaResponse {
+    func send(_ request: URLRequest) throws -> LocalAIResponse {
         let url = try #require(request.url)
         urls.append(url)
         let data: Data
         switch url.path {
         case "/api/status":
-            if mode == .unknownPolicy { return OllamaResponse(code: 404, data: Data()) }
+            if mode == .unknownPolicy { return LocalAIResponse(code: 404, data: Data()) }
             let disabled = mode != .cloudReenabled || urls.count == 1
             data = Data(#"{"cloud":{"disabled":\#(disabled)}}"#.utf8)
         case "/api/tags":
@@ -166,16 +166,16 @@ private actor MockOllama {
             body = String(decoding: try #require(request.httpBody), as: UTF8.self)
             if let chatError {
                 let errorData = try JSONSerialization.data(withJSONObject: ["error": chatError])
-                return OllamaResponse(code: 500, data: errorData)
+                return LocalAIResponse(code: 500, data: errorData)
             }
             data = try JSONSerialization.data(withJSONObject: [
                 "model": model, "message": ["role": "assistant", "content": completion],
                 "done": true, "done_reason": "stop"
             ])
         default:
-            throw OllamaError.invalidResponse
+            throw LocalAIError.invalidResponse
         }
-        return OllamaResponse(code: 200, data: data)
+        return LocalAIResponse(code: 200, data: data)
     }
 
     func snapshot() -> (paths: [String], urls: [URL], body: String?) { (urls.map(\.path), urls, body) }

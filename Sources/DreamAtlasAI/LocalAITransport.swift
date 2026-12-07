@@ -1,16 +1,16 @@
 import DreamAtlasCore
 import Foundation
 
-struct OllamaResponse: Sendable {
+struct LocalAIResponse: Sendable {
     let code: Int
     let data: Data
 }
 
-struct OllamaTransport: Sendable {
-    typealias Sender = @Sendable (URLRequest) async throws -> OllamaResponse
+struct LocalAITransport: Sendable {
+    typealias Sender = @Sendable (URLRequest) async throws -> LocalAIResponse
     let send: Sender
 
-    init(limits: OllamaLimits) {
+    init(limits: LocalAILimits) {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCredentialStorage = nil
         configuration.urlCache = nil
@@ -25,19 +25,23 @@ struct OllamaTransport: Sendable {
         configuration.timeoutIntervalForResource = Double(limits.generationSeconds)
         let generation = Connection(configuration)
         send = { request in
-            let connection = request.url?.path == "/api/chat" ? generation : probes
+            let route = request.url.flatMap { LocalAIRoute(rawValue: $0.path) }
+            let connection = route?.generatesText == true ? generation : probes
             let (bytes, response) = try await connection.session.bytes(for: request)
-            guard let http = response as? HTTPURLResponse else { throw OllamaError.invalidResponse }
-            guard (200...299).contains(http.statusCode) || (500...599).contains(http.statusCode) else {
-                return OllamaResponse(code: http.statusCode, data: Data())
+            guard let http = response as? HTTPURLResponse else { throw LocalAIError.invalidResponse }
+            // The scope probe needs only the denial. A successful response may list credentials.
+            let keepBody = route == .unslothKeyScope ? http.statusCode == 403
+                : (200...299).contains(http.statusCode) || (500...599).contains(http.statusCode)
+            guard keepBody else {
+                return LocalAIResponse(code: http.statusCode, data: Data())
             }
-            guard http.expectedContentLength <= limits.responseBytes else { throw OllamaError.invalidResponse }
+            guard http.expectedContentLength <= limits.responseBytes else { throw LocalAIError.invalidResponse }
             var data = Data()
             for try await byte in bytes {
-                guard data.count < limits.responseBytes else { throw OllamaError.invalidResponse }
+                guard data.count < limits.responseBytes else { throw LocalAIError.invalidResponse }
                 data.append(byte)
             }
-            return OllamaResponse(code: http.statusCode, data: data)
+            return LocalAIResponse(code: http.statusCode, data: data)
         }
     }
 

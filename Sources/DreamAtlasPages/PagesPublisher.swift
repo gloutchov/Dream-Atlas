@@ -44,11 +44,11 @@ package struct PagesPublisher: Sendable {
               }) else { throw PagesError.invalidResponse }
 
         await progress(.checking)
-        let (pagesURL, author) = try await validateDestination()
+        let (pagesURL, author, customDomain) = try await validateDestination()
         let head = try await headSHA()
         let previous: Commit = try await api.get("/git/commits/\(head)")
         let root = try await tree(previous.tree.sha)
-        let oldSite = try await readSite(in: root)
+        let oldSite = try await readSite(in: root, customDomain: customDomain)
         let entries = try await makeSiteEntries(site, oldSite: oldSite, progress: progress)
 
         await progress(.committing)
@@ -87,7 +87,7 @@ package struct PagesPublisher: Sendable {
         }
     }
 
-    private func validateDestination() async throws -> (URL, Identity) {
+    private func validateDestination() async throws -> (URL, Identity, String?) {
         let repo: Repository = try await api.get("")
         guard repo.id == destination.repositoryID, repo.default_branch == "main",
               repo.full_name.caseInsensitiveCompare(destination.name) == .orderedSame,
@@ -99,12 +99,30 @@ package struct PagesPublisher: Sendable {
               info.publicSite,
               let url = URL(string: info.html_url),
               let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              parts.scheme == "https", parts.host?.lowercased() == "\(destination.owner.lowercased()).github.io",
-              parts.path.caseInsensitiveCompare("/\(destination.repository)/") == .orderedSame,
+              parts.scheme == "https", let host = parts.host?.lowercased(),
               parts.user == nil, parts.password == nil, parts.port == nil,
               parts.query == nil, parts.fragment == nil else { throw PagesError.setup }
+        let customDomain = info.cname?.lowercased()
+        if let customDomain {
+            guard Self.validDomain(customDomain), host == customDomain,
+                  parts.percentEncodedPath.isEmpty || parts.percentEncodedPath == "/" else { throw PagesError.setup }
+        } else {
+            guard host == "\(destination.owner.lowercased()).github.io",
+                  parts.percentEncodedPath.caseInsensitiveCompare("/\(destination.repository)/") == .orderedSame else {
+                throw PagesError.setup
+            }
+        }
         let author = Identity(name: repo.owner.login, email: "\(repo.owner.id)+\(repo.owner.login)@users.noreply.github.com")
-        return (url, author)
+        return (url, author, customDomain)
+    }
+
+    private static func validDomain(_ value: String) -> Bool {
+        guard value.utf8.count <= 253 else { return false }
+        let labels = value.split(separator: ".", omittingEmptySubsequences: false)
+        return labels.count >= 2 && labels.last?.contains(where: \.isLetter) == true && labels.allSatisfy { label in
+            (1...63).contains(label.utf8.count) && label.first != "-" && label.last != "-"
+                && label.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        }
     }
 
     private func headSHA() async throws -> String {
@@ -129,8 +147,11 @@ package struct PagesPublisher: Sendable {
         return tree
     }
 
-    private func readSite(in root: GitTree) async throws -> (sha: String?, blobs: [String: String]) {
-        guard let docs = root.tree.first(where: { $0.path == "docs" }) else { return (nil, [:]) }
+    private func readSite(in root: GitTree, customDomain: String?) async throws -> (sha: String?, blobs: [String: String]) {
+        guard let docs = root.tree.first(where: { $0.path == "docs" }) else {
+            guard customDomain == nil else { throw PagesError.customDomain }
+            return (nil, [:])
+        }
         guard docs.type == "tree", docs.mode == "040000", let sha = docs.sha else {
             throw PagesError.protectedFolder
         }
@@ -138,19 +159,37 @@ package struct PagesPublisher: Sendable {
         var blobs: [String: String] = [:]
         for entry in old.tree {
             if entry.type == "tree", entry.mode == "040000", Self.directories.contains(entry.path) { continue }
+            let isDomainFile = entry.path == "CNAME" && customDomain != nil
+                && entry.size.map { (1...255).contains($0) } == true
             guard entry.type == "blob", entry.mode == "100644",
-                  entry.path == ".nojekyll" || Self.validFilePath(entry.path),
+                  entry.path == ".nojekyll" || isDomainFile || Self.validFilePath(entry.path),
                   blobs[entry.path] == nil, let sha = entry.sha else { throw PagesError.protectedFolder }
             blobs[entry.path] = try Self.checkedSHA(sha)
         }
         guard blobs[".nojekyll"] == Self.blobSHA(Data()) else { throw PagesError.protectedFolder }
+        if let customDomain {
+            guard let cnameSHA = blobs["CNAME"] else { throw PagesError.customDomain }
+            try await verifyDomainFile(sha: cnameSHA, domain: customDomain)
+        }
         return (sha, blobs)
+    }
+
+    private func verifyDomainFile(sha: String, domain: String) async throws {
+        let file: DomainBlob = try await api.get("/git/blobs/\(sha)", missing: .customDomain)
+        guard file.sha == sha, file.encoding == "base64", (1...255).contains(file.size), file.content.utf8.count <= 512,
+              let bytes = Data(base64Encoded: file.content.components(separatedBy: .newlines).joined()),
+              bytes.count == file.size, Self.blobSHA(bytes) == sha,
+              let text = String(data: bytes, encoding: .utf8),
+              text.trimmingCharacters(in: .newlines).lowercased() == domain else { throw PagesError.customDomain }
     }
 
     private func makeSiteEntries(_ site: BlogSite, oldSite: (sha: String?, blobs: [String: String]),
                                  progress: @Sendable (PagesProgress) async -> Void) async throws -> [TreeEntry] {
         let paths = site.files.keys.sorted()
         var entries = [TreeEntry(path: ".nojekyll", content: "")]
+        if let cname = oldSite.blobs["CNAME"] {
+            entries.append(TreeEntry(path: "CNAME", sha: cname))
+        }
         var remoteBlobs = await staged.identifiers.union(oldSite.blobs.values)
         // Keep tree requests small even when a collection contains many long stories.
         var inlineBytes = 256 * 1024
@@ -228,14 +267,22 @@ private struct Repository: Decodable {
 private struct Pages: Decodable {
     struct Source: Decodable { let branch: String; let path: String }
     let html_url: String
+    let cname: String?
     let build_type: String?
     let source: Source?
     let publicSite: Bool
 
     enum CodingKeys: String, CodingKey {
-        case html_url, build_type, source
+        case html_url, cname, build_type, source
         case publicSite = "public"
     }
+}
+
+private struct DomainBlob: Decodable {
+    let sha: String
+    let size: Int
+    let encoding: String
+    let content: String
 }
 
 private struct Object: Decodable { let sha: String }
@@ -255,6 +302,7 @@ private struct TreeEntry: Codable {
     var type = "blob"
     var sha: String?
     var content: String?
+    var size: Int?
 }
 
 private struct TreeUpdate: Encodable {

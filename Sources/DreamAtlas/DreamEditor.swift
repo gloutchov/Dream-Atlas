@@ -15,7 +15,7 @@ struct DreamEditor: View {
     let hasChanges: Bool
     let issue: JournalError?
 
-    @Environment(OllamaPreferences.self) private var ollama
+    @Environment(LocalAIPreferences.self) private var localAI
     @State private var selectedExcerpt: StoryTextExcerpt?
     @State private var controller: StoryTextController
     @State private var selection = StorySelection()
@@ -91,7 +91,7 @@ struct DreamEditor: View {
             }
         }
         .sheet(item: $selectedExcerpt) { excerpt in
-            OllamaReviewSheet(original: excerpt.story, action: .correction, scope: .selection, language: language) { corrected in
+            LocalAIReviewSheet(original: excerpt.story, action: .correction, scope: .selection, language: language) { corrected in
                 try controller.applyProofreading(corrected, to: excerpt, bodyLimit: limits.bodyBytes)
             }
         }
@@ -113,7 +113,7 @@ struct DreamEditor: View {
                 let selected = controller.selection
                 dialog = .link(selected.range, selected.style.link ?? "")
             },
-            proofreadSelection: ollama.enabled && ollama.model != nil ? {
+            proofreadSelection: localAI.enabled && localAI.model != nil ? {
                 selectedExcerpt = controller.selectedExcerpt()
             } : nil
         )
