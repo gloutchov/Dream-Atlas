@@ -28,6 +28,9 @@ Dream-Atlas/
 |-- scripts/                 # Build e packaging macOS
 |   |-- build-app.sh         # Build e firma ad hoc. --review usa config/review.entitlements
 |   `-- package-app.sh       # ZIP, DMG con collegamento ad Applicazioni e SHA256SUMS.txt
+|-- .github/
+|   |-- dependabot.yml       # Aggiornamenti mensili Swift e GitHub Actions
+|   `-- workflows/ci.yml     # Build e test macOS, solo workflow_dispatch finché il repo è privato
 |-- Package.swift            # Target, piattaforma e toolchain Swift
 |-- VERSION                  # Versione canonica
 |-- AGENTS.md / PLAN.md      # Regole operative e piano
@@ -70,6 +73,9 @@ Dream-Atlas/
 |-- scripts/                 # macOS build and packaging
 |   |-- build-app.sh         # Build and ad hoc signing. --review uses config/review.entitlements
 |   `-- package-app.sh       # ZIP, DMG with an Applications link, and SHA256SUMS.txt
+|-- .github/
+|   |-- dependabot.yml       # Monthly Swift and GitHub Actions updates
+|   `-- workflows/ci.yml     # macOS build and test, workflow_dispatch only while the repo is private
 |-- Package.swift            # Swift targets, platform and toolchain
 |-- VERSION                  # Canonical version
 |-- AGENTS.md / PLAN.md      # Operating rules and roadmap

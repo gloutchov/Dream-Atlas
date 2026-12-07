@@ -18,7 +18,9 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 
 ### Sviluppo e distribuzione
 
-- `swift test` verifica diario, immagini, migrazione, mappa, editor, impaginazione PDF ed esportazione e pubblicazione del blog con dati sintetici, archivi temporanei e GitHub simulato. Copre anche l’importazione da un clone Git sintetico e i flussi Ollama con trasporto simulato. Compila anche l’app in debug.
+- `swift test` verifica diario, immagini, migrazione, mappa, editor, impaginazione PDF ed esportazione e pubblicazione del blog con dati sintetici, archivi temporanei e GitHub simulato. Copre anche l’importazione da un clone Git sintetico e i flussi Ollama con trasporto simulato. Compila anche l’app in debug. `swift build` compila il prodotto eseguibile.
+- La CI in `.github/workflows/ci.yml` ripete `swift build` e `swift test` su macOS. Finché il repository è privato parte solo con **Actions → CI → Run workflow**. Non parte al push né all’apertura di una pull request. Dopo il passaggio a pubblico il blocco `on` va esteso con push su `main` e `pull_request`, come indicato nel commento del workflow e in `PLAN.md`.
+- Dependabot (`.github/dependabot.yml`) controlla ogni mese Swift e le GitHub Actions. Oggi `Package.swift` non dichiara dipendenze esterne, quindi non apre PR finché non se ne aggiunge una.
 - `bash scripts/build-app.sh` genera e verifica un bundle con firma ad hoc nella directory temporanea di macOS, fuori da eventuali cartelle del progetto sincronizzate da Finder.
 - `bash scripts/build-app.sh --review` prepara **Dream Atlas Review**, con sandbox e archivio di prova separato dal diario principale.
 - `bash scripts/package-app.sh` crea ZIP, DMG e `SHA256SUMS.txt` dalla stessa build e stampa la cartella dei pacchetti. Per installare dal DMG, aprilo e trascina **Dream Atlas** in **Applicazioni**. La firma ad hoc è priva di notarizzazione.
@@ -44,7 +46,9 @@ Use **Settings → Ollama** to set up optional local AI. Ask for reflection prom
 
 ### Development and distribution
 
-- `swift test` checks the journal, images, migration, map, editor, PDF layout and blog export and publishing with synthetic data, temporary archives and mocked GitHub responses. It also checks import from a synthetic Git clone and Ollama workflows with mocked transport. The test command builds the app in debug mode.
+- `swift test` checks the journal, images, migration, map, editor, PDF layout and blog export and publishing with synthetic data, temporary archives and mocked GitHub responses. It also checks import from a synthetic Git clone and Ollama workflows with mocked transport. The test command builds the app in debug mode. `swift build` compiles the executable product.
+- CI in `.github/workflows/ci.yml` repeats `swift build` and `swift test` on macOS. While the repository is private it runs only from **Actions → CI → Run workflow**. It does not run on push or when a pull request opens. After the repository becomes public, extend the `on` block with push to `main` and `pull_request`, as noted in the workflow comment and in `PLAN.md`.
+- Dependabot (`.github/dependabot.yml`) checks Swift and GitHub Actions monthly. `Package.swift` currently declares no external dependencies, so it opens no pull requests until one is added.
 - `bash scripts/build-app.sh` creates and verifies an ad hoc signed bundle in the macOS temporary directory, outside any Finder-synced project folders.
 - `bash scripts/build-app.sh --review` creates **Dream Atlas Review** with App Sandbox and a test archive separate from the main journal.
 - `bash scripts/package-app.sh` creates the ZIP, DMG and `SHA256SUMS.txt` from the same build and prints the package directory. To install from the DMG, open it and drag **Dream Atlas** to **Applications**. The ad hoc signature has no notarization.

@@ -34,6 +34,8 @@ La build facoltativa `--review` usa un identificatore distinto e l’archivio ne
 
 ZIP e DMG contengono lo stesso bundle con firma ad hoc. Il DMG aggiunge un collegamento ad Applicazioni. `SHA256SUMS.txt` permette di verificare l’integrità dei due pacchetti. La firma è priva di notarizzazione e Gatekeeper può mostrare un avviso.
 
+Il workflow `.github/workflows/ci.yml` ha il permesso `contents: read`, non riceve il token del blog e non legge il Portachiavi. Finché il repository è privato parte solo su richiesta manuale. Dependabot legge i manifest del repository e non ha accesso al token. Il token a granularità fine chiamato in uso «Dream-Atlas» non è nel codice né nella cronologia Git: l’app lo accetta solo se inizia con `github_pat_` e lo conserva nel Portachiavi di macOS, servizio derivato dall’identificatore del bundle con suffisso `.pages`, account formato da ID numerico e nome del repository.
+
 ### 2. Controlli pianificati
 
 - **Altri provider locali.** M9 prevede LM Studio, Unsloth Studio e Colibrì con endpoint loopback, modelli locali e credenziali locali nel Portachiavi quando necessarie. Le prove verificano il rifiuto di modalità remote e mantengono il consenso prima dell’invio del testo.
@@ -72,6 +74,8 @@ The user confirms each request. Ollama receives only saved story text or text se
 The optional `--review` build uses a different bundle identifier and stores its archive in its App Sandbox container. The signature enables printing, access to files chosen in macOS pickers, and the client entitlement that WebKit needs to start in the sandbox even when it uses only the local scheme. The preview continues to serve only generated in-memory assets and blocks external navigation. Use synthetic data in the review journal.
 
 The ZIP and DMG include the same ad hoc signed bundle. The DMG adds a link to Applications. Use `SHA256SUMS.txt` to check the integrity of both packages. The signature has no notarization and Gatekeeper can show a warning.
+
+The `.github/workflows/ci.yml` workflow has `contents: read`, does not receive the blog token and does not read Keychain. While the repository is private it runs only when started manually. Dependabot reads the repository manifests and has no access to the token. The fine-grained token used under the name “Dream-Atlas” is not in the source or the Git history: the app accepts it only when it starts with `github_pat_` and stores it in the macOS Keychain, under a service derived from the bundle identifier plus `.pages`, with an account made of the numeric repository ID and repository name.
 
 ### 2. Planned controls
 

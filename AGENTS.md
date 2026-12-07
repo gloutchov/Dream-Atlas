@@ -6,3 +6,4 @@
 - Congelare ogni milestone sul commit locale e presentare hash, diff da `main`, test e limiti. Attendere l’approvazione esplicita sul commit prima di pubblicare, integrare, creare tag o rimuovere branch. Ogni modifica al commit richiede un nuovo controllo. Rispettare la checklist di `PLAN.md`.
 - Usare fixture sintetiche e archivi isolati nei test. Richiedere consenso esplicito per invii a provider remoti, pubblicazione e cancellazioni. Tenere testi, immagini e segreti personali fuori dai repository e dagli output di test.
 - Mantenere manuali IT/EN allineati. Aggiornare `SECURITY_MODEL.md` e `MAP.md` con le modifiche pertinenti. Usare `VERSION` come sorgente del numero di versione del bundle.
+- La CI in `.github/workflows/ci.yml` parte solo con `workflow_dispatch` finché il repository è privato. Non aggiungere `push` o `pull_request` prima del passaggio a pubblico. Quella modifica di configurazione non cambia `VERSION` e non richiede una release.

@@ -1,0 +1,54 @@
+name: CI
+
+# Il repository è privato. Un runner macOS non deve partire da solo:
+# l'unico innesco è workflow_dispatch (Actions → CI → Run workflow).
+# Dopo il passaggio a pubblico, sostituire il blocco `on` con:
+# on:
+#   push:
+#     branches: [main]
+#     paths-ignore: ["**.md", "LICENSE", "assets/**"]
+#   pull_request:
+#     branches: [main]
+#     paths-ignore: ["**.md", "LICENSE", "assets/**"]
+#   workflow_dispatch:
+# Non aggiungere schedule. Il filtro paths-ignore evita minuti macOS
+# sui soli documenti. Vedi PLAN.md, voce M · CI e Dependabot.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Swift build and test (macOS)
+    # Package.swift richiede swift-tools-version 6.0 e macOS 14.
+    # macos-15 è l'immagine Apple Silicon già usata dagli altri repository
+    # e fornisce la toolchain Swift 6.
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+      - name: Required documents
+        run: |
+          set -euo pipefail
+          for f in README.md ISTRUZIONI.md INSTRUCTIONS.md SECURITY_MODEL.md AGENTS.md MAP.md PLAN.md LICENSE VERSION config/app.config.json; do
+            test -s "$f" || { echo "Missing $f" >&2; exit 1; }
+          done
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test
