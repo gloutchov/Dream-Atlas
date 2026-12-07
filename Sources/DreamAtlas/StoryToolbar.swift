@@ -15,6 +15,7 @@ struct StoryToolbar: View {
     let editCaption: (DreamImage) -> Void
     let addNote: () -> Void
     let editLink: () -> Void
+    var proofreadSelection: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -103,6 +104,13 @@ struct StoryToolbar: View {
                 .help(text(.image))
                 glyph(.addNote, icon: "text.append", active: false, action: addNote)
                     .disabled(!canInsertNote)
+                if let proofreadSelection {
+                    let title = OllamaString.proofreadSelection.text(language)
+                    Button(title, systemImage: "text.badge.checkmark", action: proofreadSelection)
+                        .labelStyle(.iconOnly)
+                        .help(title)
+                        .disabled(!selection.canProofread)
+                }
             }
         }
     }

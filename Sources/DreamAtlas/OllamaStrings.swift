@@ -3,7 +3,7 @@ import DreamAtlasCore
 
 enum OllamaString {
     case enabled, port, model, chooseModel, check, checking, ready, noModels, cloudRequired, invalidPort
-    case proofread, reflect, localConsent, run, running, cancel, close, original, proposed, edit, unchanged
+    case proofread, proofreadSelection, reflect, localConsent, selectionConsent, applySelection, run, running, cancel, close, original, proposed, edit, unchanged
     case issue(OllamaError)
 
     func text(_ language: InterfaceLanguage) -> String {
@@ -30,6 +30,12 @@ enum OllamaString {
         case (.invalidPort, .english): "Enter a port between 1 and 65,535."
         case (.proofread, .italian): "Correggi ortografia e grammatica…"
         case (.proofread, .english): "Check spelling and grammar…"
+        case (.proofreadSelection, .italian): "Correggi selezione…"
+        case (.proofreadSelection, .english): "Proofread selection…"
+        case (.selectionConsent, .italian): "L’app invierà solo il testo selezionato a Ollama su questo Mac."
+        case (.selectionConsent, .english): "The app will send only the selected text to Ollama on this Mac."
+        case (.applySelection, .italian): "Applica alla selezione"
+        case (.applySelection, .english): "Apply to selection"
         case (.reflect, .italian): "Chiedi spunti di interpretazione…"
         case (.reflect, .english): "Ask for reflection prompts…"
         case (.localConsent, .italian): "L’app invierà il testo del racconto salvato a Ollama su questo Mac."
@@ -60,6 +66,10 @@ enum OllamaString {
         case (.issue(.cloudStatusUnavailable), .english): "Could not verify cloud status. Update Ollama."
         case (.issue(.modelUnavailable), .italian): "Scegli un modello locale installato che genera testo."
         case (.issue(.modelUnavailable), .english): "Choose an installed local text generation model."
+        case (.issue(.insufficientMemory), .italian): "Memoria insufficiente per caricare il modello. Scegline uno più piccolo in Impostazioni → Ollama."
+        case (.issue(.insufficientMemory), .english): "There isn’t enough memory to load this model. Choose a smaller one in Settings → Ollama."
+        case (.issue(.serverFailure), .italian): "Ollama ha interrotto l’elaborazione. Verifica il modello e riprova."
+        case (.issue(.serverFailure), .english): "Ollama stopped processing. Check the model and try again."
         case (.issue(.invalidResponse), .italian): "Ollama ha restituito una risposta non utilizzabile."
         case (.issue(.invalidResponse), .english): "Ollama returned an unusable response."
         case (.issue(.emptyStory), .italian): "Il racconto salvato non contiene testo."

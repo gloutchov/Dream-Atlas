@@ -99,8 +99,9 @@ struct JournalView: View {
             if pendingAction == .delete { Text(text(.deleteMessage)) }
         }
         .sheet(item: $ollamaRequest) { request in
-            OllamaReviewSheet(request: request, language: language) { story, source in
-                try journal.editSuggestedStory(story, for: source)
+            OllamaReviewSheet(original: request.entry.dream.story, action: request.action,
+                              scope: .savedStory, language: language) { story in
+                try journal.editSuggestedStory(story, for: request.entry)
             }
         }
         .sheet(isPresented: $showingBlog) {

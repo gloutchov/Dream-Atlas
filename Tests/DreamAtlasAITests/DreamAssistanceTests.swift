@@ -120,16 +120,31 @@ private let model = "qwen-fixture:small"
     await #expect(throws: CancellationError.self) { try await task.value }
 }
 
+@Test(arguments: [
+    ("model requires 12.0 GiB but only 7.5 GiB are available (after 256.0 MiB overhead)", OllamaError.insufficientMemory),
+    ("model requires more system memory (9 GiB) than is available (4 GiB)", OllamaError.insufficientMemory),
+    ("fixture: runner stopped", OllamaError.serverFailure)
+])
+func reportsModelLoadingFailuresWithoutExposingTheServerMessage(message: String, expected: OllamaError) async {
+    let mock = MockOllama(chatError: message)
+    let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
+    await #expect(throws: expected) {
+        try await client.complete(model: model, instructions: "Fixture", input: "Synthetic", structured: false)
+    }
+}
+
 private actor MockOllama {
     enum Mode { case local, unknownPolicy, cloudReenabled, remoteAlias }
     private let mode: Mode
     private let completion: String
+    private let chatError: String?
     private var urls = [URL]()
     private var body: String?
 
-    init(mode: Mode = .local, completion: String = "Fixture") {
+    init(mode: Mode = .local, completion: String = "Fixture", chatError: String? = nil) {
         self.mode = mode
         self.completion = completion
+        self.chatError = chatError
     }
 
     func send(_ request: URLRequest) throws -> OllamaResponse {
@@ -149,6 +164,10 @@ private actor MockOllama {
                 : Data(#"{"capabilities":["completion"]}"#.utf8)
         case "/api/chat":
             body = String(decoding: try #require(request.httpBody), as: UTF8.self)
+            if let chatError {
+                let errorData = try JSONSerialization.data(withJSONObject: ["error": chatError])
+                return OllamaResponse(code: 500, data: errorData)
+            }
             data = try JSONSerialization.data(withJSONObject: [
                 "model": model, "message": ["role": "assistant", "content": completion],
                 "done": true, "done_reason": "stop"

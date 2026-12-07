@@ -21,6 +21,8 @@ L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi sc
 
 ## 4. Formattazione, link e note
 
+L’area **Racconto** segue la larghezza e l’altezza della finestra. Note e tag scorrono nel riquadro sottostante. Trascina il divisore per regolare lo spazio tra i due riquadri.
+
 - Usa i pulsanti **Grassetto**, **Corsivo**, **Sottolineato**, **Apice** e **Pedice** sulla selezione. Senza selezione, il formato si applica al testo che digiti. Il menu con i punti cambia la dimensione. **Allineamento** agisce sui paragrafi e offre sinistra, centro, destra e giustificato.
 - Premi il pulsante di citazione `"` per attivare o disattivare rientro e corsivo per il paragrafo. Per un dialogo, digita `<<` e `>>` per ottenere `«` e `»`. `⌘Z` riporta il testo allo stato precedente al secondo tasto.
 - Seleziona le parole che devono diventare un link, apri **Collegamento web** e inserisci un indirizzo `https://` o `http://`. Per rimuoverlo, applica il campo vuoto alla selezione. In sola lettura, un clic apre il browser.
@@ -74,7 +76,9 @@ L’AI è facoltativa e parte disattivata. Per usarla, installa una versione di 
 2. Apri un racconto salvato in lettura. Nel menu **Ollama** scegli **Correggi ortografia e grammatica…** oppure **Chiedi spunti di interpretazione…**. Premi **Elabora con Ollama** per inviare il testo al servizio su questo Mac. **Interrompi** annulla l’operazione dal lato dell’app.
 3. Per correggere, confronta **Originale** e **Proposta**. **Apri la proposta nell’editor** crea una bozza con la correzione. Salvala solo dopo averla riletta. Gli spunti di interpretazione appaiono in un pannello separato e si perdono alla chiusura.
 
-Il limite predefinito è 6.000 byte UTF-8 per il testo e, per la correzione, 60 frammenti formattati. L’app conserva stili, link, immagini e note quando prepara la bozza. Per testi più lunghi o risposte poco pertinenti, puoi continuare a modificare il racconto nell’editor. Se la verifica fallisce, controlla avvio del servizio, porta, presenza del modello e modalità solo locale.
+Per correggere una frase direttamente nell’editor, selezionala e premi **Correggi selezione…** nella barra di formattazione. Seleziona solo testo, lasciando fuori immagini e richiami delle note. Premi **Elabora con Ollama** per inviare la selezione, anche se la bozza non è ancora salvata. Confronta **Originale** e **Proposta**, poi premi **Applica alla selezione** oppure chiudi il pannello per scartarla. Puoi usare `⌘Z` per annullare la sostituzione. Premi **Salva** per conservarla nel diario.
+
+Il limite predefinito è 6.000 byte UTF-8 per il testo e, per la correzione, 60 frammenti formattati. L’app conserva stili, link, immagini e note quando prepara la bozza. Per testi più lunghi o risposte poco pertinenti, puoi continuare a modificare il racconto nell’editor. Se la verifica fallisce, controlla avvio del servizio, porta, presenza del modello e modalità solo locale. Se Ollama segnala memoria insufficiente, seleziona un modello più piccolo nella scheda **Ollama**.
 
 ## 10. Aggiornamento, copie e rimozione
 

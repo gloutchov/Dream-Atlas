@@ -11,19 +11,31 @@ final class StoryTextView: NSTextView {
         defer { updatingImages = false }
         let hadImages = !imageLayout.pictures.isEmpty
         imageLayout.update(in: self)
-        guard hadImages || !imageLayout.pictures.isEmpty else { return }
-        let bottom = imageLayout.pictures.last?.frame.maxY ?? 0
-        minSize.height = ceil(bottom + textContainerInset.height * 2)
+        let imageBottom = imageLayout.pictures.last?.frame.maxY ?? 0
+        let imageHeight = ceil(imageBottom + textContainerInset.height * 2)
+        let viewportHeight = enclosingScrollView?.contentSize.height ?? 0
+        let previousMinimum = minSize.height
+        minSize.height = max(viewportHeight, imageHeight)
         if frame.height < minSize.height {
             setFrameSize(NSSize(width: frame.width, height: minSize.height))
+        } else if frame.height == previousMinimum, minSize.height < previousMinimum,
+                  let layoutManager, let textContainer {
+            layoutManager.ensureLayout(for: textContainer)
+            let textHeight = ceil(layoutManager.usedRect(for: textContainer).maxY + textContainerInset.height * 2)
+            setFrameSize(NSSize(width: frame.width, height: max(minSize.height, textHeight)))
         }
-        needsDisplay = true
+        if hadImages || !imageLayout.pictures.isEmpty { needsDisplay = true }
     }
 
     override func setFrameSize(_ newSize: NSSize) {
         let changedWidth = newSize.width != frame.width
         super.setFrameSize(newSize)
         if changedWidth { refreshImageLayout() }
+    }
+
+    override func resize(withOldSuperviewSize oldSize: NSSize) {
+        super.resize(withOldSuperviewSize: oldSize)
+        if superview?.frame.height != oldSize.height { refreshImageLayout() }
     }
 
     override func draw(_ dirtyRect: NSRect) {

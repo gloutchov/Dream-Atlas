@@ -127,3 +127,77 @@ func textReflowsAroundAPlacedImageAndReturnsToFullWidth(_ placement: StoryImageP
     #expect(view.imageLayout.pictures.isEmpty && (container as? StoryTextContainer)?.imageExclusions.isEmpty == true)
     #expect(StoryPresentation.read(storage).story.placement(of: image.id) == .block)
 }
+
+@MainActor @Test func proofreadingReplacesOnlyTheSelectedPhraseAndCanBeUndone() throws {
+    let controller = StoryTextController(limits: .defaults)
+    let note = StoryNote(text: "Nota sintetica")
+    let prefix = "🌙 Inizio. "
+    var emphasis = StoryStyle()
+    emphasis.bold = true
+    let original = StoryDocument(runs: [
+        .text(prefix, StoryStyle()), .text("Io o visto", emphasis),
+        .text(" una casa. Fine.", StoryStyle()), .note(note)
+    ])
+    let scroll = controller.makeView(draft: DreamDraft(richStory: original), editable: true, label: "Racconto")
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 320),
+                          styleMask: [.titled], backing: .buffered, defer: true)
+    window.contentView = scroll
+    let view = try #require(scroll.documentView as? NSTextView)
+    let storage = try #require(view.textStorage)
+    window.makeFirstResponder(view)
+    view.setSelectedRange(NSRange(location: prefix.utf16.count, length: "Io o visto una casa.".utf16.count))
+    let excerpt = try #require(controller.selectedExcerpt())
+    #expect(controller.selection.canProofread)
+    #expect(excerpt.story.runs == [.text("Io o visto", emphasis), .text(" una casa.", StoryStyle())])
+    let suggestion = StoryDocument(runs: [.text("Io ho visto", emphasis), .text(" una casa.", StoryStyle())])
+
+    try controller.applyProofreading(suggestion, to: excerpt, bodyLimit: 256)
+    #expect(StoryPresentation.read(storage).story.runs == [
+        .text(prefix, StoryStyle()), .text("Io ho visto", emphasis),
+        .text(" una casa. Fine.", StoryStyle()), .note(note)
+    ])
+    #expect(view.selectedRange() == NSRange(location: prefix.utf16.count + "Io ho visto una casa.".utf16.count, length: 0))
+    let undo = try #require(view.undoManager)
+    #expect(undo.canUndo)
+    undo.undo()
+    #expect(StoryPresentation.read(storage).story == original)
+}
+
+@MainActor @Test func proofreadingRejectsAttachmentsStaleSelectionsAndOversizedDrafts() throws {
+    let controller = StoryTextController(limits: .defaults)
+    let note = StoryNote(text: "Nota sintetica")
+    let original = StoryDocument(runs: [.text("Luna blu", StoryStyle()), .note(note)])
+    let scroll = controller.makeView(draft: DreamDraft(richStory: original), editable: true, label: "Racconto")
+    let view = try #require(scroll.documentView as? NSTextView)
+    let storage = try #require(view.textStorage)
+    view.setSelectedRange(NSRange(location: 0, length: storage.length))
+    #expect(!controller.selection.canProofread)
+    #expect(controller.selectedExcerpt() == nil)
+
+    view.setSelectedRange(NSRange(location: 0, length: 4))
+    let excerpt = try #require(controller.selectedExcerpt())
+    let suggestion = StoryDocument(runs: [.text("Pianeta", StoryStyle())])
+    #expect(throws: JournalError.bodyTooLong) {
+        try controller.applyProofreading(suggestion, to: excerpt, bodyLimit: original.plainText.utf8.count)
+    }
+    #expect(StoryPresentation.read(storage).story == original)
+
+    view.insertText("Luna", replacementRange: NSRange(location: 0, length: 4))
+    #expect(throws: JournalError.entryChanged) {
+        try controller.applyProofreading(suggestion, to: excerpt, bodyLimit: 256)
+    }
+    #expect(StoryPresentation.read(storage).story == original)
+}
+
+@MainActor @Test func editorTextViewFollowsTheClipHeightWithoutLosingItsContents() throws {
+    let controller = StoryTextController(limits: .defaults)
+    let scroll = controller.makeView(draft: DreamDraft(body: "Un racconto breve."), editable: true, label: "Racconto")
+    let view = try #require(scroll.documentView as? NSTextView)
+    for height in [160.0, 410.0, 220.0] {
+        scroll.setFrameSize(NSSize(width: 440, height: height))
+        scroll.layoutSubtreeIfNeeded()
+        #expect(view.frame.height >= scroll.contentSize.height)
+        #expect(view.frame.height <= scroll.contentSize.height + 2)
+        #expect(view.string == "Un racconto breve.")
+    }
+}

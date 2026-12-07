@@ -14,7 +14,7 @@ open "$(bash scripts/build-app.sh)"
 
 Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e premi **Modifica**. La barra di formattazione contiene citazioni, link, immagini e note. Dal menu dell’immagine, **Disposizione** permette di affiancarle al testo a sinistra o a destra. Dopo **Salva**, usa **Esporta o stampa** per creare una copia impaginata. Cerca `#casa` per filtrare il diario e apri **Mappa** per esplorare i collegamenti. In **Blog** seleziona i sogni salvati e le immagini, poi usa **Genera anteprima** ed **Esporta sito…**. **Dream Atlas → Impostazioni** conserva lingua e tema fra gli avvii. Nella scheda **GitHub** puoi configurare la pubblicazione. La destinazione resta nelle preferenze locali e il token nel Portachiavi. I valori iniziali e i limiti si configurano in `config/app.config.json` prima della build.
 
-**Impostazioni → Ollama** configura l’AI locale facoltativa. Da un racconto salvato puoi confrontare una proposta di correzione con l’originale o chiedere spunti di interpretazione. [Configurazione e uso](ISTRUZIONI.md#9-ollama-locale)
+**Impostazioni → Ollama** configura l’AI locale facoltativa. Puoi chiedere spunti su un racconto salvato o confrontare una proposta di correzione per l’intero racconto o per il testo selezionato nell’editor. [Configurazione e uso](ISTRUZIONI.md#9-ollama-locale)
 
 ### Sviluppo e distribuzione
 
@@ -40,7 +40,7 @@ open "$(bash scripts/build-app.sh)"
 
 Choose **New Dream** to write a story or select a saved one and click **Edit**. The formatting toolbar includes quotes, links, images and footnotes. Use **Layout** in an image’s menu to wrap text beside it. After clicking **Save**, use **Export or Print** to create a paginated copy. Search for `#casa` to filter the journal and open **Map** to explore connections. In **Blog**, choose saved dreams and images, then use **Generate preview** and **Export site…**. **Dream Atlas → Settings** keeps language and appearance preferences across launches. Use the **GitHub** tab to set up publishing. The destination lives in local preferences and the token in Keychain. Set defaults and limits in `config/app.config.json` before building.
 
-Use **Settings → Ollama** to set up optional local AI. From a saved story you can compare a proofreading suggestion with the original or ask for reflection prompts. [Setup and use](INSTRUCTIONS.md#9-local-ollama)
+Use **Settings → Ollama** to set up optional local AI. Ask for reflection prompts on a saved story or compare a proofreading suggestion for the whole story or selected text in the editor. [Setup and use](INSTRUCTIONS.md#9-local-ollama)
 
 ### Development and distribution
 

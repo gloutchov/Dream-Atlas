@@ -21,6 +21,8 @@ The app opens the journal window. In **Dream Atlas → Settings**, choose a **La
 
 ## 4. Formatting, links and footnotes
 
+The **Story** area follows the window’s width and height. Footnotes and tags scroll in the pane below. Drag the divider to adjust the space between the panes.
+
 - Use **Bold**, **Italic**, **Underline**, **Superscript** and **Subscript** on a selection. With no selection, the style applies to new typing. Use the point-size menu to change font size. **Alignment** applies to paragraphs and offers left, center, right and justified.
 - Click the quote button `"` to toggle paragraph indentation and italics. For dialogue, type `<<` and `>>` to get `«` and `»`. `⌘Z` restores the text as it was before the second keystroke.
 - Select the words you want to link, open **Web Link** and enter an `https://` or `http://` address. To remove the link, apply an empty address to the selection. In the reading view, clicking the link opens the browser.
@@ -74,7 +76,9 @@ AI is optional and starts disabled. To use it, install an Ollama version that ex
 2. Open a saved story in the reading view. In the **Ollama** menu choose **Check spelling and grammar…** or **Ask for reflection prompts…**. Click **Run with Ollama** to send the text to the service on this Mac. **Stop** cancels the operation in the app.
 3. To proofread, compare **Original** and **Suggestion**. **Open suggestion in editor** creates a draft with the proposed correction. Read the draft before saving it. Reflection prompts appear in a separate panel and are discarded when it closes.
 
-The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments for proofreading. The app preserves styles, links, images and notes when preparing the draft. You can keep editing longer stories or revise unsuitable suggestions in the editor. If the check fails, verify that Ollama is running, the port is correct, a model is installed and cloud is disabled.
+To proofread a sentence directly in the editor, select it and click **Proofread selection…** in the formatting toolbar. Select text only, leaving out images and footnote markers. Click **Run with Ollama** to send the selection, including from an unsaved draft. Compare **Original** and **Suggestion**, then click **Apply to selection** or close the panel to discard it. Use `⌘Z` to undo the replacement. Click **Save** to keep it in the journal.
+
+The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments for proofreading. The app preserves styles, links, images and notes when preparing the draft. You can keep editing longer stories or revise unsuitable suggestions in the editor. If the check fails, verify that Ollama is running, the port is correct, a model is installed and cloud is disabled. If Ollama reports insufficient memory, choose a smaller model in the **Ollama** tab.
 
 ## 10. Updating, copies and removal
 

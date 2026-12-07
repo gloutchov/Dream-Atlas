@@ -3,6 +3,7 @@ import Foundation
 
 package enum OllamaError: Error, Equatable {
     case unavailable, timedOut, cloudActive, cloudStatusUnavailable, modelUnavailable, invalidResponse
+    case insufficientMemory, serverFailure
     case emptyStory, storyTooLong, storyChanged
 }
 
@@ -96,11 +97,29 @@ package struct OllamaClient: Sendable {
         }
         try Task.checkCancellation()
         if response.code == 404 && (route == .show || route == .chat) { throw OllamaError.modelUnavailable }
+        if (500...599).contains(response.code) {
+            if route == .chat, response.data.count <= limits.responseBytes,
+               let failure = try? JSONDecoder().decode(ServerFailure.self, from: response.data),
+               failure.isModelMemoryError {
+                throw OllamaError.insufficientMemory
+            }
+            throw OllamaError.serverFailure
+        }
         guard response.code == 200, response.data.count <= limits.responseBytes,
               let value = try? JSONDecoder().decode(T.self, from: response.data) else {
             throw OllamaError.invalidResponse
         }
         return value
+    }
+
+    private struct ServerFailure: Decodable {
+        let error: String
+
+        var isModelMemoryError: Bool {
+            let text = error.lowercased()
+            return text.hasPrefix("model requires more system memory") ||
+                (text.hasPrefix("model requires ") && text.contains(" but only ") && text.contains(" are available"))
+        }
     }
 
     private struct Status: Decodable {

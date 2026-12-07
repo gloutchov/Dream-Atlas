@@ -5,9 +5,17 @@ package struct StorySelection: Equatable {
     package var style = StoryStyle()
     package var paragraph = StoryStyle()
     package var hasText = false
+    package var canProofread = false
     package var range = NSRange(location: 0, length: 0)
 
     package init() {}
+}
+
+package struct StoryTextExcerpt: Identifiable {
+    package let id = UUID()
+    package let story: StoryDocument
+    fileprivate let range: NSRange
+    fileprivate let revision: UUID
 }
 
 @MainActor
@@ -16,6 +24,7 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
     private weak var view: StoryTextView?
     private var storage: NSTextStorage?
     private var renumbering = false
+    private var revision = UUID()
     package var changed: ((StoryDocument, [DreamImage]) -> Void)?
     package var selectionChanged: ((StorySelection) -> Void)?
 
@@ -30,6 +39,7 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
         scroll.autohidesScrollers = true
         let storage = NSTextStorage()
         self.storage = storage
+        revision = UUID()
         let layout = NSLayoutManager()
         let container = StoryTextContainer(size: NSSize(width: scroll.contentView.bounds.width,
                                                          height: .greatestFiniteMagnitude))
@@ -82,7 +92,49 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
             ? StoryPresentation.style(from: storage.attributes(at: paragraph.location, effectiveRange: nil))
             : result.style
         result.hasText = range.length > 0 && containsText(in: range, storage: storage)
+        result.canProofread = result.hasText && proofreadable(range, view: view, storage: storage)
         return result
+    }
+
+    package func selectedExcerpt() -> StoryTextExcerpt? {
+        guard let view, let storage = view.textStorage else { return nil }
+        let range = view.selectedRange()
+        guard proofreadable(range, view: view, storage: storage) else { return nil }
+        let story = StoryPresentation.read(storage.attributedSubstring(from: range)).story
+        return StoryTextExcerpt(story: story, range: range, revision: revision)
+    }
+
+    package func applyProofreading(_ story: StoryDocument, to excerpt: StoryTextExcerpt, bodyLimit: Int) throws {
+        guard excerpt.revision == revision, let view, view.isEditable, let storage = view.textStorage,
+              let range = bounded(excerpt.range, in: storage) else { throw JournalError.entryChanged }
+        guard story.runs.count == excerpt.story.runs.count,
+              zip(story.runs, excerpt.story.runs).allSatisfy({ runs in
+                  guard case let .text(revised, style) = runs.0, case let .text(original, originalStyle) = runs.1 else {
+                      return false
+                  }
+                  return style == originalStyle && !revised.contains("\u{fffc}") && !revised.contains("\0")
+                      && revised.filter(\.isNewline) == original.filter(\.isNewline)
+              }) else { throw JournalError.invalidStory }
+
+        let replacement = StoryPresentation.render(DreamDraft(richStory: story), limits: limits)
+        let updated = NSMutableAttributedString(attributedString: storage)
+        updated.replaceCharacters(in: range, with: replacement)
+        let revised = StoryPresentation.read(updated)
+        guard revised.story.plainText.utf8.count <= bodyLimit else { throw JournalError.bodyTooLong }
+        try revised.story.validate(images: revised.images, limits: limits)
+        _ = try revised.story.encoded(limits: limits)
+        guard replace(range, with: replacement, caret: range.location + replacement.length) else {
+            throw JournalError.invalidStory
+        }
+    }
+
+    private func proofreadable(_ range: NSRange, view: NSTextView, storage: NSAttributedString) -> Bool {
+        guard view.isEditable, !view.hasMarkedText(), view.selectedRanges.count == 1,
+              range.length > 0, let range = bounded(range, in: storage) else { return false }
+        let source = storage.string as NSString
+        guard source.rangeOfComposedCharacterSequences(for: range) == range else { return false }
+        let text = source.substring(with: range)
+        return !text.contains("\u{fffc}") && text.contains(where: { !$0.isWhitespace })
     }
 
     package func formatSelection(_ change: (inout StoryStyle) -> Void) {
@@ -157,6 +209,7 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
 
     package func textDidChange(_ notification: Notification) {
         guard !renumbering, let storage = view?.textStorage else { return }
+        revision = UUID()
         renumberNotes(in: storage)
         view?.refreshImageLayout()
         let result = StoryPresentation.read(storage)
@@ -233,14 +286,16 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
         character == 10 || character == 13 || character == 0x2028 || character == 0x2029
     }
 
-    private func replace(_ range: NSRange, with replacement: NSAttributedString, caret: Int) {
-        guard let view, view.isEditable, let storage = view.textStorage,
-              view.shouldChangeText(in: range, replacementString: replacement.string) else { return }
+    @discardableResult
+    private func replace(_ range: NSRange, with replacement: NSAttributedString, caret: Int) -> Bool {
+        guard let view, view.isEditable, let storage = view.textStorage else { return false }
         view.breakUndoCoalescing()
+        guard view.shouldChangeText(in: range, replacementString: replacement.string) else { return false }
         storage.replaceCharacters(in: range, with: replacement)
         view.setSelectedRange(NSRange(location: min(caret, storage.length), length: 0))
         view.didChangeText()
         view.breakUndoCoalescing()
+        return true
     }
 
     private func renumberNotes(in storage: NSTextStorage) {
@@ -264,7 +319,8 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
     }
 
     private func bounded(_ range: NSRange, in storage: NSAttributedString) -> NSRange? {
-        guard range.location <= storage.length, range.length <= storage.length - range.location else { return nil }
+        guard range.location >= 0, range.location <= storage.length, range.length >= 0,
+              range.length <= storage.length - range.location else { return nil }
         return range
     }
 

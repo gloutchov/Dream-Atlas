@@ -9,9 +9,13 @@ struct OllamaReviewRequest: Identifiable {
 }
 
 struct OllamaReviewSheet: View {
-    let request: OllamaReviewRequest
+    enum Scope { case savedStory, selection }
+
+    let original: StoryDocument
+    let action: DreamAssistanceAction
+    let scope: Scope
     let language: InterfaceLanguage
-    let apply: (StoryDocument, DreamEntry) throws -> Void
+    let apply: (StoryDocument) throws -> Void
     @Environment(OllamaPreferences.self) private var preferences
     @Environment(\.dismiss) private var dismiss
     @State private var runID: UUID?
@@ -20,14 +24,14 @@ struct OllamaReviewSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(text(request.action == .correction ? .proofread : .reflect))
+            Text(text(scope == .selection ? .proofreadSelection : action == .correction ? .proofread : .reflect))
                 .font(.title2.bold())
             if let result {
                 review(result)
             } else if runID != nil {
                 ProgressView(text(.running))
             } else {
-                Text(text(.localConsent))
+                Text(text(scope == .selection ? .selectionConsent : .localConsent))
                 if let model = preferences.model {
                     Label { Text(verbatim: model) } icon: { Image(systemName: "cpu") }
                         .foregroundStyle(.secondary)
@@ -42,8 +46,8 @@ struct OllamaReviewSheet: View {
                     .keyboardShortcut(.cancelAction)
                 if runID != nil {
                     Button(text(.cancel)) { runID = nil }
-                } else if case let .correction(story) = result, story != request.entry.dream.story {
-                    Button(text(.edit)) { openEditor(with: story) }.buttonStyle(.borderedProminent)
+                } else if case let .correction(story) = result, story != original {
+                    Button(text(scope == .selection ? .applySelection : .edit)) { accept(story) }.buttonStyle(.borderedProminent)
                 } else if result == nil {
                     Button(text(.run)) {
                         issue = nil
@@ -67,13 +71,13 @@ struct OllamaReviewSheet: View {
 
     @ViewBuilder private func review(_ result: DreamAssistanceResult) -> some View {
         switch result {
-        case let .correction(story) where story == request.entry.dream.story:
+        case let .correction(story) where story == original:
             Label(text(.unchanged), systemImage: "checkmark.circle")
         case let .correction(story):
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(text(.original)).font(.headline)
-                    storyText(request.entry.dream.story.plainText)
+                    storyText(original.plainText)
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text(text(.proposed)).font(.headline)
@@ -101,7 +105,7 @@ struct OllamaReviewSheet: View {
         do {
             let client = OllamaClient(port: preferences.port, limits: preferences.limits)
             let generated = try await DreamAssistance(client: client)
-                .run(request.action, story: request.entry.dream.story, model: model, language: language)
+                .run(action, story: original, model: model, language: language)
             try Task.checkCancellation()
             result = generated
         } catch {
@@ -110,12 +114,14 @@ struct OllamaReviewSheet: View {
         }
     }
 
-    private func openEditor(with story: StoryDocument) {
+    private func accept(_ story: StoryDocument) {
         do {
-            try apply(story, request.entry)
+            try apply(story)
             dismiss()
         } catch JournalError.entryChanged {
             issue = .storyChanged
+        } catch JournalError.bodyTooLong {
+            issue = .storyTooLong
         } catch {
             issue = .invalidResponse
         }

@@ -28,7 +28,7 @@ struct OllamaTransport: Sendable {
             let connection = request.url?.path == "/api/chat" ? generation : probes
             let (bytes, response) = try await connection.session.bytes(for: request)
             guard let http = response as? HTTPURLResponse else { throw OllamaError.invalidResponse }
-            guard (200...299).contains(http.statusCode) else {
+            guard (200...299).contains(http.statusCode) || (500...599).contains(http.statusCode) else {
                 return OllamaResponse(code: http.statusCode, data: Data())
             }
             guard http.expectedContentLength <= limits.responseBytes else { throw OllamaError.invalidResponse }

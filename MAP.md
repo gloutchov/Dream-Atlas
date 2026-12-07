@@ -9,7 +9,7 @@ Dream-Atlas/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
 |   |   |-- Blog*.swift     # Selezione, anteprima WebKit, export e pubblicazione
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
-|   |   `-- Ollama*.swift   # Impostazioni, confronto e spunti di interpretazione
+|   |   `-- Ollama*.swift   # Impostazioni, confronto per racconto o selezione e spunti di interpretazione
 |   |-- DreamAtlasAI/        # Trasporto Ollama, controllo cloud e risposte strutturate
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
@@ -20,7 +20,7 @@ Dream-Atlas/
 |   |-- DreamAtlasAITests/   # Trasporto simulato, limiti e protezione dei dati del diario
 |   |-- DreamAtlasBlogTests/ # Selezione, HTML, metadati, percorsi e cartelle di export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
-|   |-- DreamAtlasDocumentTests/ # Formattazione, input AppKit e PDF multipagina
+|   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
 |-- config/                  # Configurazione JSON e metadati bundle
@@ -48,7 +48,7 @@ Dream-Atlas/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
 |   |   |-- Blog*.swift     # Selection, WebKit preview, export and publishing
 |   |   |-- Pages*.swift    # GitHub setup form
-|   |   `-- Ollama*.swift   # Settings, suggestion comparison and reflections
+|   |   `-- Ollama*.swift   # Settings, whole-story and selection comparison, and reflection prompts
 |   |-- DreamAtlasAI/        # Ollama transport, cloud checks and structured replies
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
@@ -59,7 +59,7 @@ Dream-Atlas/
 |   |-- DreamAtlasAITests/   # Mocked transport, bounds and journal data protection
 |   |-- DreamAtlasBlogTests/ # Selection, HTML, metadata, paths and export folders
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
-|   |-- DreamAtlasDocumentTests/ # Formatting, AppKit input and multipage PDF
+|   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
 |-- config/                  # JSON configuration and bundle metadata

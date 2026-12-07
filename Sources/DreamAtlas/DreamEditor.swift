@@ -15,6 +15,8 @@ struct DreamEditor: View {
     let hasChanges: Bool
     let issue: JournalError?
 
+    @Environment(OllamaPreferences.self) private var ollama
+    @State private var selectedExcerpt: StoryTextExcerpt?
     @State private var controller: StoryTextController
     @State private var selection = StorySelection()
     @State private var dialog: StoryEditRequest?
@@ -34,57 +36,32 @@ struct DreamEditor: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 14) {
             if let issue {
-                message(issue).padding([.top, .horizontal], 22)
+                message(issue)
             } else if hasChanges {
-                Text(text(.changed)).foregroundStyle(.secondary).padding([.top, .horizontal], 22)
+                Text(text(.changed)).foregroundStyle(.secondary)
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    TextField(text(.title), text: $draft.title)
-                        .font(.title2)
-                        .accessibilityLabel(text(.title))
-                    DatePicker(text(.date), selection: $draft.date, displayedComponents: .date)
-                        .datePickerStyle(.field)
-                        .environment(\.calendar, DreamDay.calendar)
-                        .environment(\.timeZone, .gmt)
-                    StoryToolbar(
-                        controller: controller, selection: selection, size: limits.story.defaultFontSize,
-                        images: draft.images, story: draft.story,
-                        canInsertImage: draft.images.count < limits.images.count && imageRequest == nil,
-                        canInsertNote: draft.story.notes.count < limits.story.noteCount, language: language,
-                        addImage: {
-                            imageLocation = controller.selection.range.location
-                            choosingImage = true
-                        },
-                        editCaption: { dialog = .caption($0) },
-                        addNote: { dialog = .note(nil, controller.selection.range.location) },
-                        editLink: {
-                            let selected = controller.selection
-                            dialog = .link(selected.range, selected.style.link ?? "")
-                        }
-                    )
-                    .disabled(imageRequest != nil)
-                    StoryTextPane(controller: controller, draft: draft, editable: imageRequest == nil, label: text(.body))
-                        .frame(height: 300)
-                        .background(.background, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.quaternary).allowsHitTesting(false))
-                    if imageRequest != nil {
-                        ProgressView(text(.importingImage)).controlSize(.small)
-                    }
-                    if let importIssue { message(importIssue) }
-                    StoryNotesView(notes: draft.story.notes, language: language) { note in
-                        dialog = .note(note, controller.selection.range.location)
-                    }
-                    Divider()
-                    DreamTagsEditor(edits: $draft.tagEdits, story: draft.body, limit: limits.tagEditsPerDream,
-                                    language: language)
-                }
-                .padding(22)
+            TextField(text(.title), text: $draft.title)
+                .font(.title2)
+                .accessibilityLabel(text(.title))
+            DatePicker(text(.date), selection: $draft.date, displayedComponents: .date)
+                .datePickerStyle(.field)
+                .environment(\.calendar, DreamDay.calendar)
+                .environment(\.timeZone, .gmt)
+            toolbar
+            VSplitView {
+                StoryTextPane(controller: controller, draft: draft, editable: imageRequest == nil, label: text(.body))
+                    .background(.background, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.quaternary).allowsHitTesting(false))
+                    .frame(minHeight: 120, maxHeight: .infinity)
+                    .layoutPriority(1)
+                details
+                    .frame(minHeight: 64, idealHeight: 108, maxHeight: 160)
             }
         }
-        .frame(minWidth: 350, minHeight: 290)
+        .padding(22)
+        .frame(minWidth: 350, minHeight: 330)
         .onAppear {
             controller.changed = { story, images in
                 var edited = draft
@@ -112,6 +89,52 @@ struct DreamEditor: View {
             StoryEditSheet(request: request, language: language) { input in
                 try apply(input, to: request)
             }
+        }
+        .sheet(item: $selectedExcerpt) { excerpt in
+            OllamaReviewSheet(original: excerpt.story, action: .correction, scope: .selection, language: language) { corrected in
+                try controller.applyProofreading(corrected, to: excerpt, bodyLimit: limits.bodyBytes)
+            }
+        }
+    }
+
+    private var toolbar: some View {
+        StoryToolbar(
+            controller: controller, selection: selection, size: limits.story.defaultFontSize,
+            images: draft.images, story: draft.story,
+            canInsertImage: draft.images.count < limits.images.count && imageRequest == nil,
+            canInsertNote: draft.story.notes.count < limits.story.noteCount, language: language,
+            addImage: {
+                imageLocation = controller.selection.range.location
+                choosingImage = true
+            },
+            editCaption: { dialog = .caption($0) },
+            addNote: { dialog = .note(nil, controller.selection.range.location) },
+            editLink: {
+                let selected = controller.selection
+                dialog = .link(selected.range, selected.style.link ?? "")
+            },
+            proofreadSelection: ollama.enabled && ollama.model != nil ? {
+                selectedExcerpt = controller.selectedExcerpt()
+            } : nil
+        )
+        .disabled(imageRequest != nil)
+    }
+
+    private var details: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                if imageRequest != nil {
+                    ProgressView(text(.importingImage)).controlSize(.small)
+                }
+                if let importIssue { message(importIssue) }
+                StoryNotesView(notes: draft.story.notes, language: language) { note in
+                    dialog = .note(note, controller.selection.range.location)
+                }
+                DreamTagsEditor(edits: $draft.tagEdits, story: draft.body, limit: limits.tagEditsPerDream,
+                                language: language)
+            }
+            .padding(.vertical, 8)
+            .padding(.trailing, 8)
         }
     }
 
