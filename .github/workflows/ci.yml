@@ -1,19 +1,19 @@
 name: CI
 
-# Il repository è privato. Un runner macOS non deve partire da solo:
-# l'unico innesco è workflow_dispatch (Actions → CI → Run workflow).
-# Dopo il passaggio a pubblico, sostituire il blocco `on` con:
-# on:
-#   push:
-#     branches: [main]
-#     paths-ignore: ["**.md", "LICENSE", "assets/**"]
-#   pull_request:
-#     branches: [main]
-#     paths-ignore: ["**.md", "LICENSE", "assets/**"]
-#   workflow_dispatch:
-# Non aggiungere schedule. Il filtro paths-ignore evita minuti macOS
-# sui soli documenti. Vedi PLAN.md, voce M · CI e Dependabot.
+# Parte su push a main, sulle pull request verso main e su workflow_dispatch.
+# paths-ignore salta le modifiche che toccano solo i documenti (**/*.md e docs/**).
+# Nessuna pianificazione.
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   workflow_dispatch:
 
 permissions:
