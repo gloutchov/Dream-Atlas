@@ -35,7 +35,7 @@ Dream-Atlas/
 |   `-- package-app.sh       # ZIP, DMG con collegamento ad Applicazioni e SHA256SUMS.txt
 |-- .github/
 |   |-- dependabot.yml       # Aggiornamenti mensili Swift e GitHub Actions
-|   `-- workflows/ci.yml     # Build e test macOS su push a main, pull request e avvio manuale
+|   `-- workflows/ci.yml     # Build e test su xcode-27 con Xcode 27.2
 |-- Package.swift            # Target, piattaforma e toolchain Swift
 |-- VERSION                  # Versione canonica
 |-- AGENTS.md / PLAN.md      # Regole operative e piano
@@ -85,7 +85,7 @@ Dream-Atlas/
 |   `-- package-app.sh       # ZIP, DMG with an Applications link, and SHA256SUMS.txt
 |-- .github/
 |   |-- dependabot.yml       # Monthly Swift and GitHub Actions updates
-|   `-- workflows/ci.yml     # macOS build and test on push to main, pull requests and manual start
+|   `-- workflows/ci.yml     # Build and test on xcode-27 with Xcode 27.2
 |-- Package.swift            # Swift targets, platform and toolchain
 |-- VERSION                  # Canonical version
 |-- AGENTS.md / PLAN.md      # Operating rules and roadmap

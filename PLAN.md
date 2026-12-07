@@ -26,7 +26,7 @@ Le milestone applicative prevedono un incremento minore `+0.1.0`. Per la sola la
 **M · CI e Dependabot.** Branch `patch/0.8.0-allineamento-standard`. Versione applicativa `0.9.0` invariata. Nessun tag e nessuna release: la modifica è solo configurazione e non cambia il comportamento dell’app. Stato **M**, in attesa dell’approvazione del commit.
 
 - `.github/dependabot.yml` segue lo standard dei repository attivi per gli ecosistemi `swift` (directory `/`) e `github-actions`: versione 2, cadenza mensile alle 08:00 Europe/Rome, cooldown, prefissi `chore` e `ci` con scope, gruppi `swift-minor-patch`, `security` e `github-actions`, al massimo 5 PR Swift e 2 PR per le azioni. `Package.swift` non ha dipendenze esterne: il file resta in attesa della prima dipendenza.
-- `.github/workflows/ci.yml` esegue `swift build` e `swift test` su `macos-15`, con permessi `contents: read`, concorrenza e `actions/checkout` pinnato. Il repository è pubblico. Il workflow parte su push a `main`, su `pull_request` verso `main` e su `workflow_dispatch`. `paths-ignore` esclude le modifiche solo a `**/*.md` e `docs/**`. Non c’è `schedule`.
+- `.github/workflows/ci.yml` esegue `swift build` e `swift test` sul runner GA `xcode-27`, dopo `xcode-select` su Xcode 27.2, con permessi `contents: read`, concorrenza e `actions/checkout` pinnato. Il repository è pubblico. Il workflow parte su push a `main`, su `pull_request` verso `main` e su `workflow_dispatch`. `paths-ignore` esclude le modifiche solo a `**/*.md` e `docs/**`. Non c’è `schedule`.
 
 **Funzionalità C4.**
 
@@ -95,7 +95,7 @@ App milestones target a `+0.1.0` minor increment. The product website has its ow
 **M · CI and Dependabot.** Branch `patch/0.8.0-allineamento-standard`. App version stays `0.9.0`. No tag and no release: the change is configuration only and does not change app behavior. Status **M**, waiting for approval of the commit.
 
 - `.github/dependabot.yml` follows the active-repository standard for the `swift` ecosystem (directory `/`) and `github-actions`: version 2, monthly at 08:00 Europe/Rome, cooldown, `chore` and `ci` prefixes with scope, groups `swift-minor-patch`, `security` and `github-actions`, at most 5 Swift PRs and 2 action PRs. `Package.swift` has no external dependencies, so the file waits for the first one.
-- `.github/workflows/ci.yml` runs `swift build` and `swift test` on `macos-15`, with `contents: read`, concurrency and a pinned `actions/checkout`. The repository is public. The workflow runs on push to `main`, on `pull_request` targeting `main`, and on `workflow_dispatch`. `paths-ignore` skips changes that touch only `**/*.md` and `docs/**`. There is no `schedule`.
+- `.github/workflows/ci.yml` runs `swift build` and `swift test` on the GA `xcode-27` runner, after `xcode-select` to Xcode 27.2, with `contents: read`, concurrency and a pinned `actions/checkout`. The repository is public. The workflow runs on push to `main`, on `pull_request` targeting `main`, and on `workflow_dispatch`. `paths-ignore` skips changes that touch only `**/*.md` and `docs/**`. There is no `schedule`.
 
 **C4 features.**
 

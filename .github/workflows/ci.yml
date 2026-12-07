@@ -27,9 +27,9 @@ jobs:
   test:
     name: Swift build and test (macOS)
     # Package.swift richiede swift-tools-version 6.0 e macOS 14.
-    # macos-15 è l'immagine Apple Silicon già usata dagli altri repository
-    # e fornisce la toolchain Swift 6.
-    runs-on: macos-15
+    # xcode-27 è l'immagine GA di actions/runner-images. Xcode 27.1 è il
+    # default; Xcode 27.2 sta in /Applications/Xcode_27.2.app.
+    runs-on: xcode-27
     timeout-minutes: 30
     defaults:
       run:
@@ -38,10 +38,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Select Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - name: Toolchain
         run: |
-          swift --version
           xcodebuild -version
+          swift --version
       - name: Required documents
         run: |
           set -euo pipefail
