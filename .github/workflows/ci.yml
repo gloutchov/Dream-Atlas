@@ -1,0 +1,56 @@
+name: CI
+
+# Parte su push a main, sulle pull request verso main e su workflow_dispatch.
+# paths-ignore salta le modifiche che toccano solo i documenti (**/*.md e docs/**).
+# Nessuna pianificazione.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Swift build and test (macOS)
+    # Package.swift richiede swift-tools-version 6.0 e macOS 14.
+    # xcode-27 è l'immagine GA di actions/runner-images. Xcode 27.1 è il
+    # default; Xcode 27.2 sta in /Applications/Xcode_27.2.app.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Required documents
+        run: |
+          set -euo pipefail
+          for f in README.md ISTRUZIONI.md INSTRUCTIONS.md SECURITY_MODEL.md AGENTS.md MAP.md PLAN.md LICENSE VERSION config/app.config.json; do
+            test -s "$f" || { echo "Missing $f" >&2; exit 1; }
+          done
+      - name: Build
+        run: swift build
+      - name: Test
+        run: swift test

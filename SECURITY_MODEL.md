@@ -38,6 +38,8 @@ ZIP e DMG contengono lo stesso bundle con firma ad hoc. Il DMG aggiunge un colle
 
 La pagina di presentazione in `docs/` serve HTML, CSS, script e immagini dal proprio percorso. Le schermate contengono solo dati sintetici. La pagina salva in `localStorage` le sole scelte manuali di lingua e tema. Non usa cookie, analytics, font esterni o accessi al diario. I collegamenti esterni si aprono su azione del visitatore. Questa pagina è distinta dal blog generato dall’app.
 
+Il workflow `.github/workflows/ci.yml` ha il permesso `contents: read`, non riceve il token del blog e non legge il Portachiavi. Gira sul runner GA `xcode-27` con Xcode 27.2. Parte su push a `main`, sulle pull request verso `main` e su avvio manuale; le modifiche solo ai file Markdown e a `docs/` non lo avviano. Dependabot legge i manifest del repository e non ha accesso al token. Il token a granularità fine chiamato in uso «Dream-Atlas» non è nel codice né nella cronologia Git: l’app lo accetta solo se inizia con `github_pat_` e lo conserva nel Portachiavi di macOS, servizio derivato dall’identificatore del bundle con suffisso `.pages`, account formato da ID numerico e nome del repository.
+
 ### 2. Controlli pianificati
 
 - **AI remota.** OpenAI e Ollama Cloud sono registrati come idea P8 da pianificare. L’eventuale progettazione prevede impostazioni e consensi espliciti, HTTPS, limiti, chiavi nel Portachiavi e anteprima del testo prima dell’invio.
@@ -79,6 +81,8 @@ The optional `--review` build uses a different bundle identifier and stores its 
 The ZIP and DMG include the same ad hoc signed bundle. The DMG adds a link to Applications. Use `SHA256SUMS.txt` to check the integrity of both packages. The signature has no notarization and Gatekeeper can show a warning.
 
 The product website in `docs/` serves HTML, CSS, scripts and images from its own path. Its screenshots contain only synthetic data. The page stores only manual language and appearance choices in `localStorage`. It uses no cookies, analytics, external fonts or journal access. External links open when the visitor follows them. The product website is separate from the blog exported by the app.
+
+The `.github/workflows/ci.yml` workflow has `contents: read`, does not receive the blog token and does not read Keychain. It runs on the GA `xcode-27` runner with Xcode 27.2. It runs on push to `main`, on pull requests targeting `main`, and when started manually; changes that touch only Markdown files and `docs/` do not start it. Dependabot reads the repository manifests and has no access to the token. The fine-grained token used under the name “Dream-Atlas” is not in the source or the Git history: the app accepts it only when it starts with `github_pat_` and stores it in the macOS Keychain, under a service derived from the bundle identifier plus `.pages`, with an account made of the numeric repository ID and repository name.
 
 ### 2. Planned controls
 
