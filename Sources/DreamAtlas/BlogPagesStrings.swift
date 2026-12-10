@@ -103,6 +103,14 @@ enum BlogPagesString {
         case (.issue(.network), .english): "Communication with GitHub was interrupted. Check the blog status before trying again."
         case (.issue(.invalidResponse), .italian): "GitHub ha restituito una risposta inattesa."
         case (.issue(.invalidResponse), .english): "GitHub returned an unexpected response."
+        case (.issue(.editionTooLarge(.site)), .italian): "L’edizione supera il limite di 1 GB di GitHub Pages. Puoi esportarla in locale."
+        case (.issue(.editionTooLarge(.site)), .english): "The edition exceeds the 1 GB GitHub Pages limit. You can export it locally."
+        case (.issue(.editionTooLarge(.file)), .italian): "Un file supera il limite di 100 MiB di GitHub. Puoi esportare il sito in locale."
+        case (.issue(.editionTooLarge(.file)), .english): "A file exceeds the 100 MiB GitHub limit. You can export the site locally."
+        case (.issue(.editionTooLarge(.tree)), .italian): "L’elenco dei file è troppo grande per GitHub. Puoi esportare il sito in locale."
+        case (.issue(.editionTooLarge(.tree)), .english): "The file list is too large for GitHub. You can export the site locally."
+        case (.issue(.editionUnavailable), .italian): "Impossibile leggere i file dell’edizione. Genera una nuova anteprima."
+        case (.issue(.editionUnavailable), .english): "The edition files could not be read. Generate a fresh preview."
         }
     }
 }

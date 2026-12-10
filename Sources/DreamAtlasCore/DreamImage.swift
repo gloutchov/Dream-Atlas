@@ -21,10 +21,11 @@ public struct DreamImage: Equatable, Identifiable, Sendable {
 }
 
 public enum DreamImageImporter {
+    package static let derivativeLimits = ImageLimits(count: 12, bytes: 10 * 1024 * 1024, pixels: 32_000_000,
+                                                      longestEdge: 1600, captionCharacters: 1024, jpegQuality: 0.9)
+
     package static func publicDerivative(of data: Data) throws -> Data {
-        let limits = ImageLimits(count: 12, bytes: 10 * 1024 * 1024, pixels: 32_000_000, longestEdge: 1600,
-                                 captionCharacters: 1024, jpegQuality: 0.9)
-        return try convert(data, limits: limits).data
+        try convert(data, limits: derivativeLimits).data
     }
 
     public static func load(from url: URL, limits: ImageLimits) throws -> DreamImage {
@@ -54,31 +55,12 @@ public enum DreamImageImporter {
     }
 
     static func convert(_ data: Data, limits: ImageLimits) throws -> DreamImage {
-        guard data.count <= limits.bytes else { throw JournalError.imageTooLarge }
-        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
-        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions),
-              let type = CGImageSourceGetType(source),
-              type as String == UTType.jpeg.identifier || type as String == UTType.png.identifier,
-              CGImageSourceGetCount(source) == 1,
-              CGImageSourceGetStatus(source) == .statusComplete,
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let width = properties[kCGImagePropertyPixelWidth] as? Int,
-              let height = properties[kCGImagePropertyPixelHeight] as? Int,
-              width > 0, height > 0 else { throw JournalError.invalidImage }
-        guard width <= limits.pixels / height else { throw JournalError.imageTooLarge }
-
-        let thumbnailOptions: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: limits.longestEdge,
-            kCGImageSourceShouldCacheImmediately: true
-        ]
-        guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary),
-              CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete,
-              let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
-              let bitmap = CGContext(data: nil, width: thumbnail.width, height: thumbnail.height,
-                                     bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace,
-                                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+        let (source, type) = try validatedSource(data, limits: limits)
+        let thumbnail = try thumbnail(source, longestEdge: limits.longestEdge)
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)
+        guard let colorSpace, let bitmap = CGContext(data: nil, width: thumbnail.width, height: thumbnail.height,
+                                   bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace,
+                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
             throw JournalError.invalidImage
         }
         bitmap.draw(thumbnail, in: CGRect(x: 0, y: 0, width: thumbnail.width, height: thumbnail.height))
@@ -93,5 +75,35 @@ public enum DreamImageImporter {
         let image = DreamImage(data: output as Data)
         try image.validate(limits: limits)
         return image
+    }
+
+    package static func validatedSource(_ data: Data, limits: ImageLimits) throws -> (CGImageSource, CFString) {
+        guard data.count <= limits.bytes else { throw JournalError.imageTooLarge }
+        let sourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, sourceOptions),
+              let type = CGImageSourceGetType(source),
+              type as String == UTType.jpeg.identifier || type as String == UTType.png.identifier,
+              CGImageSourceGetCount(source) == 1,
+              CGImageSourceGetStatus(source) == .statusComplete,
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              width > 0, height > 0 else { throw JournalError.invalidImage }
+        guard width <= limits.pixels / height else { throw JournalError.imageTooLarge }
+        return (source, type)
+    }
+
+    package static func thumbnail(_ source: CGImageSource, longestEdge: Int) throws -> CGImage {
+        let thumbnailOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: longestEdge,
+            kCGImageSourceShouldCacheImmediately: true
+        ]
+        guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary),
+              CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete else {
+            throw JournalError.invalidImage
+        }
+        return thumbnail
     }
 }

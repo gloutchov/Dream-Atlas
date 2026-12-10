@@ -19,8 +19,11 @@
     "bodyBytes": 262144,
     "tagEditsPerDream": 128,
     "blog": {
-      "postCount": 50,
-      "siteBytes": 100663296
+      "desktopImageEdge": 1600,
+      "mobileImageEdge": 720,
+      "webpQuality": 82,
+      "jpegQuality": 0.9,
+      "diskReserveBytes": 67108864
     },
     "story": {
       "documentBytes": 4194304,

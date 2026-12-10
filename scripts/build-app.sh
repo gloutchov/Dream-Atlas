@@ -28,6 +28,8 @@ install -m 644 config/Info.plist "$app_path/Contents/Info.plist"
 install -m 644 config/app.config.json "$app_path/Contents/Resources/app.config.json"
 install -m 644 "assets/Dream Atlas.png" "$app_path/Contents/Resources/Dream Atlas.png"
 install -m 644 assets/DreamAtlas.icns "$app_path/Contents/Resources/DreamAtlas.icns"
+install -m 644 ThirdParty/libwebp/COPYING "$app_path/Contents/Resources/libwebp-COPYING.txt"
+install -m 644 ThirdParty/libwebp/PATENTS "$app_path/Contents/Resources/libwebp-PATENTS.txt"
 /usr/bin/plutil -insert CFBundleShortVersionString -string "$(cat VERSION)" "$app_path/Contents/Info.plist"
 if "$review"; then
     /usr/bin/plutil -replace CFBundleIdentifier -string org.dreamatlas.app.review "$app_path/Contents/Info.plist"

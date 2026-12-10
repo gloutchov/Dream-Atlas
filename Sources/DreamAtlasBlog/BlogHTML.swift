@@ -8,23 +8,23 @@ struct BlogHTML {
 
     private var italian: Bool { language == .italian }
 
-    func home(featured: String, cards: [String], logoPath: String?) -> String {
+    func homeStart(logoPath: String?) -> String {
         let logo = logoPath.map { "<img class=\"masthead-logo\" src=\"\($0)\" alt=\"\">" } ?? ""
-        let list = cards.isEmpty ? "" : """
-          <ul class="post-list" aria-label="\(italian ? "Racconti" : "Stories")">
-            \(cards.joined(separator: "\n"))
-          </ul>
-        """
-        return page(title: title, root: "", body: """
+        return pageStart(title: title, root: "") + """
         <main class="shell">
           <header class="masthead">
             \(logo)
             <h1>\(escape(title))</h1>
           </header>
-          \(featured)
-          \(list)
-        </main>
-        """)
+        """
+    }
+
+    var homeListStart: String {
+        "<ul class=\"post-list\" aria-label=\"\(italian ? "Racconti" : "Stories")\">"
+    }
+
+    func homeEnd(hasList: Bool) -> String {
+        (hasList ? "</ul>" : "") + "</main>\n" + pageEnd
     }
 
     func card(_ post: BlogPost, story: StoryDocument, path: String, cover: BlogPicture?, featured: Bool) -> String {
@@ -32,7 +32,10 @@ struct BlogHTML {
         let short = String(words.prefix(160)) + (words.count > 160 ? "…" : "")
         let description = short.isEmpty ? "" : "<p>\(escape(short))</p>"
         let loading = featured ? "eager" : "lazy"
-        let image = cover.map { "<img class=\"cover\" src=\"\($0.path)\" alt=\"\" loading=\"\(loading)\">" } ?? ""
+        let sizes = featured ? "(max-width: 43rem) 100vw, 35rem" : "(max-width: 36rem) 100vw, 22rem"
+        let image = cover.map {
+            "<img class=\"cover\" \($0.attributes(root: "", sizes: sizes)) alt=\"\" loading=\"\(loading)\">"
+        } ?? ""
         let tag = featured ? "article" : "li"
         let style = featured ? "card featured" : "card"
         return """
@@ -74,6 +77,12 @@ struct BlogHTML {
     }
 
     private func page(title: String, root: String, body: String) -> String {
+        pageStart(title: title, root: root) + body + pageEnd
+    }
+
+    private var pageEnd: String { "\n</body>\n</html>" }
+
+    private func pageStart(title: String, root: String) -> String {
         """
         <!doctype html>
         <html lang="\(italian ? "it" : "en")">
@@ -86,9 +95,7 @@ struct BlogHTML {
           <link rel="stylesheet" href="\(root)\(stylePath)">
         </head>
         <body>
-        \(body)
-        </body>
-        </html>
+
         """
     }
 }

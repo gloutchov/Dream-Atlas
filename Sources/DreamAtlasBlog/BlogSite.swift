@@ -2,7 +2,7 @@ import DreamAtlasCore
 import Foundation
 
 package enum BlogError: Error, Equatable {
-    case noPosts, invalidTitle, tooManyPosts, imageInputLimit, sizeLimit, invalidImage, invalidPath, exportFailed
+    case noPosts, invalidTitle, invalidImage, invalidPath, insufficientSpace, workspaceFailed, exportFailed
 }
 
 package struct BlogPost: Sendable {
@@ -10,8 +10,6 @@ package struct BlogPost: Sendable {
     let date: Date
     let story: StoryDocument
     let images: [DreamImage]
-
-    package var imageBytes: Int { images.reduce(0) { $0 + $1.data.count } }
 
     package init(saved entry: DreamEntry) {
         title = entry.dream.title
@@ -23,7 +21,7 @@ package struct BlogPost: Sendable {
 
 package struct BlogFile: Sendable {
     package enum Format: String, Sendable {
-        case html, css, jpg, png
+        case html, css, jpg, png, webp
 
         package var mimeType: String {
             switch self {
@@ -31,12 +29,28 @@ package struct BlogFile: Sendable {
             case .css: "text/css"
             case .jpg: "image/jpeg"
             case .png: "image/png"
+            case .webp: "image/webp"
             }
         }
     }
 
     package let format: Format
-    package let data: Data
+    package let byteCount: Int
+    let url: URL
+    private let workspace: BlogWorkspace
+
+    init(format: Format, byteCount: Int, url: URL, workspace: BlogWorkspace) {
+        self.format = format
+        self.byteCount = byteCount
+        self.url = url
+        self.workspace = workspace
+    }
+
+    package func read() throws -> Data {
+        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        guard data.count == byteCount else { throw BlogError.workspaceFailed }
+        return data
+    }
 }
 
 package struct BlogSite: Sendable {
@@ -47,16 +61,20 @@ package struct BlogSite: Sendable {
     package let files: [String: BlogFile]
     package let title: String
     package let postTitles: [String]
+    package let byteCount: Int
     let folderName: String
     let logoPath: String?
+    let diskReserveBytes: Int
 
     init(files: [String: BlogFile], folderName: String, title: String = "", postTitles: [String] = [],
-         logoPath: String? = nil) {
+         logoPath: String? = nil, diskReserveBytes: Int = 0) {
         self.files = files
         self.folderName = folderName
         self.title = title
         self.postTitles = postTitles
         self.logoPath = logoPath
+        self.diskReserveBytes = diskReserveBytes
+        byteCount = files.values.reduce(0) { $0 + $1.byteCount }
     }
 
     package func previewFile(at url: URL) -> BlogFile? {

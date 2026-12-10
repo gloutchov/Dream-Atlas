@@ -111,14 +111,14 @@ private final class BlogPreviewSource: NSObject, WKURLSchemeHandler, WKNavigatio
     }
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
-        guard let url = task.request.url, let file = site.previewFile(at: url) else {
+        guard let url = task.request.url, let file = site.previewFile(at: url), let data = try? file.read() else {
             task.didFailWithError(URLError(.resourceUnavailable))
             return
         }
         let encoding = file.format == .html || file.format == .css ? "utf-8" : nil
         task.didReceive(URLResponse(url: url, mimeType: file.format.mimeType,
-                                    expectedContentLength: file.data.count, textEncodingName: encoding))
-        task.didReceive(file.data)
+                                    expectedContentLength: file.byteCount, textEncodingName: encoding))
+        task.didReceive(data)
         task.didFinish()
     }
 

@@ -25,6 +25,7 @@ package enum PagesBuildStatus: Equatable, Sendable {
 package struct PagesPublisher: Sendable {
     private let api: PagesAPI
     private let destination: PagesDestination
+    private let limits: PagesEditionLimits
     private let staged = StagedBlobs()
 
     package init(destination: PagesDestination, token: String, timeout: Int) {
@@ -32,12 +33,15 @@ package struct PagesPublisher: Sendable {
     }
 
     init(destination: PagesDestination, token: String, timeout: Int = AppConfiguration.defaults.pagesRequestTimeoutSeconds,
+         limits: PagesEditionLimits = .github,
          send: @escaping PagesAPI.Sender) {
         self.destination = destination
+        self.limits = limits
         api = PagesAPI(destination: destination, token: token, timeout: timeout, send: send)
     }
 
     package func publish(_ site: BlogSite, progress: @Sendable (PagesProgress) async -> Void) async throws -> PagesReceipt {
+        if let limit = limits.exceeded(by: site) { throw PagesError.editionTooLarge(limit) }
         guard site.files[BlogSite.homePath]?.format == .html,
               site.files.allSatisfy({ path, file in
                   Self.validFilePath(path) && path.hasSuffix(".\(file.format.rawValue)")
@@ -196,15 +200,16 @@ package struct PagesPublisher: Sendable {
         for (index, path) in paths.enumerated() {
             try Task.checkCancellation()
             guard let file = site.files[path] else { throw PagesError.invalidResponse }
-            let sha = Self.blobSHA(file.data)
+            guard let data = try? file.read() else { throw PagesError.editionUnavailable }
+            let sha = Self.blobSHA(data)
             if remoteBlobs.contains(sha) {
                 entries.append(TreeEntry(path: path, sha: sha))
-            } else if (file.format == .html || file.format == .css), file.data.count <= inlineBytes {
-                guard let text = String(data: file.data, encoding: .utf8) else { throw PagesError.invalidResponse }
+            } else if (file.format == .html || file.format == .css), data.count <= inlineBytes {
+                guard let text = String(data: data, encoding: .utf8) else { throw PagesError.invalidResponse }
                 entries.append(TreeEntry(path: path, content: text))
-                inlineBytes -= file.data.count
+                inlineBytes -= data.count
             } else {
-                let blob: Object = try await api.write("/git/blobs", body: BlobUpdate(content: file.data.base64EncodedString()))
+                let blob: Object = try await api.write("/git/blobs", body: BlobUpdate(content: data.base64EncodedString()))
                 guard blob.sha == sha else { throw PagesError.invalidResponse }
                 remoteBlobs.insert(sha)
                 await staged.record(sha)
@@ -229,7 +234,7 @@ package struct PagesPublisher: Sendable {
         let leaf = parts[1].split(separator: ".", omittingEmptySubsequences: false)
         guard leaf.count == 2, let slug = leaf.first, !slug.isEmpty, slug.utf8.count <= 100,
               slug.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return false }
-        return parts[0] == "posts" ? leaf[1] == "html" : ["jpg", "png"].contains(leaf[1])
+        return parts[0] == "posts" ? leaf[1] == "html" : ["jpg", "png", "webp"].contains(leaf[1])
     }
 
     private static func checkedSHA(_ value: String) throws -> String {
@@ -245,6 +250,25 @@ package struct PagesPublisher: Sendable {
         hash.update(data: Data("blob \(data.count)\0".utf8))
         hash.update(data: data)
         return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+package enum PagesSizeLimit: Equatable, Sendable { case site, file, tree }
+
+package struct PagesEditionLimits: Sendable {
+    let siteBytes: Int
+    let fileBytes: Int
+    let treeBytes: Int
+
+    // Reserve room in the recursive Git tree response for the repository URL,
+    // directories, .nojekyll and any existing CNAME as well as entry metadata.
+    package static let github = Self(siteBytes: 1_000_000_000, fileBytes: 100 * 1024 * 1024, treeBytes: 7_000_000)
+
+    package func exceeded(by site: BlogSite) -> PagesSizeLimit? {
+        guard site.byteCount <= siteBytes else { return .site }
+        guard site.files.values.allSatisfy({ $0.byteCount <= fileBytes }) else { return .file }
+        let estimatedTree = site.files.keys.reduce(4_096) { $0 + $1.utf8.count + 384 }
+        return estimatedTree > treeBytes ? .tree : nil
     }
 }
 

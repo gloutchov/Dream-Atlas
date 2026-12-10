@@ -3,6 +3,7 @@ import Foundation
 
 package enum PagesError: Error, Equatable {
     case credential, keychain, destination, setup, customDomain, protectedFolder, conflict, rateLimit, network, invalidResponse
+    case editionTooLarge(PagesSizeLimit), editionUnavailable
 }
 
 struct PagesHTTPResponse: Sendable {

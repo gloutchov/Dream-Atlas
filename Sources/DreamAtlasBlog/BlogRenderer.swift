@@ -3,70 +3,110 @@ import DreamAtlasBranding
 import DreamAtlasCore
 import Foundation
 
-package enum BlogRenderer {
+package struct BlogRenderer {
     package static let titleLimit = 120
 
-    package static func render(
-        title: String, posts: [BlogPost], language: InterfaceLanguage, limits: BlogLimits
-    ) throws -> BlogSite {
-        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty, title.count <= titleLimit else { throw BlogError.invalidTitle }
-        guard !posts.isEmpty else { throw BlogError.noPosts }
-        guard posts.count <= limits.postCount else { throw BlogError.tooManyPosts }
+    private let limits: BlogLimits
+    private let workspace: BlogWorkspace
+    private let home: BlogHomeWriter
+    private let html: BlogHTML
+    private let logoPath: String?
+    private var files: [String: BlogFile] = [:]
+    private var usedSlugs: Set<String> = []
+    private var postTitles: [String] = []
 
-        var files = SiteFiles(byteLimit: limits.siteBytes)
+    package init(title: String, language: InterfaceLanguage, limits: BlogLimits,
+                 workspaceParent: URL = FileManager.default.temporaryDirectory) throws {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, title.count <= Self.titleLimit else { throw BlogError.invalidTitle }
+
+        self.limits = limits
+        workspace = try BlogWorkspace(parent: workspaceParent, diskReserveBytes: limits.diskReserveBytes)
         let css = Data(blogCSS.utf8)
-        let stylePath = "styles/site-\(fingerprint(css)).css"
-        try files.add(stylePath, file: BlogFile(format: .css, data: css))
-        var logoPath: String?
+        let stylePath = "styles/site-\(Self.fingerprint(css)).css"
+        html = BlogHTML(title: title, language: language, stylePath: stylePath)
+        files[stylePath] = try workspace.write(css, path: stylePath, format: .css)
         if let source = DreamAtlasArtwork.logo {
             let logo: Data
             do { logo = try DreamImageImporter.publicDerivative(of: source) }
             catch { throw BlogError.invalidImage }
-            let path = "assets/dream-atlas-logo-\(fingerprint(logo)).png"
-            try files.add(path, file: BlogFile(format: .png, data: logo))
+            let path = "assets/dream-atlas-logo-\(Self.fingerprint(logo)).png"
+            files[path] = try workspace.write(logo, path: path, format: .png)
             logoPath = path
+        } else {
+            logoPath = nil
         }
-        var usedSlugs: Set<String> = []
-        var cards: [String] = []
-        let html = BlogHTML(title: title, language: language, stylePath: stylePath)
-        let newestFirst = posts.sorted { $0.date > $1.date }
-        for (index, post) in newestFirst.enumerated() {
-            try Task.checkCancellation()
-            let base = BlogPath.slug(post.title, fallback: "dream")
-            var slug = base
-            var suffix = 2
-            while !usedSlugs.insert(slug).inserted {
-                slug = "\(base)-\(suffix)"
-                suffix += 1
-            }
+        home = try workspace.openHome()
+        try home.append(html.homeStart(logoPath: logoPath))
+    }
 
-            var pictures: [UUID: BlogPicture] = [:]
-            for (index, image) in post.images.enumerated() {
-                try Task.checkCancellation()
-                let data: Data
-                do { data = try DreamImageImporter.publicDerivative(of: image.data) }
-                catch { throw BlogError.invalidImage }
-                let format: BlogFile.Format = data.starts(with: [137, 80, 78, 71, 13, 10, 26, 10]) ? .png : .jpg
-                let path = "assets/\(slug)-\(index + 1).\(format.rawValue)"
-                try files.add(path, file: BlogFile(format: format, data: data))
-                pictures[image.id] = BlogPicture(path: path, caption: image.caption)
+    // The caller supplies saved posts in newest-first order and releases each one after processing.
+    package mutating func append(_ post: BlogPost) throws {
+        try Task.checkCancellation()
+        let slug = nextSlug(for: post.title)
+        var pictures: [UUID: BlogPicture] = [:]
+        for (index, image) in post.images.enumerated() {
+            pictures[image.id] = try autoreleasepool {
+                try writePicture(image, stem: "assets/\(slug)-\(index + 1)")
             }
-
-            let path = "posts/\(slug).html"
-            let story = post.story.withoutHashtagMarkers
-            let article = html.article(post, story: story, pictures: pictures)
-            try files.add(path, text: article, format: .html)
-            let cover = post.story.runs.lazy.compactMap { run -> BlogPicture? in
-                guard case let .image(id) = run else { return nil }
-                return pictures[id]
-            }.first
-            cards.append(html.card(post, story: story, path: path, cover: cover, featured: index == 0))
         }
-        let featured = cards.removeFirst()
-        try files.add(BlogSite.homePath, text: html.home(featured: featured, cards: cards, logoPath: logoPath), format: .html)
-        return BlogSite(files: files.contents, folderName: BlogPath.slug(title, fallback: "dream-atlas") + "-blog",
-                        title: title, postTitles: newestFirst.map(\.title), logoPath: logoPath)
+
+        let path = "posts/\(slug).html"
+        let story = post.story.withoutHashtagMarkers
+        let article = Data(html.article(post, story: story, pictures: pictures).utf8)
+        files[path] = try workspace.write(article, path: path, format: .html)
+        let cover = post.story.runs.lazy.compactMap { run -> BlogPicture? in
+            guard case let .image(id) = run else { return nil }
+            return pictures[id]
+        }.first
+        if postTitles.count == 1 { try home.append(html.homeListStart) }
+        try home.append(html.card(post, story: story, path: path, cover: cover, featured: postTitles.isEmpty))
+        postTitles.append(post.title)
+    }
+
+    package consuming func finish() throws -> BlogSite {
+        guard !postTitles.isEmpty else { throw BlogError.noPosts }
+        try home.append(html.homeEnd(hasList: postTitles.count > 1))
+        files[BlogSite.homePath] = try home.finish()
+        return BlogSite(files: files, folderName: BlogPath.slug(html.title, fallback: "dream-atlas") + "-blog",
+                        title: html.title, postTitles: postTitles, logoPath: logoPath,
+                        diskReserveBytes: limits.diskReserveBytes)
+    }
+
+    private mutating func nextSlug(for title: String) -> String {
+        let base = BlogPath.slug(title, fallback: "dream")
+        var slug = base
+        var suffix = 2
+        while !usedSlugs.insert(slug).inserted {
+            slug = "\(base)-\(suffix)"
+            suffix += 1
+        }
+        return slug
+    }
+
+    private mutating func writePicture(_ image: DreamImage, stem: String) throws -> BlogPicture {
+        let encoder: BlogImageEncoder
+        do { encoder = try BlogImageEncoder(data: image.data, limits: limits) }
+        catch { throw BlogError.invalidImage }
+        let desktop = try storePicture(Self.encodePicture(encoder, edge: limits.desktopImageEdge), stem: stem)
+        var mobile: BlogPicture.Variant?
+        if max(desktop.width, desktop.height) > limits.mobileImageEdge {
+            let small = try Self.encodePicture(encoder, edge: limits.mobileImageEdge)
+            if small.width < desktop.width { mobile = try storePicture(small, stem: stem + "-small") }
+        }
+        return BlogPicture(desktop: desktop, mobile: mobile, caption: image.caption)
+    }
+
+    private static func encodePicture(_ encoder: BlogImageEncoder, edge: Int) throws -> BlogImageEncoder.Encoded {
+        do { return try encoder.encode(longestEdge: edge) }
+        catch is CancellationError { throw CancellationError() }
+        catch { throw BlogError.invalidImage }
+    }
+
+    private mutating func storePicture(_ encoded: BlogImageEncoder.Encoded, stem: String) throws -> BlogPicture.Variant {
+        let path = "\(stem).\(encoded.format.rawValue)"
+        files[path] = try workspace.write(encoded.data, path: path, format: encoded.format)
+        return BlogPicture.Variant(path: path, width: encoded.width, height: encoded.height)
     }
 
     private static func fingerprint(_ data: Data) -> String {
@@ -75,25 +115,19 @@ package enum BlogRenderer {
 }
 
 struct BlogPicture {
-    let path: String
-    let caption: String
-}
-
-private struct SiteFiles {
-    let byteLimit: Int
-    private(set) var contents: [String: BlogFile] = [:]
-    private var bytes = 0
-
-    init(byteLimit: Int) { self.byteLimit = byteLimit }
-
-    mutating func add(_ path: String, text: String, format: BlogFile.Format) throws {
-        try add(path, file: BlogFile(format: format, data: Data(text.utf8)))
+    struct Variant {
+        let path: String
+        let width: Int
+        let height: Int
     }
 
-    mutating func add(_ path: String, file: BlogFile) throws {
-        guard BlogPath.components(of: path) != nil, contents[path] == nil else { throw BlogError.invalidPath }
-        guard file.data.count <= byteLimit - bytes else { throw BlogError.sizeLimit }
-        contents[path] = file
-        bytes += file.data.count
+    let desktop: Variant
+    let mobile: Variant?
+    let caption: String
+
+    func attributes(root: String, sizes: String) -> String {
+        let source = "src=\"\(root)\(desktop.path)\" width=\"\(desktop.width)\" height=\"\(desktop.height)\""
+        guard let mobile else { return source }
+        return source + " srcset=\"\(root)\(mobile.path) \(mobile.width)w, \(root)\(desktop.path) \(desktop.width)w\" sizes=\"\(sizes)\""
     }
 }

@@ -47,12 +47,15 @@ import Testing
 
 @Test func validatesOptionalBlogLimits() throws {
     let existing = Data(#"{"titleCharacters":160,"bodyBytes":262144}"#.utf8)
-    let options = Data(#"{"titleCharacters":160,"bodyBytes":262144,"blog":{"postCount":12,"siteBytes":4096}}"#.utf8)
-    let invalid = Data(#"{"titleCharacters":160,"bodyBytes":262144,"blog":{"postCount":151,"siteBytes":4096}}"#.utf8)
+    let legacy = Data(#"{"titleCharacters":160,"bodyBytes":262144,"blog":{"postCount":12,"siteBytes":4096}}"#.utf8)
+    let options = Data(#"{"titleCharacters":160,"bodyBytes":262144,"blog":{"desktopImageEdge":1800,"mobileImageEdge":640,"webpQuality":80,"jpegQuality":0.85,"diskReserveBytes":4096}}"#.utf8)
+    let invalid = Data(#"{"titleCharacters":160,"bodyBytes":262144,"blog":{"desktopImageEdge":1000,"mobileImageEdge":1001}}"#.utf8)
     let decoder = JSONDecoder()
     #expect(try decoder.decode(JournalLimits.self, from: existing).blog == .defaults)
     let limits = try decoder.decode(JournalLimits.self, from: options)
-    #expect(limits.blog.postCount == 12 && limits.blog.siteBytes == 4096)
+    #expect(try decoder.decode(JournalLimits.self, from: legacy).blog == .defaults)
+    #expect(limits.blog.desktopImageEdge == 1800 && limits.blog.mobileImageEdge == 640)
+    #expect(limits.blog.webpQuality == 80 && limits.blog.jpegQuality == 0.85 && limits.blog.diskReserveBytes == 4096)
     #expect(throws: DecodingError.self) { try decoder.decode(JournalLimits.self, from: invalid) }
 }
 
