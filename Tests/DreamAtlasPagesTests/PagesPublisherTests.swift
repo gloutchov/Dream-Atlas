@@ -18,7 +18,8 @@ private let revision = String(repeating: "6", count: 40)
     let publisher = try makePublisher(mock)
     let bytes = try #require(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xsAAAAASUVORK5CYII="))
     let edition = try site(images: [DreamImage(data: bytes, caption: "Visible synthetic caption")])
-    let receipt = try await publisher.publish(edition) { _ in }
+    let progress = CapturedProgress()
+    let receipt = try await publisher.publish(edition) { await progress.record($0) }
     #expect(receipt.commit == revision)
     #expect(receipt.url.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/")
     #expect(receipt.editionURL.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/?edition=\(revision)")
@@ -31,10 +32,15 @@ private let revision = String(repeating: "6", count: 40)
     #expect(!snapshot.paths.contains("posts/obsolete.html"))
     #expect(snapshot.hasExactText)
     #expect(snapshot.article.contains("<figcaption>Visible synthetic caption</figcaption>"))
-    #expect(snapshot.paths.contains("assets/synthetic-dream-1.png"))
-    let images = edition.files.values.filter { $0.format == .png }.map(\.data)
+    #expect(snapshot.paths.contains { $0.hasPrefix("assets/synthetic-dream-1.") })
+    let images = try edition.files.values.filter { $0.format == .png || $0.format == .webp }.map { try $0.read() }
     #expect(snapshot.uploadedBytes.count == images.count)
     #expect(Set(snapshot.uploadedBytes) == Set(images))
+    let binaryBytes = images.reduce(0) { $0 + $1.count }
+    let phases = await progress.values
+    #expect(phases.contains(.uploading(done: edition.files.count, total: edition.files.count, uploadedBytes: binaryBytes)))
+    #expect(Array(phases.suffix(2)) == [.committing(uploadedBytes: binaryBytes), .committing(uploadedBytes: edition.byteCount)])
+    #expect(receipt.uploadedBytes == edition.byteCount)
 }
 
 @Test func publishesAtTheCustomDomainAndPreservesTheExistingCNAMEBlob() async throws {
@@ -47,7 +53,24 @@ private let revision = String(repeating: "6", count: 40)
     #expect(snapshot.paths == Set(edition.files.keys).union([".nojekyll", "CNAME"]))
     #expect(snapshot.preservedDomainBlob)
     #expect(snapshot.refUpdated && snapshot.includesOnlyGitHubRequests)
-    #expect(snapshot.uploadedBytes == edition.files.values.filter { $0.format == .png }.map(\.data))
+    let images = try edition.files.values.filter { $0.format == .png || $0.format == .webp }.map { try $0.read() }
+    #expect(snapshot.uploadedBytes == images)
+}
+
+@Test func blocksOversizedEditionsBeforeContactingGitHub() async throws {
+    let edition = try site()
+    let limits: [(PagesEditionLimits, PagesSizeLimit)] = [
+        (PagesEditionLimits(siteBytes: edition.byteCount - 1, fileBytes: .max, treeBytes: .max), .site),
+        (PagesEditionLimits(siteBytes: .max, fileBytes: 1, treeBytes: .max), .file),
+        (PagesEditionLimits(siteBytes: .max, fileBytes: .max, treeBytes: 4096), .tree),
+    ]
+    for (limit, reason) in limits {
+        let mock = MockGitHub()
+        let publisher = try makePublisher(mock, limits: limit)
+        await #expect(throws: PagesError.editionTooLarge(reason)) { try await publisher.publish(edition) { _ in } }
+        #expect(await mock.snapshot().requestCount == 0)
+    }
+    #expect(PagesEditionLimits.github.exceeded(by: edition) == nil)
 }
 
 @Test func rejectsUnverifiedCustomDomainsBeforeWriting() async throws {
@@ -123,6 +146,7 @@ private let revision = String(repeating: "6", count: 40)
     #expect(receipt.commit == revision)
     let completed = await mock.snapshot()
     #expect(completed.uploadedBytes.count == 1)
+    #expect(receipt.uploadedBytes == edition.byteCount - interrupted.uploadedBytes.reduce(0) { $0 + $1.count })
 }
 
 @Test func deploymentStatusOnlyTracksTheCommitInTheReceipt() async throws {
@@ -150,16 +174,23 @@ private func destinationJSON(repository: String = "Synthetic-Blog") -> Data {
     Data(#"{"owner":"owner-for-tests","repository":"\#(repository)","repositoryID":12,"requestTimeoutSeconds":20}"#.utf8)
 }
 
-private func makePublisher(_ mock: MockGitHub) throws -> PagesPublisher {
+private func makePublisher(_ mock: MockGitHub, limits: PagesEditionLimits = .github) throws -> PagesPublisher {
     let destination = try JSONDecoder().decode(PagesDestination.self, from: destinationJSON())
-    return PagesPublisher(destination: destination, token: fixtureToken, send: { try await mock.send($0) })
+    return PagesPublisher(destination: destination, token: fixtureToken, limits: limits, send: { try await mock.send($0) })
 }
 
 private func site(images: [DreamImage] = []) throws -> BlogSite {
     let draft = DreamDraft(title: "Synthetic Dream", body: "A test #story", images: images)
     let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
-    return try BlogRenderer.render(title: "Synthetic edition", posts: [BlogPost(saved: entry)],
-                                   language: .english, limits: .defaults)
+    var renderer = try BlogRenderer(title: "Synthetic edition", language: .english, limits: .defaults)
+    try renderer.append(BlogPost(saved: entry))
+    return try renderer.finish()
+}
+
+private actor CapturedProgress {
+    private(set) var values: [PagesProgress] = []
+
+    func record(_ value: PagesProgress) { values.append(value) }
 }
 
 private actor MockGitHub {
@@ -180,6 +211,7 @@ private actor MockGitHub {
         var paths: Set<String> = []
         var uploadedBytes: [Data] = []
         var writeCount = 0
+        var requestCount = 0
     }
 
     let mode: Mode
@@ -204,6 +236,7 @@ private actor MockGitHub {
     }
 
     func send(_ request: URLRequest) throws -> PagesHTTPResponse {
+        result.requestCount += 1
         let url = try #require(request.url)
         let method = try #require(request.httpMethod)
         let prefix = "/repos/\(repositoryName)"

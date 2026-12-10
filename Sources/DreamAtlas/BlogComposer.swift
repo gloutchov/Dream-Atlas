@@ -1,6 +1,7 @@
 import AppKit
 import DreamAtlasBlog
 import DreamAtlasCore
+import DreamAtlasPages
 import Observation
 
 @MainActor @Observable
@@ -17,6 +18,7 @@ final class BlogComposer {
     init(journal: JournalSession) { self.journal = journal }
 
     var hasSelection: Bool { !selection.isEmpty }
+    var canCancel: Bool { job != nil }
 
     func includes(_ dreamID: UUID) -> Bool { selection.contains(dreamID) }
 
@@ -41,16 +43,23 @@ final class BlogComposer {
             issue = .invalidTitle
             return
         }
+        guard !selection.isEmpty else { issue = .noPosts; return }
+        let ordered = journal.entries.compactMap { includes($0.id) ? $0.id : nil }
+        guard ordered.count == selection.count else { issue = .loadFailed; return }
+        let journal = self.journal
         let limits = journal.limits.blog
-        let posts: [BlogPost]
-        do { posts = try savedPosts(limits: limits) }
-        catch let error as BlogError { issue = BlogString(error: error, limits: limits); return }
-        catch { issue = .loadFailed; return }
 
-        busy = .generating
+        busy = .generating(0, ordered.count)
         perform(fallback: .loadFailed) {
             let site = try await Self.background {
-                try BlogRenderer.render(title: title, posts: posts, language: language, limits: limits)
+                var renderer = try BlogRenderer(title: title, language: language, limits: limits)
+                for (index, id) in ordered.enumerated() {
+                    try Task.checkCancellation()
+                    let entry = try await journal.savedEntry(id: id)
+                    try renderer.append(BlogPost(saved: entry))
+                    await self.reportProgress(index + 1, total: ordered.count)
+                }
+                return try renderer.finish()
             }
             try Task.checkCancellation()
             self.site = site
@@ -84,34 +93,21 @@ final class BlogComposer {
 
     func cancel() { job?.cancel() }
 
-    private func savedPosts(limits: BlogLimits) throws -> [BlogPost] {
-        guard !selection.isEmpty else { throw BlogError.noPosts }
-        guard selection.count <= limits.postCount else { throw BlogError.tooManyPosts }
-        var posts: [BlogPost] = []
-        var bytes = 0
-        for summary in journal.entries where includes(summary.id) {
-            let entry = try journal.savedEntry(id: summary.id)
-            let post = BlogPost(saved: entry)
-            let imageBytes = post.imageBytes
-            guard imageBytes <= limits.siteBytes - bytes else { throw BlogError.imageInputLimit }
-            bytes += imageBytes
-            posts.append(post)
-        }
-        guard posts.count == selection.count else { throw JournalError.entryChanged }
-        return posts
-    }
+    func reportPagesLimit(_ limit: PagesSizeLimit) { issue = .pagesLimit(limit) }
+
+    private func reportProgress(_ done: Int, total: Int) { busy = .generating(done, total) }
 
     private func perform(fallback: BlogString, _ operation: @escaping @MainActor () async throws -> Void) {
         job = Task {
             defer { busy = nil; job = nil }
             do { try await operation() }
             catch is CancellationError {}
-            catch let error as BlogError { issue = BlogString(error: error, limits: journal.limits.blog) }
+            catch let error as BlogError { issue = BlogString(error: error) }
             catch { issue = fallback }
         }
     }
 
-    private nonisolated static func background<T: Sendable>(_ operation: @escaping @Sendable () throws -> T) async throws -> T {
+    private nonisolated static func background<T: Sendable>(_ operation: @escaping @Sendable () async throws -> T) async throws -> T {
         let task = Task.detached(priority: .userInitiated, operation: operation)
         return try await withTaskCancellationHandler { try await task.value } onCancel: { task.cancel() }
     }

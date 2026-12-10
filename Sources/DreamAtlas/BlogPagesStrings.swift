@@ -1,12 +1,13 @@
 import DreamAtlasCore
 import DreamAtlasPages
+import Foundation
 
 enum BlogPagesString {
-    case start, heading, summary(Int, Int), exposure, tokenHeading, token, savedToken
+    case start, heading, summary(Int, Int, Int), exposure, tokenHeading, token, savedToken
     case createToken, tokenHelp, removeToken, confirmRemoval, close, cancel, stop, confirm
     case general, configure, destinationHeading, owner, repository, repositoryID, findID, importGit, importFailed
     case saveSettings, settingsSaved
-    case checking, uploading(Int, Int), committing, checkingBuild, checkBuild, waiting, built, failed, openSite
+    case checking, uploading(Int, Int, Int), committing(Int), uploaded(Int), checkingBuild, checkBuild, waiting, built, failed, openSite
     case issue(PagesError)
 
     func text(in language: InterfaceLanguage) -> String {
@@ -15,8 +16,8 @@ enum BlogPagesString {
         case (.start, .english): "Publish on GitHub…"
         case (.heading, .italian): "Pubblica su GitHub Pages"
         case (.heading, .english): "Publish on GitHub Pages"
-        case let (.summary(posts, files), .italian): "Racconti: \(posts) · File del sito: \(files)"
-        case let (.summary(posts, files), .english): "Stories: \(posts) · Site files: \(files)"
+        case let (.summary(posts, files, bytes), .italian): "Racconti: \(posts) · File del sito: \(files) · Dimensione: \(megabytes(bytes, in: language))"
+        case let (.summary(posts, files, bytes), .english): "Stories: \(posts) · Site files: \(files) · Size: \(megabytes(bytes, in: language))"
         case (.exposure, .italian):
             "Questa edizione sarà pubblica. La pubblicazione sostituisce il sito precedente. Le edizioni precedenti possono restare nella cronologia Git."
         case (.exposure, .english):
@@ -67,10 +68,11 @@ enum BlogPagesString {
         case (.confirm, .english): "Publish public edition"
         case (.checking, .italian): "Verifica del repository…"
         case (.checking, .english): "Checking the repository…"
-        case let (.uploading(done, total), .italian): "File elaborati: \(done) di \(total)"
-        case let (.uploading(done, total), .english): "Files processed: \(done) of \(total)"
-        case (.committing, .italian): "Aggiornamento dell’edizione…"
-        case (.committing, .english): "Updating the edition…"
+        case let (.uploading(done, total, bytes), .italian): "File elaborati: \(done) di \(total) · \(sent(bytes, in: language))"
+        case let (.uploading(done, total, bytes), .english): "Files processed: \(done) of \(total) · \(sent(bytes, in: language))"
+        case let (.committing(bytes), .italian): "Aggiornamento dell’edizione… \(sent(bytes, in: language))"
+        case let (.committing(bytes), .english): "Updating the edition… \(sent(bytes, in: language))"
+        case let (.uploaded(bytes), _): sent(bytes, in: language)
         case (.checkingBuild, .italian): "Verifica dello stato su GitHub Pages…"
         case (.checkingBuild, .english): "Checking GitHub Pages status…"
         case (.checkBuild, .italian): "Aggiorna stato"
@@ -103,6 +105,26 @@ enum BlogPagesString {
         case (.issue(.network), .english): "Communication with GitHub was interrupted. Check the blog status before trying again."
         case (.issue(.invalidResponse), .italian): "GitHub ha restituito una risposta inattesa."
         case (.issue(.invalidResponse), .english): "GitHub returned an unexpected response."
+        case (.issue(.editionTooLarge(.site)), .italian): "L’edizione supera il limite di 1 GB di GitHub Pages. Puoi esportarla in locale."
+        case (.issue(.editionTooLarge(.site)), .english): "The edition exceeds the 1 GB GitHub Pages limit. You can export it locally."
+        case (.issue(.editionTooLarge(.file)), .italian): "Un file supera il limite di 100 MiB di GitHub. Puoi esportare il sito in locale."
+        case (.issue(.editionTooLarge(.file)), .english): "A file exceeds the 100 MiB GitHub limit. You can export the site locally."
+        case (.issue(.editionTooLarge(.tree)), .italian): "L’elenco dei file è troppo grande per GitHub. Puoi esportare il sito in locale."
+        case (.issue(.editionTooLarge(.tree)), .english): "The file list is too large for GitHub. You can export the site locally."
+        case (.issue(.editionUnavailable), .italian): "Impossibile leggere i file dell’edizione. Genera una nuova anteprima."
+        case (.issue(.editionUnavailable), .english): "The edition files could not be read. Generate a fresh preview."
         }
+    }
+
+    private func sent(_ bytes: Int, in language: InterfaceLanguage) -> String {
+        let size = megabytes(bytes, in: language)
+        return language == .italian ? "Inviati: \(size)" : "Uploaded: \(size)"
+    }
+
+    private func megabytes(_ bytes: Int, in language: InterfaceLanguage) -> String {
+        let small = (1..<10_000).contains(bytes)
+        let value = (small ? 0.01 : Double(bytes) / 1_000_000)
+            .formatted(.number.precision(.fractionLength(2)).locale(Locale(identifier: language.rawValue)))
+        return "\(small ? "<" : "")\(value) MB"
     }
 }

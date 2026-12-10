@@ -31,13 +31,13 @@ import UniformTypeIdentifiers
     let dream = DreamDraft(title: "Città & «Luna»", tagEdits: tags,
                            images: [image], richStory: story)
     let entry = DreamEntry(id: UUID(), dream: dream, revision: 1024)
-    let site = try BlogRenderer.render(title: #"Diario < "notturno""#,
+    let site = try render(title: #"Diario < "notturno""#,
                                        posts: [BlogPost(saved: entry)],
                                        language: .italian, limits: .defaults)
     let logoPath = try #require(site.logoPath)
     let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
     #expect(Set(site.files.keys) == [
-        "index.html", "posts/citta-luna.html", "assets/citta-luna-1.png", logoPath, stylePath
+        "index.html", "posts/citta-luna.html", "assets/citta-luna-1.webp", "assets/citta-luna-1-small.webp", logoPath, stylePath
     ])
 
     let home = try html(site, at: "index.html")
@@ -45,10 +45,10 @@ import UniformTypeIdentifiers
     #expect(home.contains("<html lang=\"it\">"))
     #expect(home.contains("<h1>Diario &lt; &quot;notturno&quot;</h1>"))
     #expect(home.contains("href=\"posts/citta-luna.html\""))
-    #expect(home.contains("src=\"assets/citta-luna-1.png\""))
+    #expect(home.contains("src=\"assets/citta-luna-1.webp\""))
     #expect(home.contains("href=\"\(stylePath)\""))
     #expect(post.contains("href=\"../index.html\""))
-    #expect(post.contains("src=\"../assets/citta-luna-1.png\""))
+    #expect(post.contains("src=\"../assets/citta-luna-1.webp\""))
     #expect(post.contains("<blockquote><p class=\"align-center\">"))
     #expect(post.contains("<strong>«A &lt; B &amp; C»</strong>"))
     #expect(post.contains("<u><em><strong>"))
@@ -85,7 +85,7 @@ import UniformTypeIdentifiers
     let draft = try DreamDraft(title: "Città di notte", richStory: story).validated(limits: .defaults)
     let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
     let post = BlogPost(saved: entry)
-    let site = try BlogRenderer.render(title: "Diario", posts: [post], language: .italian, limits: .defaults)
+    let site = try render(title: "Diario", posts: [post], language: .italian, limits: .defaults)
 
     let homePath = BlogSite.homePath
     let articlePath = "posts/citta-di-notte.html"
@@ -105,7 +105,7 @@ import UniformTypeIdentifiers
     for (path, expected) in [(homePath, home), (articlePath, article)] {
         let url = try #require(URL(string: "dream-atlas-blog://edition/\(path)"))
         let preview = try #require(site.previewFile(at: url))
-        #expect(String(decoding: preview.data, as: UTF8.self) == expected)
+        #expect(String(decoding: try preview.read(), as: UTF8.self) == expected)
         #expect(try String(contentsOf: exported.appendingPathComponent(path), encoding: .utf8) == expected)
     }
     #expect(entry.dream.story == story)
@@ -119,11 +119,11 @@ import UniformTypeIdentifiers
         let dream = DreamDraft(title: title, date: date, body: "Legacy text", images: index == 0 ? [photo] : [])
         return BlogPost(saved: DreamEntry(id: UUID(), dream: dream, revision: 1))
     }
-    let site = try BlogRenderer.render(title: "🌙", posts: posts, language: .english, limits: .defaults)
+    let site = try render(title: "🌙", posts: posts, language: .english, limits: .defaults)
     let logoPath = try #require(site.logoPath)
     let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
     #expect(Set(site.files.keys) == ["index.html", stylePath, "posts/luna.html", "posts/luna-2.html",
-                                    "posts/luna-3.html", "posts/dream.html", "assets/luna-1.png", logoPath])
+                                    "posts/luna-3.html", "posts/dream.html", "assets/luna-1.webp", "assets/luna-1-small.webp", logoPath])
     #expect(site.folderName == "dream-atlas-blog")
     let post = try html(site, at: "posts/dream.html")
     #expect(post.contains("<html lang=\"en\">"))
@@ -143,14 +143,15 @@ import UniformTypeIdentifiers
         BlogPost(saved: DreamEntry(id: UUID(), dream: $0, revision: 1))
     }
 
-    let site = try BlogRenderer.render(title: "Reading room", posts: posts, language: .english, limits: .defaults)
+    let site = try render(title: "Reading room", posts: posts, language: .english, limits: .defaults)
     let home = try html(site, at: "index.html")
     let logoPath = try #require(site.logoPath)
     let logo = try #require(site.files[logoPath])
+    let logoData = try logo.read()
     #expect(logo.format == .png)
-    let fingerprint = SHA256.hash(data: logo.data).prefix(8).map { String(format: "%02x", $0) }.joined()
+    let fingerprint = SHA256.hash(data: logoData).prefix(8).map { String(format: "%02x", $0) }.joined()
     #expect(logoPath == "assets/dream-atlas-logo-\(fingerprint).png")
-    let source = try #require(CGImageSourceCreateWithData(logo.data as CFData, nil))
+    let source = try #require(CGImageSourceCreateWithData(logoData as CFData, nil))
     let pixels = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
     #expect(pixels.width == 510 && pixels.height == 523)
     let logoTag = try #require(home.range(of: "<img class=\"masthead-logo\" src=\"\(logoPath)\" alt=\"\">"))
@@ -165,7 +166,7 @@ import UniformTypeIdentifiers
     #expect(list.lowerBound < olderLink.lowerBound && olderLink.lowerBound < oldestLink.lowerBound)
     #expect(home.components(separatedBy: "class=\"card-media\"").count == 4)
     #expect(home.components(separatedBy: "class=\"cover\"").count == 2)
-    #expect(home.contains("src=\"assets/older-1.png\""))
+    #expect(home.contains("src=\"assets/older-1.webp\""))
 }
 
 @Test func storyFiguresWrapOnTheChosenSideAndKeepCaptions() throws {
@@ -178,7 +179,7 @@ import UniformTypeIdentifiers
     let draft = DreamDraft(title: "Foto affiancate", images: [right, left],
                            richStory: StoryDocument(runs: runs, imagePlacements: [right.id: .right, left.id: .left]))
     let story = BlogPost(saved: DreamEntry(id: UUID(), dream: draft, revision: 1))
-    let site = try BlogRenderer.render(title: "Dream Atlas", posts: [story], language: .italian, limits: .defaults)
+    let site = try render(title: "Dream Atlas", posts: [story], language: .italian, limits: .defaults)
     let article = try html(site, at: "posts/foto-affiancate.html")
     #expect(article.contains("<figure class=\"figure-right\"><img"))
     #expect(article.contains("<figure class=\"figure-left\"><img"))
@@ -191,7 +192,11 @@ func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
     let original = try picture(type)
     let image = DreamImage(data: original)
     let site = try renderSample(images: [image])
-    let output = try #require(site.files["assets/synthetic-1.\(type == .png ? "png" : "jpg")"]?.data)
+    let file = try #require(site.files["assets/synthetic-1.webp"])
+    let output = try file.read()
+    #expect(file.format.mimeType == "image/webp")
+    let article = try html(site, at: "posts/synthetic.html")
+    #expect(article.contains("srcset=\"../assets/synthetic-1-small.webp 720w, ../assets/synthetic-1.webp 1600w\""))
     let source = try #require(CGImageSourceCreateWithData(output as CFData, nil))
     let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
     let pixels = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
@@ -201,25 +206,65 @@ func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
     #expect(output.range(of: Data("synthetic-private-image-comment".utf8)) == nil)
 }
 
-@Test func rejectsInvalidTitlesImagesAndEditionsOverLimits() throws {
+@Test func rejectsInvalidTitlesAndImages() throws {
     let post = BlogPost(saved: DreamEntry(id: UUID(), dream: DreamDraft(title: "Dream"), revision: 1))
     #expect(throws: BlogError.noPosts) {
-        try BlogRenderer.render(title: "Blog", posts: [], language: .english, limits: .defaults)
+        try render(title: "Blog", posts: [], language: .english, limits: .defaults)
     }
     for title in [" \n", String(repeating: "x", count: BlogRenderer.titleLimit + 1)] {
         #expect(throws: BlogError.invalidTitle) {
-            try BlogRenderer.render(title: title, posts: [post], language: .english, limits: .defaults)
+            try render(title: title, posts: [post], language: .english, limits: .defaults)
         }
-    }
-    let limits = try JSONDecoder().decode(BlogLimits.self, from: Data(#"{"postCount":1,"siteBytes":20}"#.utf8))
-    #expect(throws: BlogError.tooManyPosts) {
-        try BlogRenderer.render(title: "Blog", posts: [post, post], language: .english, limits: limits)
-    }
-    #expect(throws: BlogError.sizeLimit) {
-        try BlogRenderer.render(title: "Blog", posts: [post], language: .english, limits: limits)
     }
     let image = DreamImage(data: Data("Unreadable".utf8))
     #expect(throws: BlogError.invalidImage) { try renderSample(images: [image]) }
+}
+
+@Test func keepsImageOrientationAndTranslucencyInWebP() throws {
+    let photo = try picture(.png, orientation: 6, opacity: 0.5)
+    let site = try renderSample(images: [DreamImage(data: photo, caption: "Translucent sample")])
+    let file = try #require(site.files["assets/synthetic-1.webp"])
+    let source = try #require(CGImageSourceCreateWithData(try file.read() as CFData, nil))
+    let frame = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    #expect(frame.width == 320 && frame.height == 1600)
+    let sample = try #require(frame.cropping(to: CGRect(x: 160, y: 800, width: 1, height: 1)))
+    let bitmap = try #require(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                       space: CGColorSpaceCreateDeviceRGB(),
+                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                                           | CGBitmapInfo.byteOrder32Big.rawValue))
+    bitmap.draw(sample, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    let rgba = try #require(bitmap.data).assumingMemoryBound(to: UInt8.self)
+    #expect((126...129).contains(Int(rgba[3])))
+    #expect((55...75).contains(Int(rgba[2])))
+    #expect(try html(site, at: "posts/synthetic.html").contains("<figcaption>Translucent sample</figcaption>"))
+}
+
+@Test func cleansUpAnInterruptedWorkspaceAndReportsInsufficientSpace() async throws {
+    let manager = FileManager.default
+    let parent = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try manager.createDirectory(at: parent, withIntermediateDirectories: false)
+    defer { try? manager.removeItem(at: parent) }
+    #expect(!BlogWorkspace.hasSpace(available: 100, writing: 51, reserve: 50))
+    #expect(BlogWorkspace.hasSpace(available: 100, writing: 50, reserve: 50))
+    #expect(throws: BlogError.insufficientSpace) { try BlogWorkspace.checkSpace(at: parent, writing: .max, reserve: 0) }
+
+    let operation = Task { @Sendable in
+        let manager = FileManager.default
+        var renderer = try BlogRenderer(title: "Temporary", language: .english, limits: .defaults, workspaceParent: parent)
+        let directories = try manager.contentsOfDirectory(at: parent, includingPropertiesForKeys: nil)
+        let workspace = try #require(directories.first)
+        #expect(directories.count == 1)
+        let attributes = try manager.attributesOfItem(atPath: workspace.path)
+        #expect(attributes[.posixPermissions] as? Int == 0o700)
+        withUnsafeCurrentTask { $0?.cancel() }
+        let post = BlogPost(saved: DreamEntry(id: UUID(), dream: DreamDraft(title: "Cancelled"), revision: 1))
+        try renderer.append(post)
+    }
+    do {
+        try await operation.value
+        Issue.record("Expected the generation to be cancelled")
+    } catch is CancellationError {}
+    #expect(try manager.contentsOfDirectory(atPath: parent.path).isEmpty)
 }
 
 @Test func previewServesOnlyExactKnownLocalFilesAndAllowsNoteFragments() throws {
@@ -255,7 +300,7 @@ func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
     #expect(try String(contentsOf: original, encoding: .utf8) == "existing")
     #expect(try manager.destinationOfSymbolicLink(atPath: link.path) == occupied.path)
     for (path, file) in site.files {
-        #expect(try Data(contentsOf: folder.appendingPathComponent(path)) == file.data)
+        #expect(try Data(contentsOf: folder.appendingPathComponent(path)) == file.read())
     }
     #expect(Set(try manager.contentsOfDirectory(atPath: parent.path)) == ["review-blog", "review-blog-2", "review-blog-3"])
 }
@@ -278,25 +323,32 @@ func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
 private func html(_ site: BlogSite, at path: String) throws -> String {
     let file = try #require(site.files[path])
     #expect(file.format == .html)
-    return String(decoding: file.data, as: UTF8.self)
+    return String(decoding: try file.read(), as: UTF8.self)
 }
 
 private func renderSample(images: [DreamImage] = []) throws -> BlogSite {
     let dream = DreamDraft(title: "Synthetic", body: "A moonlit bridge", images: images)
     let post = BlogPost(saved: DreamEntry(id: UUID(), dream: dream, revision: 1))
-    return try BlogRenderer.render(title: "Review", posts: [post], language: .english, limits: .defaults)
+    return try render(title: "Review", posts: [post], language: .english, limits: .defaults)
 }
 
-private func picture(_ type: UTType) throws -> Data {
+private func render(title: String, posts: [BlogPost], language: InterfaceLanguage, limits: BlogLimits) throws -> BlogSite {
+    var renderer = try BlogRenderer(title: title, language: language, limits: limits)
+    for post in posts.sorted(by: { $0.date > $1.date }) { try renderer.append(post) }
+    return try renderer.finish()
+}
+
+private func picture(_ type: UTType, orientation: Int = 1, opacity: CGFloat = 1) throws -> Data {
     let context = try #require(CGContext(data: nil, width: 2000, height: 400, bitsPerComponent: 8, bytesPerRow: 0,
                                         space: CGColorSpaceCreateDeviceRGB(),
-                                        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
-    context.setFillColor(red: 0.1, green: 0.2, blue: 0.5, alpha: 1)
+                                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    context.setFillColor(red: 0.1, green: 0.2, blue: 0.5, alpha: opacity)
     context.fill(CGRect(x: 0, y: 0, width: 2000, height: 400))
     let image = try #require(context.makeImage())
     let data = NSMutableData()
     let destination = try #require(CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil))
     let properties: [CFString: Any] = [
+        kCGImagePropertyOrientation: orientation,
         kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 32, kCGImagePropertyGPSLongitude: 42],
         kCGImagePropertyPNGDictionary: [kCGImagePropertyPNGComment: "synthetic-private-image-comment"]
     ]

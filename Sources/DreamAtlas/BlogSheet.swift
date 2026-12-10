@@ -45,20 +45,22 @@ struct BlogSheet: View {
                     .disabled(!composer.hasSelection || composer.busy != nil)
             }
             .padding(16)
+            .disabled(composer.busy != nil)
 
             Divider()
             HStack(spacing: 0) {
                 selection
                     .frame(minWidth: 250, idealWidth: 300, maxWidth: 320)
+                    .disabled(composer.busy != nil)
                 Divider()
                 preview
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .disabled(composer.busy != nil)
             }
             Divider()
             footer.padding(16)
         }
         .frame(minWidth: 760, idealWidth: 960, minHeight: 540, idealHeight: 640)
-        .disabled(composer.busy != nil)
         .interactiveDismissDisabled(composer.busy != nil)
         .sheet(item: $editionToPublish) { edition in
             BlogPagesView(site: edition.site, destination: edition.destination, language: language,
@@ -84,7 +86,10 @@ struct BlogSheet: View {
             composer.cancel()
             composer.invalidate()
         }
-        .onDisappear { composer.cancel() }
+        .onDisappear {
+            composer.cancel()
+            composer.invalidate()
+        }
     }
 
     private var selection: some View {
@@ -151,24 +156,34 @@ struct BlogSheet: View {
         HStack(spacing: 10) {
             if let issue = composer.issue {
                 Label(text(issue), systemImage: "exclamationmark.circle").foregroundStyle(.red)
-            } else if let busy = composer.busy {
-                Text(text(busy)).foregroundStyle(.secondary)
+            } else if composer.busy == .exporting {
+                Text(text(.exporting)).foregroundStyle(.secondary)
             } else if let folder = composer.exportedFolder {
                 Text(text(.saved)).foregroundStyle(.secondary)
                 Button(text(.reveal)) { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
             }
             Spacer()
-            Button(text(.close)) { dismiss() }.keyboardShortcut(.cancelAction)
-            Button(text(.export), action: { composer.export(language: language) })
-                .buttonStyle(.borderedProminent)
-                .disabled(composer.site == nil)
-            Button(BlogPagesString.start.text(in: language), action: requestPublication)
-                .disabled(composer.site == nil)
+            if composer.canCancel {
+                Button(text(.stop), action: composer.cancel).keyboardShortcut(.cancelAction)
+            } else {
+                Button(text(.close)) { dismiss() }.keyboardShortcut(.cancelAction)
+                    .disabled(composer.busy != nil)
+            }
+            Group {
+                Button(text(.export), action: { composer.export(language: language) })
+                    .buttonStyle(.borderedProminent)
+                Button(BlogPagesString.start.text(in: language), action: requestPublication)
+            }
+            .disabled(composer.site == nil || composer.busy != nil)
         }
     }
 
     private func requestPublication() {
         guard let site = composer.site else { return }
+        if let limit = PagesEditionLimits.github.exceeded(by: site) {
+            composer.reportPagesLimit(limit)
+            return
+        }
         guard let destination = pagesPreferences.destination,
               (try? pagesPreferences.credentials(for: destination).exists()) == true else {
             showingPagesSetup = true

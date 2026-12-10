@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Dream Atlas è un diario onirico privato per Mac. La versione `0.10.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
+Dream Atlas è un diario onirico privato per Mac. La versione `0.11.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
 ### Pagina di presentazione
 
@@ -24,6 +24,7 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 
 - `swift test` verifica diario, immagini, migrazione, mappa, editor, impaginazione PDF ed esportazione e pubblicazione del blog con dati sintetici, archivi temporanei e GitHub simulato. Copre anche l’importazione da un clone Git sintetico e i provider AI locali con trasporto simulato. Compila anche l’app in debug.
 - `swift build` compila il prodotto eseguibile.
+- `DREAM_ATLAS_LARGE_EDITION_STORIES=72 swift test -c release --filter measuresLargeBlogEditionUsingOneSavedStoryAtATime` misura una generazione sintetica oltre 96 MiB in ingresso e in uscita e riporta il picco di memoria del processo.
 - La CI in `.github/workflows/ci.yml` ripete `swift build` e `swift test` sul runner `xcode-27`, con Xcode 27.2. Parte al push su `main`, sulle pull request verso `main` e su avvio manuale. Non parte se la modifica tocca solo file Markdown o la cartella `docs/`.
 - Dependabot (`.github/dependabot.yml`) controlla ogni mese Swift e le GitHub Actions. Oggi `Package.swift` non dichiara dipendenze esterne, quindi non apre PR finché non se ne aggiunge una.
 - `bash scripts/build-app.sh` genera e verifica un bundle con firma ad hoc nella directory temporanea di macOS, fuori da eventuali cartelle del progetto sincronizzate da Finder.
@@ -35,7 +36,7 @@ Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale ing
 
 ## English
 
-Dream Atlas is a private dream journal for Mac. Version `0.10.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The home page shows the Dream Atlas logo and features the newest dream. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
+Dream Atlas is a private dream journal for Mac. Version `0.11.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The home page shows the Dream Atlas logo and features the newest dream. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
 
 ### Product website
 
@@ -57,6 +58,7 @@ Use **Settings → Local AI** to choose Ollama, LM Studio, Unsloth Studio or Col
 
 - `swift test` checks the journal, images, migration, map, editor, PDF layout and blog export and publishing with synthetic data, temporary archives and mocked GitHub responses. It also checks import from a synthetic Git clone and local AI providers with mocked transport. The test command builds the app in debug mode.
 - `swift build` compiles the executable product.
+- `DREAM_ATLAS_LARGE_EDITION_STORIES=72 swift test -c release --filter measuresLargeBlogEditionUsingOneSavedStoryAtATime` measures a synthetic edition over 96 MiB in input and output and reports the process peak memory.
 - CI in `.github/workflows/ci.yml` repeats `swift build` and `swift test` on the `xcode-27` runner, with Xcode 27.2. It runs on push to `main`, on pull requests targeting `main`, and when started manually. It does not run when a change touches only Markdown files or the `docs/` folder.
 - Dependabot (`.github/dependabot.yml`) checks Swift and GitHub Actions monthly. `Package.swift` currently declares no external dependencies, so it opens no pull requests until one is added.
 - `bash scripts/build-app.sh` creates and verifies an ad hoc signed bundle in the macOS temporary directory, outside any Finder-synced project folders.

@@ -11,7 +11,9 @@ let package = Package(
         .target(name: "DreamAtlasCore"),
         .target(name: "DreamAtlasStorage", dependencies: ["DreamAtlasCore"]),
         .target(name: "DreamAtlasDocument", dependencies: ["DreamAtlasCore"]),
-        .target(name: "DreamAtlasBlog", dependencies: ["DreamAtlasCore", "DreamAtlasBranding"]),
+        .target(name: "DreamAtlasWebP", path: "ThirdParty/libwebp", exclude: ["COPYING", "PATENTS", "README.md"],
+                cSettings: [.headerSearchPath(".")]),
+        .target(name: "DreamAtlasBlog", dependencies: ["DreamAtlasCore", "DreamAtlasBranding", "DreamAtlasWebP"]),
         .target(name: "DreamAtlasPages", dependencies: ["DreamAtlasCore", "DreamAtlasBlog"]),
         .target(name: "DreamAtlasAI", dependencies: ["DreamAtlasCore"]),
         .executableTarget(name: "DreamAtlas", dependencies: [

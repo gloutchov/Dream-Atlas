@@ -30,7 +30,9 @@ struct BlogStoryHTML {
                 let figcaption = caption.isEmpty ? "" : "<figcaption>\(caption)</figcaption>"
                 let placement = story.placement(of: id)
                 let attributes = placement == .block ? "" : " class=\"figure-\(placement.rawValue)\""
-                blocks.append("<figure\(attributes)><img src=\"../\(picture.path)\" alt=\"\(label)\" loading=\"lazy\">\(figcaption)</figure>")
+                let sizes = placement == .block ? "(max-width: 46rem) 100vw, 46rem" : "(max-width: 34rem) 100vw, 15rem"
+                let source = picture.attributes(root: "../", sizes: sizes)
+                blocks.append("<figure\(attributes)><img \(source) alt=\"\(label)\" loading=\"lazy\">\(figcaption)</figure>")
             case let .note(note):
                 notes.append(note)
                 let n = notes.count

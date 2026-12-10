@@ -12,13 +12,16 @@ Dream-Atlas/
 |   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
 |   |-- DreamAtlasAI/        # Trasporto loopback, provider locali, correzione e spunti
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
+|   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
+|   |   |-- BlogWorkspace.swift   # File provvisori privati, limiti disco e pulizia
 |   |   `-- BlogStoryText.swift # Resa degli hashtag del racconto senza il prefisso
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
-|   |-- DreamAtlasPages/     # Client GitHub, preferenze locali, Portachiavi, stato Pages e importazione origin da Git
+|   |-- DreamAtlasPages/     # Client GitHub, conteggio dati inviati, Portachiavi, stato Pages e importazione da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
+|-- ThirdParty/libwebp/      # Sorgenti ufficiali libwebp, interfaccia C e avvisi di licenza
 |-- Tests/
-|   |-- DreamAtlasTests/     # Selezione blog, limiti, anteprima ed export con allegati
+|   |-- DreamAtlasTests/     # Selezione, anteprima, export e verifica di capacità del blog
 |   |-- DreamAtlasAITests/   # Cataloghi simulati, limiti, credenziali e protezione dei dati del diario
 |   |-- DreamAtlasBlogTests/ # Selezione, resa degli hashtag, HTML, metadati e cartelle di export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
@@ -63,13 +66,16 @@ Dream-Atlas/
 |   |   `-- LocalAI*.swift   # Settings, Keychain and result review
 |   |-- DreamAtlasAI/        # Loopback transport, local providers, proofreading and reflections
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
+|   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG
+|   |   |-- BlogWorkspace.swift   # Private working files, free-space checks and cleanup
 |   |   `-- BlogStoryText.swift # Blog rendering of story hashtags without the prefix
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
-|   |-- DreamAtlasPages/     # GitHub client, local preferences, Keychain, Pages status and Git origin import
+|   |-- DreamAtlasPages/     # GitHub client, upload byte counts, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
+|-- ThirdParty/libwebp/      # Upstream libwebp sources, C interface and license notices
 |-- Tests/
-|   |-- DreamAtlasTests/     # Blog selection, limits, preview and export with attachments
+|   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks
 |   |-- DreamAtlasAITests/   # Mocked catalogs, bounds, credentials and journal data protection
 |   |-- DreamAtlasBlogTests/ # Selection, hashtag rendering, HTML, metadata and export folders
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph

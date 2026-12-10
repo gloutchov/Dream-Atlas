@@ -1,18 +1,18 @@
 import DreamAtlasBlog
 import DreamAtlasCore
+import DreamAtlasPages
 
 enum BlogString: Equatable {
     case blog, siteTitle, defaultSiteTitle, savedDreams, noDreams, selectionHelp, selectAll, preview, home, export, choose, destination
-    case close, previewPrompt, loadingPreview, previewFailed, previewRetry, generating, exporting, saved, reveal, loadFailed
-    case invalidTitle, noPosts, tooManyPosts(Int), imageInputLimit, sizeLimit, invalidImage, exportFailed
+    case close, stop, previewPrompt, loadingPreview, previewFailed, previewRetry, generating(Int, Int), exporting, saved, reveal, loadFailed
+    case invalidTitle, noPosts, insufficientSpace, workspaceFailed, invalidImage, exportFailed, pagesLimit(PagesSizeLimit)
 
-    init(error: BlogError, limits: BlogLimits) {
+    init(error: BlogError) {
         switch error {
         case .noPosts: self = .noPosts
         case .invalidTitle: self = .invalidTitle
-        case .tooManyPosts: self = .tooManyPosts(limits.postCount)
-        case .imageInputLimit: self = .imageInputLimit
-        case .sizeLimit: self = .sizeLimit
+        case .insufficientSpace: self = .insufficientSpace
+        case .workspaceFailed: self = .workspaceFailed
         case .invalidImage: self = .invalidImage
         case .invalidPath, .exportFailed: self = .exportFailed
         }
@@ -45,6 +45,8 @@ enum BlogString: Equatable {
         case (.destination, .english): "Choose where to create the site folder"
         case (.close, .italian): "Chiudi"
         case (.close, .english): "Close"
+        case (.stop, .italian): "Interrompi"
+        case (.stop, .english): "Stop"
         case (.previewPrompt, .italian): "Genera un’anteprima per rivedere il sito prima di esportarlo."
         case (.previewPrompt, .english): "Generate a preview to review the site before exporting."
         case (.loadingPreview, .italian): "Caricamento dell’anteprima…"
@@ -53,8 +55,8 @@ enum BlogString: Equatable {
         case (.previewFailed, .english): "The preview could not load."
         case (.previewRetry, .italian): "Premi Pagina iniziale per riprovare."
         case (.previewRetry, .english): "Click Home page to try again."
-        case (.generating, .italian): "Creazione dell’anteprima…"
-        case (.generating, .english): "Generating preview…"
+        case let (.generating(done, total), .italian): "Creazione anteprima: \(done) di \(total)"
+        case let (.generating(done, total), .english): "Generating preview: \(done) of \(total)"
         case (.exporting, .italian): "Esportazione del sito…"
         case (.exporting, .english): "Exporting site…"
         case (.saved, .italian): "Sito esportato"
@@ -67,16 +69,15 @@ enum BlogString: Equatable {
         case (.invalidTitle, .english): "Enter a title of up to \(BlogRenderer.titleLimit) characters."
         case (.noPosts, .italian): "Seleziona almeno un sogno salvato."
         case (.noPosts, .english): "Select at least one saved dream."
-        case let (.tooManyPosts(limit), .italian): "Troppi racconti selezionati (massimo \(limit)). Deseleziona alcuni racconti."
-        case let (.tooManyPosts(limit), .english): "Too many stories selected (maximum \(limit)). Deselect some stories."
-        case (.imageInputLimit, .italian): "Le immagini dei racconti scelti superano il limite di dimensione. Deseleziona alcuni racconti."
-        case (.imageInputLimit, .english): "Images in the selected stories exceed the size limit. Deselect some stories."
-        case (.sizeLimit, .italian): "I file del sito superano il limite di dimensione. Deseleziona alcuni racconti."
-        case (.sizeLimit, .english): "The site files exceed the size limit. Deselect some stories."
+        case (.insufficientSpace, .italian): "Spazio su disco insufficiente. Libera spazio o riduci la selezione."
+        case (.insufficientSpace, .english): "Not enough disk space. Free up space or select fewer stories."
+        case (.workspaceFailed, .italian): "Impossibile preparare i file temporanei del blog."
+        case (.workspaceFailed, .english): "The temporary blog files could not be prepared."
         case (.invalidImage, .italian): "Impossibile preparare un’immagine nei racconti selezionati. Controlla la selezione."
         case (.invalidImage, .english): "An image in the selected stories could not be prepared. Check your selection."
         case (.exportFailed, .italian): "Impossibile creare il sito nella cartella scelta."
         case (.exportFailed, .english): "The site could not be created in the selected folder."
+        case let (.pagesLimit(limit), _): BlogPagesString.issue(.editionTooLarge(limit)).text(in: language)
         }
     }
 }

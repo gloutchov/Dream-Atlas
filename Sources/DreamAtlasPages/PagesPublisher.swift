@@ -4,12 +4,15 @@ import DreamAtlasCore
 import Foundation
 
 package enum PagesProgress: Equatable, Sendable {
-    case checking, uploading(Int, Int), committing
+    case checking
+    case uploading(done: Int, total: Int, uploadedBytes: Int)
+    case committing(uploadedBytes: Int)
 }
 
 package struct PagesReceipt: Equatable, Sendable {
     package let url: URL
     package let commit: String
+    package let uploadedBytes: Int
 
     package var editionURL: URL {
         var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
@@ -25,6 +28,7 @@ package enum PagesBuildStatus: Equatable, Sendable {
 package struct PagesPublisher: Sendable {
     private let api: PagesAPI
     private let destination: PagesDestination
+    private let limits: PagesEditionLimits
     private let staged = StagedBlobs()
 
     package init(destination: PagesDestination, token: String, timeout: Int) {
@@ -32,12 +36,15 @@ package struct PagesPublisher: Sendable {
     }
 
     init(destination: PagesDestination, token: String, timeout: Int = AppConfiguration.defaults.pagesRequestTimeoutSeconds,
+         limits: PagesEditionLimits = .github,
          send: @escaping PagesAPI.Sender) {
         self.destination = destination
+        self.limits = limits
         api = PagesAPI(destination: destination, token: token, timeout: timeout, send: send)
     }
 
     package func publish(_ site: BlogSite, progress: @Sendable (PagesProgress) async -> Void) async throws -> PagesReceipt {
+        if let limit = limits.exceeded(by: site) { throw PagesError.editionTooLarge(limit) }
         guard site.files[BlogSite.homePath]?.format == .html,
               site.files.allSatisfy({ path, file in
                   Self.validFilePath(path) && path.hasSuffix(".\(file.format.rawValue)")
@@ -49,14 +56,16 @@ package struct PagesPublisher: Sendable {
         let previous: Commit = try await api.get("/git/commits/\(head)")
         let root = try await tree(previous.tree.sha)
         let oldSite = try await readSite(in: root, customDomain: customDomain)
-        let entries = try await makeSiteEntries(site, oldSite: oldSite, progress: progress)
+        let edition = try await makeSiteEntries(site, oldSite: oldSite, progress: progress)
 
-        await progress(.committing)
-        let published: Object = try await api.write("/git/trees", body: TreeUpdate(tree: entries))
+        await progress(.committing(uploadedBytes: edition.blobBytes))
+        let published: Object = try await api.write("/git/trees", body: TreeUpdate(tree: edition.entries))
         let siteSHA = try Self.checkedSHA(published.sha)
+        let uploadedBytes = edition.blobBytes + edition.inlineBytes
+        await progress(.committing(uploadedBytes: uploadedBytes))
         if oldSite.sha == siteSHA {
             guard try await headSHA() == head else { throw PagesError.conflict }
-            return PagesReceipt(url: pagesURL, commit: head)
+            return PagesReceipt(url: pagesURL, commit: head, uploadedBytes: uploadedBytes)
         }
 
         let docs = TreeEntry(path: "docs", mode: "040000", type: "tree", sha: siteSHA)
@@ -68,7 +77,7 @@ package struct PagesPublisher: Sendable {
         let commit = try Self.checkedSHA(candidate.sha)
         guard try await headSHA() == head else { throw PagesError.conflict }
         try await publishRef(commit)
-        return PagesReceipt(url: pagesURL, commit: commit)
+        return PagesReceipt(url: pagesURL, commit: commit, uploadedBytes: uploadedBytes)
     }
 
     package func buildStatus(for receipt: PagesReceipt) async throws -> PagesBuildStatus {
@@ -184,7 +193,7 @@ package struct PagesPublisher: Sendable {
     }
 
     private func makeSiteEntries(_ site: BlogSite, oldSite: (sha: String?, blobs: [String: String]),
-                                 progress: @Sendable (PagesProgress) async -> Void) async throws -> [TreeEntry] {
+                                 progress: @Sendable (PagesProgress) async -> Void) async throws -> PreparedTree {
         let paths = site.files.keys.sorted()
         var entries = [TreeEntry(path: ".nojekyll", content: "")]
         if let cname = oldSite.blobs["CNAME"] {
@@ -192,27 +201,31 @@ package struct PagesPublisher: Sendable {
         }
         var remoteBlobs = await staged.identifiers.union(oldSite.blobs.values)
         // Keep tree requests small even when a collection contains many long stories.
-        var inlineBytes = 256 * 1024
+        let inlineBudget = 256 * 1024
+        var inlineBytes = 0
+        var blobBytes = 0
         for (index, path) in paths.enumerated() {
             try Task.checkCancellation()
             guard let file = site.files[path] else { throw PagesError.invalidResponse }
-            let sha = Self.blobSHA(file.data)
+            guard let data = try? file.read() else { throw PagesError.editionUnavailable }
+            let sha = Self.blobSHA(data)
             if remoteBlobs.contains(sha) {
                 entries.append(TreeEntry(path: path, sha: sha))
-            } else if (file.format == .html || file.format == .css), file.data.count <= inlineBytes {
-                guard let text = String(data: file.data, encoding: .utf8) else { throw PagesError.invalidResponse }
+            } else if (file.format == .html || file.format == .css), data.count <= inlineBudget - inlineBytes {
+                guard let text = String(data: data, encoding: .utf8) else { throw PagesError.invalidResponse }
                 entries.append(TreeEntry(path: path, content: text))
-                inlineBytes -= file.data.count
+                inlineBytes += data.count
             } else {
-                let blob: Object = try await api.write("/git/blobs", body: BlobUpdate(content: file.data.base64EncodedString()))
+                let blob: Object = try await api.write("/git/blobs", body: BlobUpdate(content: data.base64EncodedString()))
                 guard blob.sha == sha else { throw PagesError.invalidResponse }
+                blobBytes += data.count
                 remoteBlobs.insert(sha)
                 await staged.record(sha)
                 entries.append(TreeEntry(path: path, sha: sha))
             }
-            await progress(.uploading(index + 1, paths.count))
+            await progress(.uploading(done: index + 1, total: paths.count, uploadedBytes: blobBytes))
         }
-        return entries
+        return PreparedTree(entries: entries, blobBytes: blobBytes, inlineBytes: inlineBytes)
     }
 
     private static let directories: Set<String> = ["assets", "posts", "styles"]
@@ -229,7 +242,7 @@ package struct PagesPublisher: Sendable {
         let leaf = parts[1].split(separator: ".", omittingEmptySubsequences: false)
         guard leaf.count == 2, let slug = leaf.first, !slug.isEmpty, slug.utf8.count <= 100,
               slug.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return false }
-        return parts[0] == "posts" ? leaf[1] == "html" : ["jpg", "png"].contains(leaf[1])
+        return parts[0] == "posts" ? leaf[1] == "html" : ["jpg", "png", "webp"].contains(leaf[1])
     }
 
     private static func checkedSHA(_ value: String) throws -> String {
@@ -245,6 +258,31 @@ package struct PagesPublisher: Sendable {
         hash.update(data: Data("blob \(data.count)\0".utf8))
         hash.update(data: data)
         return hash.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+}
+
+private struct PreparedTree {
+    let entries: [TreeEntry]
+    let blobBytes: Int
+    let inlineBytes: Int
+}
+
+package enum PagesSizeLimit: Equatable, Sendable { case site, file, tree }
+
+package struct PagesEditionLimits: Sendable {
+    let siteBytes: Int
+    let fileBytes: Int
+    let treeBytes: Int
+
+    // Reserve room in the recursive Git tree response for the repository URL,
+    // directories, .nojekyll and any existing CNAME as well as entry metadata.
+    package static let github = Self(siteBytes: 1_000_000_000, fileBytes: 100 * 1024 * 1024, treeBytes: 7_000_000)
+
+    package func exceeded(by site: BlogSite) -> PagesSizeLimit? {
+        guard site.byteCount <= siteBytes else { return .site }
+        guard site.files.values.allSatisfy({ $0.byteCount <= fileBytes }) else { return .file }
+        let estimatedTree = site.files.keys.reduce(4_096) { $0 + $1.utf8.count + 384 }
+        return estimatedTree > treeBytes ? .tree : nil
     }
 }
 

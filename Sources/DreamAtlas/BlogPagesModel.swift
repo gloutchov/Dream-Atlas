@@ -74,7 +74,7 @@ final class BlogPagesModel {
 
     private func show(_ error: Error) {
         if error is CancellationError {
-            if progress == .committing { self.error = .network }
+            if case .committing? = progress { self.error = .network }
         } else {
             self.error = (error as? PagesError) ?? .network
         }
