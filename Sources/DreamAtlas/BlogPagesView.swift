@@ -46,7 +46,7 @@ struct BlogPagesView: View {
             if let url = URL(string: "https://github.com/\(model.destination.name)") {
                 Link("\(model.destination.name) · main /docs", destination: url)
             }
-            Text(text(.summary(site.postTitles.count, site.files.count))).foregroundStyle(.secondary)
+            Text(text(.summary(site.postTitles.count, site.files.count, site.byteCount))).foregroundStyle(.secondary)
             if site.postTitles.count > 4 {
                 ScrollView { titles }.frame(height: 92)
             } else {
@@ -68,9 +68,9 @@ struct BlogPagesView: View {
         if let progress = model.progress {
             switch progress {
             case .checking: ProgressView(text(.checking))
-            case let .uploading(done, total):
-                ProgressView(value: Double(done), total: Double(total)) { Text(text(.uploading(done, total))) }
-            case .committing: ProgressView(text(.committing))
+            case let .uploading(done, total, bytes):
+                ProgressView(value: Double(done), total: Double(total)) { Text(text(.uploading(done, total, bytes))) }
+            case let .committing(bytes): ProgressView(text(.committing(bytes)))
             }
         } else if model.checkingBuild {
             ProgressView(text(.checkingBuild))
@@ -89,6 +89,9 @@ struct BlogPagesView: View {
             case .failed:
                 Label(text(.failed), systemImage: "exclamationmark.circle")
             }
+        }
+        if let receipt = model.receipt {
+            Text(text(.uploaded(receipt.uploadedBytes))).foregroundStyle(.secondary)
         }
         if let error = model.error {
             Label(text(.issue(error)), systemImage: "exclamationmark.circle").foregroundStyle(.red)

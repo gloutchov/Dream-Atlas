@@ -18,7 +18,8 @@ private let revision = String(repeating: "6", count: 40)
     let publisher = try makePublisher(mock)
     let bytes = try #require(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xsAAAAASUVORK5CYII="))
     let edition = try site(images: [DreamImage(data: bytes, caption: "Visible synthetic caption")])
-    let receipt = try await publisher.publish(edition) { _ in }
+    let progress = CapturedProgress()
+    let receipt = try await publisher.publish(edition) { await progress.record($0) }
     #expect(receipt.commit == revision)
     #expect(receipt.url.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/")
     #expect(receipt.editionURL.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/?edition=\(revision)")
@@ -35,6 +36,11 @@ private let revision = String(repeating: "6", count: 40)
     let images = try edition.files.values.filter { $0.format == .png || $0.format == .webp }.map { try $0.read() }
     #expect(snapshot.uploadedBytes.count == images.count)
     #expect(Set(snapshot.uploadedBytes) == Set(images))
+    let binaryBytes = images.reduce(0) { $0 + $1.count }
+    let phases = await progress.values
+    #expect(phases.contains(.uploading(done: edition.files.count, total: edition.files.count, uploadedBytes: binaryBytes)))
+    #expect(Array(phases.suffix(2)) == [.committing(uploadedBytes: binaryBytes), .committing(uploadedBytes: edition.byteCount)])
+    #expect(receipt.uploadedBytes == edition.byteCount)
 }
 
 @Test func publishesAtTheCustomDomainAndPreservesTheExistingCNAMEBlob() async throws {
@@ -140,6 +146,7 @@ private let revision = String(repeating: "6", count: 40)
     #expect(receipt.commit == revision)
     let completed = await mock.snapshot()
     #expect(completed.uploadedBytes.count == 1)
+    #expect(receipt.uploadedBytes == edition.byteCount - interrupted.uploadedBytes.reduce(0) { $0 + $1.count })
 }
 
 @Test func deploymentStatusOnlyTracksTheCommitInTheReceipt() async throws {
@@ -178,6 +185,12 @@ private func site(images: [DreamImage] = []) throws -> BlogSite {
     var renderer = try BlogRenderer(title: "Synthetic edition", language: .english, limits: .defaults)
     try renderer.append(BlogPost(saved: entry))
     return try renderer.finish()
+}
+
+private actor CapturedProgress {
+    private(set) var values: [PagesProgress] = []
+
+    func record(_ value: PagesProgress) { values.append(value) }
 }
 
 private actor MockGitHub {

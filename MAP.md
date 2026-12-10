@@ -17,7 +17,7 @@ Dream-Atlas/
 |   |   `-- BlogStoryText.swift # Resa degli hashtag del racconto senza il prefisso
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
-|   |-- DreamAtlasPages/     # Client GitHub, preferenze locali, Portachiavi, stato Pages e importazione origin da Git
+|   |-- DreamAtlasPages/     # Client GitHub, conteggio dati inviati, Portachiavi, stato Pages e importazione da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
 |-- ThirdParty/libwebp/      # Sorgenti ufficiali libwebp, interfaccia C e avvisi di licenza
 |-- Tests/
@@ -71,7 +71,7 @@ Dream-Atlas/
 |   |   `-- BlogStoryText.swift # Blog rendering of story hashtags without the prefix
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
-|   |-- DreamAtlasPages/     # GitHub client, local preferences, Keychain, Pages status and Git origin import
+|   |-- DreamAtlasPages/     # GitHub client, upload byte counts, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
 |-- ThirdParty/libwebp/      # Upstream libwebp sources, C interface and license notices
 |-- Tests/
