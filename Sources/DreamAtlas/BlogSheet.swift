@@ -95,18 +95,13 @@ struct BlogSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            Toggle(text(.selectAll), sources: journal.entries.map { dreamBinding($0.id) }, isOn: \.self)
+                .toggleStyle(.checkbox)
+                .disabled(journal.entries.isEmpty)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(journal.entries) { dream in
-                        VStack(alignment: .leading, spacing: 10) {
-                            dreamToggle(dream)
-                            if let images = composer.imageChoices[dream.id] {
-                                ForEach(Array(images.enumerated()), id: \.element.id) { index, image in
-                                    imageToggle(image, index: index + 1, dreamID: dream.id).padding(.leading, 19)
-                                }
-                            }
-                        }
-                        .padding(.vertical, 10)
+                        dreamToggle(dream).padding(.vertical, 10)
                         Divider()
                     }
                 }
@@ -115,33 +110,17 @@ struct BlogSheet: View {
         .padding(16)
     }
 
+    private func dreamBinding(_ id: UUID) -> Binding<Bool> {
+        Binding(get: { composer.includes(id) }, set: { composer.select($0, dreamID: id) })
+    }
+
     private func dreamToggle(_ dream: DreamSummary) -> some View {
-        Toggle(isOn: Binding(get: { composer.includes(dream.id) },
-                             set: { composer.select($0, dreamID: dream.id) })) {
+        Toggle(isOn: dreamBinding(dream.id)) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(dream.title)
                 Text(DreamDay.formatted(dream.date, locale: locale))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            }
-        }
-        .toggleStyle(.checkbox)
-    }
-
-    private func imageToggle(_ image: BlogImageChoice, index: Int, dreamID: UUID) -> some View {
-        Toggle(isOn: Binding(get: { composer.includes(image.id, in: dreamID) },
-                             set: { composer.select($0, imageID: image.id, dreamID: dreamID) })) {
-            HStack(spacing: 6) {
-                if let thumbnail = image.thumbnail {
-                    Image(decorative: thumbnail, scale: 1)
-                        .resizable().aspectRatio(contentMode: .fill)
-                        .frame(width: 40, height: 32).clipped()
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(text(.image(index))).font(.caption)
-                    if !image.caption.isEmpty { Text(image.caption).font(.caption).lineLimit(2) }
-                }
             }
         }
         .toggleStyle(.checkbox)
