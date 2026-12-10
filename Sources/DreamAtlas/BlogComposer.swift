@@ -1,33 +1,12 @@
 import AppKit
 import DreamAtlasBlog
 import DreamAtlasCore
-import ImageIO
 import Observation
-
-struct BlogImageChoice: Identifiable {
-    let id: UUID
-    let caption: String
-    let thumbnail: CGImage?
-
-    init(_ image: DreamImage) {
-        id = image.id
-        caption = image.caption
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 96
-        ]
-        thumbnail = CGImageSourceCreateWithData(image.data as CFData, nil).flatMap {
-            CGImageSourceCreateThumbnailAtIndex($0, 0, options as CFDictionary)
-        }
-    }
-}
 
 @MainActor @Observable
 final class BlogComposer {
     private let journal: JournalSession
-    private var selection: [UUID: Set<UUID>] = [:]
-    private(set) var imageChoices: [UUID: [BlogImageChoice]] = [:]
+    private var selection: Set<UUID> = []
     private(set) var site: BlogSite?
     private(set) var previewID = UUID()
     private(set) var exportedFolder: URL?
@@ -39,38 +18,13 @@ final class BlogComposer {
 
     var hasSelection: Bool { !selection.isEmpty }
 
-    func includes(_ dreamID: UUID) -> Bool { selection[dreamID] != nil }
-
-    func includes(_ imageID: UUID, in dreamID: UUID) -> Bool {
-        selection[dreamID]?.contains(imageID) ?? false
-    }
+    func includes(_ dreamID: UUID) -> Bool { selection.contains(dreamID) }
 
     func select(_ included: Bool, dreamID: UUID) {
+        guard includes(dreamID) != included else { return }
+        if included { selection.insert(dreamID) }
+        else { selection.remove(dreamID) }
         invalidate()
-        guard included else {
-            selection.removeValue(forKey: dreamID)
-            imageChoices.removeValue(forKey: dreamID)
-            return
-        }
-        guard selection.count < journal.limits.blog.postCount else {
-            issue = .tooManyPosts
-            return
-        }
-        do {
-            let entry = try journal.savedEntry(id: dreamID)
-            let images = Dictionary(uniqueKeysWithValues: entry.dream.images.map { ($0.id, $0) })
-            imageChoices[dreamID] = entry.dream.story.runs.compactMap { run in
-                guard case let .image(id) = run, let image = images[id] else { return nil }
-                return BlogImageChoice(image)
-            }
-            selection[dreamID] = []
-        } catch { issue = .loadFailed }
-    }
-
-    func select(_ included: Bool, imageID: UUID, dreamID: UUID) {
-        invalidate()
-        if included { selection[dreamID]?.insert(imageID) }
-        else { selection[dreamID]?.remove(imageID) }
     }
 
     func invalidate() {
@@ -89,8 +43,8 @@ final class BlogComposer {
         }
         let limits = journal.limits.blog
         let posts: [BlogPost]
-        do { posts = try savedPosts(byteLimit: limits.siteBytes) }
-        catch let error as BlogError { issue = BlogString(error: error); return }
+        do { posts = try savedPosts(limits: limits) }
+        catch let error as BlogError { issue = BlogString(error: error, limits: limits); return }
         catch { issue = .loadFailed; return }
 
         busy = .generating
@@ -130,16 +84,17 @@ final class BlogComposer {
 
     func cancel() { job?.cancel() }
 
-    private func savedPosts(byteLimit: Int) throws -> [BlogPost] {
+    private func savedPosts(limits: BlogLimits) throws -> [BlogPost] {
+        guard !selection.isEmpty else { throw BlogError.noPosts }
+        guard selection.count <= limits.postCount else { throw BlogError.tooManyPosts }
         var posts: [BlogPost] = []
         var bytes = 0
-        for summary in journal.entries {
-            guard let imageIDs = selection[summary.id] else { continue }
+        for summary in journal.entries where includes(summary.id) {
             let entry = try journal.savedEntry(id: summary.id)
-            guard imageIDs.isSubset(of: Set(entry.dream.images.map(\.id))) else { throw JournalError.entryChanged }
-            let post = BlogPost(saved: entry, including: imageIDs)
-            bytes += post.imageBytes
-            guard bytes <= byteLimit else { throw BlogError.sizeLimit }
+            let post = BlogPost(saved: entry)
+            let imageBytes = post.imageBytes
+            guard imageBytes <= limits.siteBytes - bytes else { throw BlogError.imageInputLimit }
+            bytes += imageBytes
             posts.append(post)
         }
         guard posts.count == selection.count else { throw JournalError.entryChanged }
@@ -151,7 +106,7 @@ final class BlogComposer {
             defer { busy = nil; job = nil }
             do { try await operation() }
             catch is CancellationError {}
-            catch let error as BlogError { issue = BlogString(error: error) }
+            catch let error as BlogError { issue = BlogString(error: error, limits: journal.limits.blog) }
             catch { issue = fallback }
         }
     }

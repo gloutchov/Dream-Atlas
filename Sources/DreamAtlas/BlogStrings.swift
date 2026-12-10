@@ -1,16 +1,17 @@
 import DreamAtlasBlog
 import DreamAtlasCore
 
-enum BlogString {
-    case blog, siteTitle, defaultSiteTitle, savedDreams, noDreams, selectionHelp, image(Int), preview, home, export, choose, destination
+enum BlogString: Equatable {
+    case blog, siteTitle, defaultSiteTitle, savedDreams, noDreams, selectionHelp, selectAll, preview, home, export, choose, destination
     case close, previewPrompt, loadingPreview, previewFailed, previewRetry, generating, exporting, saved, reveal, loadFailed
-    case invalidTitle, noPosts, tooManyPosts, sizeLimit, invalidImage, exportFailed
+    case invalidTitle, noPosts, tooManyPosts(Int), imageInputLimit, sizeLimit, invalidImage, exportFailed
 
-    init(error: BlogError) {
+    init(error: BlogError, limits: BlogLimits) {
         switch error {
         case .noPosts: self = .noPosts
         case .invalidTitle: self = .invalidTitle
-        case .tooManyPosts: self = .tooManyPosts
+        case .tooManyPosts: self = .tooManyPosts(limits.postCount)
+        case .imageInputLimit: self = .imageInputLimit
         case .sizeLimit: self = .sizeLimit
         case .invalidImage: self = .invalidImage
         case .invalidPath, .exportFailed: self = .exportFailed
@@ -28,10 +29,10 @@ enum BlogString {
         case (.savedDreams, .english): "Saved dreams"
         case (.noDreams, .italian): "Salva un sogno per aggiungerlo al blog."
         case (.noDreams, .english): "Save a dream to add it to the blog."
-        case (.selectionHelp, .italian): "Seleziona i racconti e le singole immagini che vuoi includere."
-        case (.selectionHelp, .english): "Select the stories and individual images you want to include."
-        case let (.image(number), .italian): "Immagine \(number)"
-        case let (.image(number), .english): "Image \(number)"
+        case (.selectionHelp, .italian): "Ogni racconto selezionato include tutte le sue immagini e didascalie."
+        case (.selectionHelp, .english): "Each selected story includes all its images and captions."
+        case (.selectAll, .italian): "Seleziona tutto"
+        case (.selectAll, .english): "Select all"
         case (.preview, .italian): "Genera anteprima"
         case (.preview, .english): "Generate preview"
         case (.home, .italian): "Pagina iniziale"
@@ -66,12 +67,14 @@ enum BlogString {
         case (.invalidTitle, .english): "Enter a title of up to \(BlogRenderer.titleLimit) characters."
         case (.noPosts, .italian): "Seleziona almeno un sogno salvato."
         case (.noPosts, .english): "Select at least one saved dream."
-        case (.tooManyPosts, .italian): "Riduci il numero di racconti selezionati."
-        case (.tooManyPosts, .english): "Select fewer stories."
-        case (.sizeLimit, .italian): "Il sito supera il limite di dimensione. Riduci il numero di racconti o immagini."
-        case (.sizeLimit, .english): "The site exceeds the size limit. Select fewer stories or images."
-        case (.invalidImage, .italian): "Impossibile preparare un’immagine selezionata. Controlla la selezione."
-        case (.invalidImage, .english): "A selected image could not be prepared. Check your selection."
+        case let (.tooManyPosts(limit), .italian): "Troppi racconti selezionati (massimo \(limit)). Deseleziona alcuni racconti."
+        case let (.tooManyPosts(limit), .english): "Too many stories selected (maximum \(limit)). Deselect some stories."
+        case (.imageInputLimit, .italian): "Le immagini dei racconti scelti superano il limite di dimensione. Deseleziona alcuni racconti."
+        case (.imageInputLimit, .english): "Images in the selected stories exceed the size limit. Deselect some stories."
+        case (.sizeLimit, .italian): "I file del sito superano il limite di dimensione. Deseleziona alcuni racconti."
+        case (.sizeLimit, .english): "The site files exceed the size limit. Deselect some stories."
+        case (.invalidImage, .italian): "Impossibile preparare un’immagine nei racconti selezionati. Controlla la selezione."
+        case (.invalidImage, .english): "An image in the selected stories could not be prepared. Check your selection."
         case (.exportFailed, .italian): "Impossibile creare il sito nella cartella scelta."
         case (.exportFailed, .english): "The site could not be created in the selected folder."
         }

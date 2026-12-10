@@ -8,7 +8,6 @@ import UniformTypeIdentifiers
 
 @Test func rendersOnlySelectedSavedContentAsRelativePages() throws {
     let image = DreamImage(data: try picture(.png), caption: "selected & visible")
-    let excluded = DreamImage(data: Data(), caption: "EXCLUDED_CAPTION")
     let note = StoryNote(text: "Note < detail")
     var style = StoryStyle()
     style.quote = true
@@ -25,15 +24,15 @@ import UniformTypeIdentifiers
     let story = StoryDocument(runs: [
         .text("«A < B & C»", style), .note(note),
         .text("\nBefore", StoryStyle()), .image(image.id),
-        .text("After", invalidLink), .image(excluded.id)
+        .text("After", invalidLink)
     ])
     var tags = DreamTagEdits()
     try tags.add("local_tag", in: "", limit: 3)
     let dream = DreamDraft(title: "Città & «Luna»", tagEdits: tags,
-                           images: [image, excluded], richStory: story)
+                           images: [image], richStory: story)
     let entry = DreamEntry(id: UUID(), dream: dream, revision: 1024)
     let site = try BlogRenderer.render(title: #"Diario < "notturno""#,
-                                       posts: [BlogPost(saved: entry, including: [image.id])],
+                                       posts: [BlogPost(saved: entry)],
                                        language: .italian, limits: .defaults)
     let logoPath = try #require(site.logoPath)
     let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
@@ -61,7 +60,7 @@ import UniformTypeIdentifiers
     #expect(post.contains("<figcaption>selected &amp; visible</figcaption>"))
     #expect(post.contains("script-src 'none'"))
     #expect(!post.contains("synthetic-private-reference"))
-    for privateValue in ["EXCLUDED_CAPTION", "local_tag", entry.id.uuidString, note.id.uuidString, image.id.uuidString] {
+    for privateValue in ["local_tag", entry.id.uuidString, note.id.uuidString, image.id.uuidString] {
         #expect(!home.contains(privateValue) && !post.contains(privateValue))
     }
     let before = try #require(post.range(of: "Before"))
@@ -85,7 +84,7 @@ import UniformTypeIdentifiers
     ])
     let draft = try DreamDraft(title: "Città di notte", richStory: story).validated(limits: .defaults)
     let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
-    let post = BlogPost(saved: entry, including: [])
+    let post = BlogPost(saved: entry)
     let site = try BlogRenderer.render(title: "Diario", posts: [post], language: .italian, limits: .defaults)
 
     let homePath = BlogSite.homePath
@@ -115,22 +114,23 @@ import UniformTypeIdentifiers
 
 @Test func localizesDatesAndHandlesCollidingSlugsAndLegacyStories() throws {
     let date = try #require(DreamDay.calendar.date(from: DateComponents(year: 2026, month: 12, day: 5)))
-    let posts = ["Luna", "Luna 2", "Lunà", "🌙"].map { title in
-        let photo = DreamImage(data: Data(), caption: "LEGACY_PRIVATE_CAPTION")
-        let dream = DreamDraft(title: title, date: date, body: "Legacy text", images: [photo])
-        return BlogPost(saved: DreamEntry(id: UUID(), dream: dream, revision: 1), including: [])
+    let photo = DreamImage(data: try picture(.png), caption: "Legacy caption")
+    let posts = ["Luna", "Luna 2", "Lunà", "🌙"].enumerated().map { index, title in
+        let dream = DreamDraft(title: title, date: date, body: "Legacy text", images: index == 0 ? [photo] : [])
+        return BlogPost(saved: DreamEntry(id: UUID(), dream: dream, revision: 1))
     }
     let site = try BlogRenderer.render(title: "🌙", posts: posts, language: .english, limits: .defaults)
     let logoPath = try #require(site.logoPath)
     let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
     #expect(Set(site.files.keys) == ["index.html", stylePath, "posts/luna.html", "posts/luna-2.html",
-                                    "posts/luna-3.html", "posts/dream.html", logoPath])
+                                    "posts/luna-3.html", "posts/dream.html", "assets/luna-1.png", logoPath])
     #expect(site.folderName == "dream-atlas-blog")
     let post = try html(site, at: "posts/dream.html")
     #expect(post.contains("<html lang=\"en\">"))
     #expect(post.contains("<time datetime=\"2026-12-05\">December 5, 2026</time>"))
     #expect(post.contains("Legacy text"))
-    #expect(!post.contains("LEGACY_PRIVATE_CAPTION"))
+    let illustratedPost = try html(site, at: "posts/luna.html")
+    #expect(illustratedPost.contains("<figcaption>Legacy caption</figcaption>"))
 }
 
 @Test func usesTheBundledLogoAndFeaturesTheNewestStoryBeforeTheOtherCards() throws {
@@ -140,7 +140,7 @@ import UniformTypeIdentifiers
     let photo = DreamImage(data: try picture(.png), caption: "Visible")
     let older = DreamDraft(title: "Older", date: date.addingTimeInterval(-86_400), body: "Another sample", images: [photo])
     let posts = [old, newest, older].map {
-        BlogPost(saved: DreamEntry(id: UUID(), dream: $0, revision: 1), including: [photo.id])
+        BlogPost(saved: DreamEntry(id: UUID(), dream: $0, revision: 1))
     }
 
     let site = try BlogRenderer.render(title: "Reading room", posts: posts, language: .english, limits: .defaults)
@@ -177,7 +177,7 @@ import UniformTypeIdentifiers
     ]
     let draft = DreamDraft(title: "Foto affiancate", images: [right, left],
                            richStory: StoryDocument(runs: runs, imagePlacements: [right.id: .right, left.id: .left]))
-    let story = BlogPost(saved: DreamEntry(id: UUID(), dream: draft, revision: 1), including: [right.id, left.id])
+    let story = BlogPost(saved: DreamEntry(id: UUID(), dream: draft, revision: 1))
     let site = try BlogRenderer.render(title: "Dream Atlas", posts: [story], language: .italian, limits: .defaults)
     let article = try html(site, at: "posts/foto-affiancate.html")
     #expect(article.contains("<figure class=\"figure-right\"><img"))
@@ -190,7 +190,7 @@ import UniformTypeIdentifiers
 func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
     let original = try picture(type)
     let image = DreamImage(data: original)
-    let site = try renderSample(images: [image], include: [image.id])
+    let site = try renderSample(images: [image])
     let output = try #require(site.files["assets/synthetic-1.\(type == .png ? "png" : "jpg")"]?.data)
     let source = try #require(CGImageSourceCreateWithData(output as CFData, nil))
     let properties = try #require(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
@@ -202,7 +202,7 @@ func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
 }
 
 @Test func rejectsInvalidTitlesImagesAndEditionsOverLimits() throws {
-    let post = BlogPost(saved: DreamEntry(id: UUID(), dream: DreamDraft(title: "Dream"), revision: 1), including: [])
+    let post = BlogPost(saved: DreamEntry(id: UUID(), dream: DreamDraft(title: "Dream"), revision: 1))
     #expect(throws: BlogError.noPosts) {
         try BlogRenderer.render(title: "Blog", posts: [], language: .english, limits: .defaults)
     }
@@ -219,7 +219,7 @@ func selectedImagesAreReencodedWithoutOriginalMetadata(type: UTType) throws {
         try BlogRenderer.render(title: "Blog", posts: [post], language: .english, limits: limits)
     }
     let image = DreamImage(data: Data("Unreadable".utf8))
-    #expect(throws: BlogError.invalidImage) { try renderSample(images: [image], include: [image.id]) }
+    #expect(throws: BlogError.invalidImage) { try renderSample(images: [image]) }
 }
 
 @Test func previewServesOnlyExactKnownLocalFilesAndAllowsNoteFragments() throws {
@@ -281,9 +281,9 @@ private func html(_ site: BlogSite, at path: String) throws -> String {
     return String(decoding: file.data, as: UTF8.self)
 }
 
-private func renderSample(images: [DreamImage] = [], include: Set<UUID> = []) throws -> BlogSite {
+private func renderSample(images: [DreamImage] = []) throws -> BlogSite {
     let dream = DreamDraft(title: "Synthetic", body: "A moonlit bridge", images: images)
-    let post = BlogPost(saved: DreamEntry(id: UUID(), dream: dream, revision: 1), including: include)
+    let post = BlogPost(saved: DreamEntry(id: UUID(), dream: dream, revision: 1))
     return try BlogRenderer.render(title: "Review", posts: [post], language: .english, limits: .defaults)
 }
 

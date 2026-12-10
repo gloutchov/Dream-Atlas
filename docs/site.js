@@ -29,7 +29,7 @@ const copy = {
     mapDetails: "Aggiungi hashtag mentre scrivi. La mappa mostra i sogni che condividono un tag e ti permette di aprire ogni racconto collegato.",
     blogAlt: "Anteprima del blog con un sogno inventato e l’illustrazione di un faro",
     blog: "Condividi una selezione",
-    blogDetails: "Controlla l’anteprima del blog con i sogni e le immagini che hai scelto. Esportalo come sito statico o pubblicalo su GitHub Pages.",
+    blogDetails: "Controlla l’anteprima del blog con i sogni che hai scelto e le loro immagini. Esportalo come sito statico o pubblicalo su GitHub Pages.",
     privacy: "Il diario resta sul tuo Mac.",
     privacyDetails: "L’AI è facoltativa e usa modelli sul Mac. Quando pubblichi un blog, GitHub riceve solo l’edizione che hai visto in anteprima e confermato.",
     manual: "Leggi il manuale"

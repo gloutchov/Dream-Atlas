@@ -16,7 +16,8 @@ private let revision = String(repeating: "6", count: 40)
 @Test func publishesAnAtomicReplacementOfDocsWithOnlyTheGeneratedEdition() async throws {
     let mock = MockGitHub()
     let publisher = try makePublisher(mock)
-    let edition = try site()
+    let bytes = try #require(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xsAAAAASUVORK5CYII="))
+    let edition = try site(images: [DreamImage(data: bytes, caption: "Visible synthetic caption")])
     let receipt = try await publisher.publish(edition) { _ in }
     #expect(receipt.commit == revision)
     #expect(receipt.url.absoluteString == "https://owner-for-tests.github.io/Synthetic-Blog/")
@@ -29,7 +30,11 @@ private let revision = String(repeating: "6", count: 40)
     #expect(snapshot.paths == Set(edition.files.keys).union([".nojekyll"]))
     #expect(!snapshot.paths.contains("posts/obsolete.html"))
     #expect(snapshot.hasExactText)
-    #expect(snapshot.uploadedBytes == edition.files.values.filter { $0.format == .png }.map(\.data))
+    #expect(snapshot.article.contains("<figcaption>Visible synthetic caption</figcaption>"))
+    #expect(snapshot.paths.contains("assets/synthetic-dream-1.png"))
+    let images = edition.files.values.filter { $0.format == .png }.map(\.data)
+    #expect(snapshot.uploadedBytes.count == images.count)
+    #expect(Set(snapshot.uploadedBytes) == Set(images))
 }
 
 @Test func publishesAtTheCustomDomainAndPreservesTheExistingCNAMEBlob() async throws {
@@ -150,10 +155,10 @@ private func makePublisher(_ mock: MockGitHub) throws -> PagesPublisher {
     return PagesPublisher(destination: destination, token: fixtureToken, send: { try await mock.send($0) })
 }
 
-private func site() throws -> BlogSite {
-    let draft = DreamDraft(title: "Synthetic Dream", body: "A test #story")
+private func site(images: [DreamImage] = []) throws -> BlogSite {
+    let draft = DreamDraft(title: "Synthetic Dream", body: "A test #story", images: images)
     let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
-    return try BlogRenderer.render(title: "Synthetic edition", posts: [BlogPost(saved: entry, including: [])],
+    return try BlogRenderer.render(title: "Synthetic edition", posts: [BlogPost(saved: entry)],
                                    language: .english, limits: .defaults)
 }
 
@@ -170,6 +175,7 @@ private actor MockGitHub {
         var refIsNonForcing = false
         var includesOnlyGitHubRequests = true
         var hasExactText = false
+        var article = ""
         var preservedDomainBlob = false
         var paths: Set<String> = []
         var uploadedBytes: [Data] = []
@@ -267,6 +273,7 @@ private actor MockGitHub {
             result.preservedDomainBlob = cname?["sha"] == PagesPublisher.blobSHA(domainBytes)
                 && cname?["content"] == nil
             let article = entries.first { $0["path"] == "posts/synthetic-dream.html" }?["content"] ?? ""
+            result.article = article
             let home = entries.first { $0["path"] == "index.html" }?["content"] ?? ""
             result.hasExactText = article.contains("A test story") && home.contains("A test story")
                 && !article.contains("A test #story") && !home.contains("A test #story")

@@ -2,7 +2,7 @@ import DreamAtlasCore
 import Foundation
 
 package enum BlogError: Error, Equatable {
-    case noPosts, invalidTitle, tooManyPosts, sizeLimit, invalidImage, invalidPath, exportFailed
+    case noPosts, invalidTitle, tooManyPosts, imageInputLimit, sizeLimit, invalidImage, invalidPath, exportFailed
 }
 
 package struct BlogPost: Sendable {
@@ -13,11 +13,11 @@ package struct BlogPost: Sendable {
 
     package var imageBytes: Int { images.reduce(0) { $0 + $1.data.count } }
 
-    package init(saved entry: DreamEntry, including imageIDs: Set<UUID>) {
+    package init(saved entry: DreamEntry) {
         title = entry.dream.title
         date = entry.dream.date
         story = entry.dream.story
-        images = entry.dream.images.filter { imageIDs.contains($0.id) }
+        images = entry.dream.images
     }
 }
 
