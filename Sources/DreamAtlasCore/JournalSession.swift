@@ -18,6 +18,8 @@ public protocol DreamStore {
 @MainActor @Observable
 public final class JournalSession {
     public private(set) var entries: [DreamSummary]
+    package private(set) var interpretations: [DreamInterpretation]
+    package private(set) var interpretationLoadFailed = false
     public private(set) var selectedEntry: DreamEntry?
     public private(set) var draft: DreamDraft?
     public private(set) var issue: JournalError?
@@ -32,6 +34,12 @@ public final class JournalSession {
         self.store = store
         self.limits = limits
         entries = try store.summaries().sorted(by: Self.newestFirst)
+        do {
+            interpretations = try (store as? any DreamInterpretationStore)?.interpretations() ?? []
+        } catch {
+            interpretations = []
+            interpretationLoadFailed = true
+        }
     }
 
     public var hasUnsavedChanges: Bool { draft != originalDraft }
@@ -72,6 +80,18 @@ public final class JournalSession {
         update(candidate)
     }
 
+    package func saveInterpretation(_ content: InterpretationContent, for source: DreamEntry) throws -> DreamInterpretation {
+        guard !isEditing, selectedEntry?.id == source.id, selectedEntry?.revision == source.revision else {
+            throw JournalError.entryChanged
+        }
+        guard !interpretationLoadFailed, let store = store as? any DreamInterpretationStore else {
+            throw JournalError.saveFailed
+        }
+        let saved = try store.saveInterpretation(content, for: source)
+        interpretations.insert(saved, at: 0)
+        return saved
+    }
+
     public func cancelEditing() {
         guard isEditing else { return }
         editorID = UUID()
@@ -103,6 +123,7 @@ public final class JournalSession {
         do {
             try store.delete(entry)
             entries.removeAll { $0.id == entry.id }
+            interpretations.removeAll { $0.dreamID == entry.id }
             editorID = UUID()
             display(nil, editing: false)
         } catch {

@@ -105,6 +105,8 @@ enum LocalAIString {
         case (.issue(.emptyStory), .english): "The saved story has no text."
         case (.issue(.storyTooLong), .italian): "Il testo supera i limiti impostati per l’AI locale."
         case (.issue(.storyTooLong), .english): "The text exceeds the configured local AI limits."
+        case (.issue(.interpretationSaveFailed), .italian): "Non è stato possibile salvare l’interpretazione."
+        case (.issue(.interpretationSaveFailed), .english): "The interpretation could not be saved."
         case (.issue(.storyChanged), .italian): "Il racconto è cambiato. Genera una nuova proposta."
         case (.issue(.storyChanged), .english): "The story changed. Generate a new suggestion."
         }

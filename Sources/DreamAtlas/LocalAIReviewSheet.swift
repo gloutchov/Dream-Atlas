@@ -15,6 +15,7 @@ struct LocalAIReviewSheet: View {
     let action: DreamAssistanceAction
     let scope: Scope
     let language: InterfaceLanguage
+    var saveInterpretation: ((InterpretationContent) throws -> Void)? = nil
     let apply: (StoryDocument) throws -> Void
     @Environment(LocalAIPreferences.self) private var preferences
     @Environment(\.dismiss) private var dismiss
@@ -24,7 +25,7 @@ struct LocalAIReviewSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(text(scope == .selection ? .proofreadSelection : action == .correction ? .proofread : .reflect))
+            Text(heading)
                 .font(.title2.bold())
             if let result {
                 review(result)
@@ -47,7 +48,10 @@ struct LocalAIReviewSheet: View {
                 if runID != nil {
                     Button(text(.cancel)) { runID = nil }
                 } else if case let .correction(story) = result, story != original {
-                    Button(text(scope == .selection ? .applySelection : .edit)) { accept(story) }.buttonStyle(.borderedProminent)
+                    Button(text(scope == .selection ? .applySelection : .edit)) { accept { try apply(story) } }.buttonStyle(.borderedProminent)
+                } else if case let .interpretation(content) = result, let saveInterpretation {
+                    Button(InterpretationString.save.text(language)) { accept { try saveInterpretation(content) } }
+                        .buttonStyle(.borderedProminent)
                 } else if result == nil {
                     Button(text(.run)) {
                         issue = nil
@@ -87,6 +91,11 @@ struct LocalAIReviewSheet: View {
             }
         case let .reflection(content):
             storyText(content)
+        case let .interpretation(content):
+            storyText(content.text)
+            Text(verbatim: content.tags.map { "#" + $0 }.joined(separator: " · "))
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
         }
     }
 
@@ -115,16 +124,25 @@ struct LocalAIReviewSheet: View {
         }
     }
 
-    private func accept(_ story: StoryDocument) {
+    private func accept(_ operation: () throws -> Void) {
         do {
-            try apply(story)
+            try operation()
             dismiss()
         } catch JournalError.entryChanged {
             issue = .storyChanged
         } catch JournalError.bodyTooLong {
             issue = .storyTooLong
         } catch {
-            issue = .invalidResponse
+            issue = action == .interpretation ? .interpretationSaveFailed : .invalidResponse
+        }
+    }
+
+    private var heading: String {
+        if scope == .selection { return text(.proofreadSelection) }
+        switch action {
+        case .correction: return text(.proofread)
+        case .reflection: return text(.reflect)
+        case .interpretation: return InterpretationString.generate.text(language)
         }
     }
 

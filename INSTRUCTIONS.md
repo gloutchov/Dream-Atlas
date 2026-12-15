@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.16.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.17.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -102,6 +102,14 @@ AI is optional and starts disabled. Run the provider’s server on the same Mac 
 To proofread a sentence in the editor, select it and click **Proofread selection…**. Select text only, leaving out images and footnote markers. Click **Run locally**, compare versions and choose **Apply to selection**. Use `⌘Z` to undo the replacement. Click **Save** to keep it in the journal.
 
 The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments for proofreading. If verification fails, check the service, port, key, model and local-only setup. If the model cannot fit in memory, choose a smaller one. Use trusted local servers.
+
+### Saved interpretations
+
+Open a saved dream and choose **Generate Interpretation…** from the local provider menu. Click **Run locally**, review the text and suggested tags, then click **Save Interpretation**. Each save adds an entry to the history. Closing the preview discards the suggestion. To generate another interpretation, return to the dream and repeat the request.
+
+Open the **Interpretations** tab beside **Journal**. You can browse, search and open saved results with AI turned off. In the journal, use **Interpretations (N)** to see the readings linked to a dream. In a reading, **Open Dream** returns to the original story. The **Interpretation Map** toolbar button opens the 3D graph of model-suggested tags. Its dream-title nodes open interpretations in the archive.
+
+Editing a dream keeps its saved interpretation history. Confirming deletion of a dream also deletes its linked interpretations. Interpretation text and tags stay in the local archive and are excluded from the blog.
 
 ## 10. Updating, copies and removal
 

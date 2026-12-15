@@ -24,11 +24,15 @@ public struct DreamSummary: Identifiable, Sendable {
     private let body: String
 
     public init(id: UUID, title: String, date: Date, body: String, tagEdits: DreamTagEdits) {
+        self.init(id: id, title: title, date: date, body: body, tags: tagEdits.tags(in: body))
+    }
+
+    package init(id: UUID, title: String, date: Date, body: String, tags: Set<String>) {
         self.id = id
         self.title = title
         self.date = date
         self.body = body
-        tags = tagEdits.tags(in: body)
+        self.tags = tags
     }
 
     public func matches(_ query: String, locale: Locale) -> Bool {

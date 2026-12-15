@@ -5,13 +5,14 @@ import SwiftData
 @MainActor
 public final class SwiftDataDreamStore: DreamStore {
     private typealias Record = JournalSchemaV3.Record
+    private typealias Interpretation = JournalSchemaV4.Interpretation
     private let archive: JournalArchive
     private let context: ModelContext
     private let limits: JournalLimits
 
     public init(applicationSupport: URL, limits: JournalLimits) throws {
         archive = try JournalArchive(applicationSupport: applicationSupport)
-        let schema = Schema(versionedSchema: JournalSchemaV3.self)
+        let schema = Schema(versionedSchema: JournalSchemaV4.self)
         let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
         do {
             let container = try ModelContainer(for: schema, migrationPlan: JournalMigration.self, configurations: [configuration])
@@ -67,7 +68,11 @@ public final class SwiftDataDreamStore: DreamStore {
 
     public func delete(_ entry: DreamEntry) throws {
         do {
-            context.delete(try currentRecord(for: entry))
+            let record = try currentRecord(for: entry)
+            let id = record.id
+            let related = FetchDescriptor<Interpretation>(predicate: #Predicate { $0.dreamID == id })
+            for interpretation in try context.fetch(related) { context.delete(interpretation) }
+            context.delete(record)
             try context.save()
         } catch {
             context.rollback()
@@ -86,5 +91,25 @@ public final class SwiftDataDreamStore: DreamStore {
         var request = FetchDescriptor<Record>(predicate: #Predicate { $0.id == id })
         request.fetchLimit = 1
         return try context.fetch(request).first
+    }
+}
+
+extension SwiftDataDreamStore: DreamInterpretationStore {
+    package func interpretations() throws -> [DreamInterpretation] {
+        let request = FetchDescriptor<Interpretation>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        return try context.fetch(request).map { try $0.value() }
+    }
+
+    package func saveInterpretation(_ content: InterpretationContent, for source: DreamEntry) throws -> DreamInterpretation {
+        do {
+            let record = try currentRecord(for: source)
+            let interpretation = DreamInterpretation(dreamID: record.id, content: content)
+            context.insert(try Interpretation(interpretation))
+            try context.save()
+            return interpretation
+        } catch {
+            context.rollback()
+            throw (error as? JournalError) ?? .saveFailed
+        }
     }
 }

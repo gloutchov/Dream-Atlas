@@ -4,7 +4,7 @@ import Foundation
 package enum LocalAIError: Error, Equatable {
     case unavailable, timedOut, cloudActive, cloudStatusUnavailable, modelUnavailable, invalidResponse
     case insufficientMemory, serverFailure, credential, keychain, inferenceKeyRequired
-    case emptyStory, storyTooLong, storyChanged
+    case emptyStory, storyTooLong, storyChanged, interpretationSaveFailed
 }
 
 package protocol DreamAIClient: Sendable {

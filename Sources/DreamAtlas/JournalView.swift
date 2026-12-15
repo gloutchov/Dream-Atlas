@@ -11,9 +11,15 @@ struct JournalView: View {
         case newDream, open(UUID), delete, cancelEditing
     }
 
+    private enum Pane: Hashable { case journal, interpretations }
+
     let journal: JournalSession
     let language: InterfaceLanguage
     @Environment(LocalAIPreferences.self) private var localAI
+    @State private var pane: Pane = .journal
+    @State private var interpretationID: UUID?
+    @State private var interpretationDreamFilter: UUID?
+    @State private var interpretationQuery = ""
     @State private var aiRequest: LocalAIReviewRequest?
     @Environment(\.locale) private var locale
     @State private var query = ""
@@ -26,26 +32,52 @@ struct JournalView: View {
     @State private var pdfName = ""
     @State private var outputIssue = false
 
+    private var selectedInterpretation: DreamInterpretation? {
+        journal.interpretations.first { $0.id == interpretationID }
+    }
+
+    private var mapTitle: String {
+        pane == .journal ? text(.map) : InterpretationString.map.text(language)
+    }
+
     var body: some View {
         NavigationSplitView {
-            sidebar
+            Group {
+                if pane == .journal { sidebar }
+                else { interpretationsSidebar }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) { panePicker }
         } detail: {
-            if journal.isEditing, let draft = journal.draft {
+            if pane == .interpretations {
+                interpretationDetail
+            } else if journal.isEditing, let draft = journal.draft {
                 let editorID = journal.editorID
                 DreamEditor(draft: Binding(get: { journal.editorID == editorID ? journal.draft ?? draft : draft }, set: {
                     if journal.editorID == editorID { journal.update($0) }
                 }), language: language, limits: journal.limits, hasChanges: journal.hasUnsavedChanges, issue: journal.issue)
                 .id(editorID)
             } else if let entry = journal.selectedEntry {
-                DreamReader(dream: entry.dream, language: language, limits: journal.limits.story, issue: journal.issue)
-                    .id(journal.editorID)
+                VStack(spacing: 0) {
+                    let linked = journal.interpretations.filter { $0.dreamID == entry.id }
+                    if let first = linked.first {
+                        Button(InterpretationString.linked(linked.count).text(language), systemImage: "text.bubble") {
+                            showInterpretation(first, filterToDream: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 8)
+                    }
+                    DreamReader(dream: entry.dream, language: language, limits: journal.limits.story, issue: journal.issue)
+                        .id(journal.editorID)
+                }
             } else if let issue = journal.issue {
                 ContentUnavailableView(text(InterfaceString(error: issue)), systemImage: "exclamationmark.circle")
             } else {
                 ContentUnavailableView(text(.chooseDream), systemImage: "book.closed")
             }
         }
-        .searchable(text: $query, placement: .sidebar, prompt: Text(text(.search)))
+        .searchable(text: pane == .journal ? $query : $interpretationQuery, placement: .sidebar,
+                    prompt: Text(pane == .journal ? text(.search) : InterpretationString.search.text(language)))
         .toolbar {
             if #available(macOS 26.0, *) {
                 ToolbarItem(placement: .navigation) { windowTitle }
@@ -60,12 +92,12 @@ struct JournalView: View {
             ToolbarItemGroup(placement: .automatic) {
                 Button(BlogString.blog.text(in: language), systemImage: "book.pages") { showingBlog = true }
                     .help(BlogString.blog.text(in: language))
-                Button(text(.map), systemImage: "point.3.connected.trianglepath.dotted") { showingMap = true }
+                Button(mapTitle, systemImage: "point.3.connected.trianglepath.dotted") { showingMap = true }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
-                    .disabled(journal.entries.isEmpty)
-                    .help(text(.map))
+                    .disabled(pane == .journal ? journal.entries.isEmpty : journal.interpretations.isEmpty)
+                    .help(mapTitle)
             }
-            if journal.selectedEntry != nil || journal.isEditing {
+            if pane == .journal && (journal.selectedEntry != nil || journal.isEditing) {
                 ToolbarItemGroup(placement: .automatic) {
                     if journal.selectedEntry != nil {
                         Button(text(.delete), systemImage: "trash") { request(.delete) }
@@ -96,11 +128,18 @@ struct JournalView: View {
             }
             Button(text(.cancel), role: .cancel) { pendingAction = nil }
         } message: {
-            if pendingAction == .delete { Text(text(.deleteMessage)) }
+            if pendingAction == .delete {
+                let hasInterpretations = journal.interpretationLoadFailed
+                    || journal.interpretations.contains { $0.dreamID == journal.selectedEntry?.id }
+                Text(text(.deleteMessage) + (hasInterpretations ? " " + InterpretationString.deleteWarning.text(language) : ""))
+            }
         }
         .sheet(item: $aiRequest) { request in
             LocalAIReviewSheet(original: request.entry.dream.story, action: request.action,
-                              scope: .savedStory, language: language) { story in
+                              scope: .savedStory, language: language, saveInterpretation: { content in
+                let saved = try journal.saveInterpretation(content, for: request.entry)
+                showInterpretation(saved, filterToDream: true)
+            }) { story in
                 try journal.editSuggestedStory(story, for: request.entry)
             }
         }
@@ -108,7 +147,17 @@ struct JournalView: View {
             BlogSheet(journal: journal, language: language)
         }
         .sheet(isPresented: $showingMap, onDismiss: openMapDestination) {
-            if let origin = journal.selectedEntry?.id ?? journal.entries.first?.id {
+            if pane == .interpretations, let origin = selectedInterpretation?.id ?? journal.interpretations.first?.id {
+                let titles = Dictionary(uniqueKeysWithValues: journal.entries.map { ($0.id, $0.title) })
+                let entries = journal.interpretations.compactMap { item in
+                    titles[item.dreamID].map { item.graphNode(title: $0) }
+                }
+                CorrelationMapView(graph: CorrelationGraph(entries: entries), origin: origin,
+                                   language: language, interpretations: true) { id in
+                    mapDestination = id
+                    showingMap = false
+                }
+            } else if let origin = journal.selectedEntry?.id ?? journal.entries.first?.id {
                 CorrelationMapView(graph: CorrelationGraph(entries: journal.entries), origin: origin, language: language) { id in
                     mapDestination = id
                     showingMap = false
@@ -125,15 +174,17 @@ struct JournalView: View {
             Button(text(.close), role: .cancel) {}
         }
         .focusedSceneValue(\.journalActions, JournalActions(newDream: { request(.newDream) }, save: journal.save,
-                                                           canSave: journal.isEditing && journal.hasUnsavedChanges,
+                                                           canSave: pane == .journal && journal.isEditing && journal.hasUnsavedChanges,
                                                            printPost: printPost,
-                                                           canPrint: journal.selectedEntry != nil && !journal.isEditing))
+                                                           canPrint: pane == .journal && journal.selectedEntry != nil && !journal.isEditing))
     }
 
     private var aiMenu: some View {
         Menu {
             Button(LocalAIString.proofread.text(language)) { requestAI(.correction) }
             Button(LocalAIString.reflect.text(language)) { requestAI(.reflection) }
+            Button(InterpretationString.generate.text(language)) { requestAI(.interpretation) }
+                .disabled(journal.interpretationLoadFailed)
         } label: {
             Label(localAI.provider.name, systemImage: "cpu")
         }
@@ -193,6 +244,67 @@ struct JournalView: View {
         .navigationSplitViewColumnWidth(min: 200, ideal: 256)
     }
 
+    private var panePicker: some View {
+        Picker("", selection: $pane) {
+            Text(text(.journal)).tag(Pane.journal)
+            Text(InterpretationString.archive.text(language)).tag(Pane.interpretations)
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .accessibilityLabel(text(.journal) + " / " + InterpretationString.archive.text(language))
+    }
+
+    private var interpretationsSidebar: some View {
+        let titles = Dictionary(uniqueKeysWithValues: journal.entries.map { ($0.id, $0.title) })
+        let visible = journal.interpretations.filter { item in
+            guard interpretationDreamFilter == nil || item.dreamID == interpretationDreamFilter,
+                  let title = titles[item.dreamID] else { return false }
+            return item.graphNode(title: title).matches(interpretationQuery, locale: locale)
+        }
+        return VStack(spacing: 0) {
+            if interpretationDreamFilter != nil {
+                Button(InterpretationString.all.text(language), systemImage: "line.3.horizontal.decrease.circle") {
+                    interpretationDreamFilter = nil
+                }
+                .padding(8)
+            }
+            List(visible, selection: $interpretationID) { interpretation in
+                InterpretationArchiveRow(title: titles[interpretation.dreamID] ?? "", interpretation: interpretation)
+                    .tag(interpretation.id)
+            }
+            .overlay {
+                if visible.isEmpty {
+                    ContentUnavailableView(
+                        journal.interpretationLoadFailed ? InterpretationString.loadFailed.text(language)
+                            : journal.interpretations.isEmpty ? InterpretationString.empty.text(language) : text(.noResults),
+                        systemImage: journal.interpretationLoadFailed ? "exclamationmark.circle" : "text.bubble"
+                    )
+                }
+            }
+        }
+        .navigationSplitViewColumnWidth(min: 200, ideal: 256)
+    }
+
+    @ViewBuilder private var interpretationDetail: some View {
+        if let item = selectedInterpretation, let source = journal.entries.first(where: { $0.id == item.dreamID }) {
+            InterpretationReader(title: source.title, interpretation: item, language: language) {
+                if journal.selectedEntry?.id == source.id { pane = .journal }
+                else { request(.open(source.id)) }
+            }
+        } else {
+            ContentUnavailableView(InterpretationString.choose.text(language), systemImage: "text.bubble")
+        }
+    }
+
+    private func showInterpretation(_ interpretation: DreamInterpretation, filterToDream: Bool) {
+        interpretationID = interpretation.id
+        interpretationDreamFilter = filterToDream ? interpretation.dreamID : nil
+        interpretationQuery = ""
+        pane = .interpretations
+    }
+
     private var confirmationPresented: Binding<Bool> {
         Binding(get: { pendingAction != nil }, set: { if !$0 { pendingAction = nil } })
     }
@@ -206,8 +318,15 @@ struct JournalView: View {
     }
 
     private func openMapDestination() {
-        if let id = mapDestination, id != journal.selectedEntry?.id { request(.open(id)) }
+        guard let id = mapDestination else { return }
         mapDestination = nil
+        if pane == .interpretations {
+            if let item = journal.interpretations.first(where: { $0.id == id }) {
+                showInterpretation(item, filterToDream: false)
+            }
+        } else if id != journal.selectedEntry?.id {
+            request(.open(id))
+        }
     }
 
     private func exportPDF() {
@@ -241,8 +360,12 @@ struct JournalView: View {
     private func perform(_ action: Action) {
         pendingAction = nil
         switch action {
-        case .newDream: journal.newDream()
-        case let .open(id): journal.open(id)
+        case .newDream:
+            pane = .journal
+            journal.newDream()
+        case let .open(id):
+            pane = .journal
+            journal.open(id)
         case .delete: journal.deleteSelected()
         case .cancelEditing: journal.cancelEditing()
         }
