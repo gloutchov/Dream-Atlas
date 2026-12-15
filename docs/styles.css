@@ -260,6 +260,8 @@ h1 {
     radial-gradient(ellipse at 87% 2%, #ad675d 0, #624460 36%, #25243d 75%);
 }
 
+.stage a { display: block; border-radius: 9px; }
+
 .stage img {
   display: block;
   width: 100%;
@@ -307,6 +309,13 @@ h1 {
     radial-gradient(ellipse at 85% 4%, #9a6a72, #392a44 82%);
 }
 
+.gallery {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.5vw, 36px);
+}
+
+.gallery .stage { padding: clamp(9px, 1.4vw, 18px); }
+
 .gallery figcaption { margin-top: 18px; }
 
 .privacy {
@@ -345,6 +354,8 @@ h1 {
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero-figure { max-width: 720px; }
+  .gallery { grid-template-columns: minmax(0, 1fr); }
+  .gallery .stage { max-width: 720px; }
   h1 { font-size: clamp(3.2rem, 9.5vw, 5.15rem); }
 }
 

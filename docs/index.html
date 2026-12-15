@@ -8,8 +8,8 @@
   <title>Dream Atlas · A dream journal for Mac</title>
   <link rel="icon" type="image/png" sizes="96x96" href="assets/icon.png">
   <link rel="icon" sizes="any" href="assets/favicon.ico">
-  <script src="site.js" defer></script>
-  <link rel="stylesheet" href="styles.css">
+  <script src="site.js?v=017-screens" defer></script>
+  <link rel="stylesheet" href="styles.css?v=017-screens">
 </head>
 <body>
   <a class="skip" href="#main" data-text="skip">Skip to content</a>
@@ -51,7 +51,9 @@
       </div>
       <figure class="hero-figure">
         <div class="stage">
-          <img src="assets/editor.webp" width="1360" height="1097" alt="Dream Atlas editor showing an illustrated example dream, formatting controls and tags" data-alt="journalAlt" fetchpriority="high">
+          <a href="assets/editor.webp?v=017">
+            <img src="assets/editor.webp?v=017" width="1600" height="1144" alt="Dream Atlas editor with an illustrated sample dream, formatting controls and the Journal and Interpretations tabs" data-alt="journalAlt" fetchpriority="high">
+          </a>
         </div>
         <figcaption data-text="journalCaption">An example journal with fictional dreams.</figcaption>
       </figure>
@@ -70,8 +72,21 @@
       </div>
       <div class="gallery">
         <figure>
+          <div class="stage">
+            <a href="assets/journal.webp?v=017">
+              <img src="assets/journal.webp?v=017" width="1600" height="1144" alt="Dream Atlas journal sidebar with dated sample dreams and the Journal and Interpretations tabs" data-alt="overviewAlt" loading="lazy">
+            </a>
+          </div>
+          <figcaption>
+            <h2 data-text="overview">Find your dreams and interpretations</h2>
+            <p data-text="overviewDetails">Switch between saved dreams and interpretations from the sidebar, or use search to find a title or tag.</p>
+          </figcaption>
+        </figure>
+        <figure>
           <div class="stage map-stage">
-            <img src="assets/map.webp" width="1280" height="813" alt="Dream map showing journal entries linked by a shared hashtag" data-alt="mapAlt" loading="lazy">
+            <a href="assets/map.webp?v=017">
+              <img src="assets/map.webp?v=017" width="1600" height="1120" alt="3D dream graph with shared tag nodes, rotation and zoom controls, and a list of linked dreams" data-alt="mapAlt" loading="lazy">
+            </a>
           </div>
           <figcaption>
             <h2 data-text="map">Follow recurring themes</h2>
@@ -80,11 +95,13 @@
         </figure>
         <figure>
           <div class="stage blog-stage">
-            <img src="assets/blog.webp" width="1280" height="822" alt="Preview of a blog featuring a fictional dream with a lighthouse illustration" data-alt="blogAlt" loading="lazy">
+            <a href="assets/blog.webp?v=017">
+              <img src="assets/blog.webp?v=017" width="1600" height="1120" alt="Blog preview with a selection by year and an illustrated sample story" data-alt="blogAlt" loading="lazy">
+            </a>
           </div>
           <figcaption>
             <h2 data-text="blog">Share a selection</h2>
-            <p data-text="blogDetails">Preview a blog with the dreams you select and their images. Export it as a static site or publish it to GitHub Pages.</p>
+            <p data-text="blogDetails">Select dreams one by one or by year and preview the blog with their images. Export it as a static site or publish it to GitHub Pages.</p>
           </figcaption>
         </figure>
       </div>
