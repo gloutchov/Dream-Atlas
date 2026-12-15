@@ -62,6 +62,39 @@ private let model = "qwen-fixture:small"
     #expect(story.plainText == attackAsDreamText)
 }
 
+@Test func interpretationNormalizesTagsAndExcludesPrivateMetadata() async throws {
+    let mock = MockOllama(completion: ##"{"interpretation":"The bridge might suggest change.","tags":["#Change"," change ","bridge"]}"##)
+    let assistant = DreamAssistance(client: OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) }))
+    let note = StoryNote(text: "Synthetic note withheld from provider")
+    let story = StoryDocument(runs: [.text("I crossed a bridge.", StoryStyle()), .note(note)])
+    guard case let .interpretation(content) = try await assistant.run(.interpretation, story: story,
+                                                                       model: model, language: .english) else {
+        Issue.record("Expected interpretation")
+        return
+    }
+    #expect(content.text == "The bridge might suggest change.")
+    #expect(content.tags == ["bridge", "change"])
+    let body = try #require(await mock.snapshot().body)
+    #expect(!body.contains("withheld"))
+    #expect(!body.contains(note.id.uuidString))
+    #expect(body.contains("I crossed a bridge."))
+}
+
+@Test(arguments: [
+    #"{"interpretation":"Incomplete"}"#,
+    #"{"interpretation":" ","tags":["bridge"]}"#,
+    #"{"interpretation":"Text","tags":["invalid space"]}"#,
+    #"{"interpretation":"Text","tags":[]}"#,
+])
+func rejectsIncompleteInterpretationResponses(_ response: String) async throws {
+    let mock = MockOllama(completion: response)
+    let assistant = DreamAssistance(client: OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) }))
+    let story = StoryDocument(runs: [.text("Invented dream.", StoryStyle())])
+    await #expect(throws: LocalAIError.invalidResponse) {
+        try await assistant.run(.interpretation, story: story, model: model, language: .english)
+    }
+}
+
 @Test func rejectsCloudAtTheLastCheckBeforeSendingStoryText() async throws {
     let mock = MockOllama(mode: .cloudReenabled)
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })

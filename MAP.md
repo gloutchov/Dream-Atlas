@@ -7,7 +7,8 @@ Dream-Atlas/
 |-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa 3D
-|   |   |-- CorrelationMapView.swift # Grafo, filtri e navigazione nel diario
+|   |   |-- InterpretationArchiveView.swift # Consultazione delle interpretazioni salvate
+|   |   |-- CorrelationMapView.swift # Grafi di sogni e interpretazioni, filtri e navigazione
 |   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
 |   |   |-- CorrelationCanvas.swift # Disegno, rotazione, zoom e selezione dei nodi
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
@@ -21,7 +22,8 @@ Dream-Atlas/
 |   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
 |   |-- DreamAtlasPages/     # Client GitHub, conteggio dati inviati, Portachiavi, stato Pages e importazione da Git
-|   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3
+|   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3 → V4
+|       `-- JournalSchemaV4.swift # Persistenza delle interpretazioni
 |-- ThirdParty/libwebp/      # Sorgenti ufficiali libwebp, interfaccia C e avvisi di licenza
 |-- Tests/
 |   |-- DreamAtlasTests/     # Selezione, anteprima, export e verifica di capacità del blog
@@ -66,7 +68,8 @@ Dream-Atlas/
 |-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and 3D map
-|   |   |-- CorrelationMapView.swift # Graph, filters and journal navigation
+|   |   |-- InterpretationArchiveView.swift # Reading saved interpretations
+|   |   |-- CorrelationMapView.swift # Dream and interpretation graphs, filters and navigation
 |   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
 |   |   |-- CorrelationCanvas.swift # Drawing, rotation, zoom and node selection
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
@@ -80,7 +83,8 @@ Dream-Atlas/
 |   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
 |   |-- DreamAtlasPages/     # GitHub client, upload byte counts, Keychain, Pages status and Git origin import
-|   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 migrations
+|   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 → V4 migrations
+|       `-- JournalSchemaV4.swift # Interpretation storage
 |-- ThirdParty/libwebp/      # Upstream libwebp sources, C interface and license notices
 |-- Tests/
 |   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks

@@ -5,6 +5,7 @@ struct CorrelationMapView: View {
     let graph: CorrelationGraph
     let origin: UUID
     let language: InterfaceLanguage
+    var interpretations = false
     let openInJournal: (UUID) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -22,7 +23,7 @@ struct CorrelationMapView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(text(.correlationMap)).font(.headline).accessibilityAddTraits(.isHeader)
+                Text(mapText(.correlationMap, .map)).font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button(text(.close), action: { dismiss() }).keyboardShortcut(.cancelAction)
             }
@@ -82,18 +83,18 @@ struct CorrelationMapView: View {
 
     private func inspector(_ neighborhood: CorrelationGraph.Neighborhood, matches: [DreamSummary]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            CorrelationDreamNode(dream: neighborhood.dream, locale: locale)
+            CorrelationDreamNode(dream: neighborhood.dream, locale: locale, showsTime: interpretations)
                 .font(.title3)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($focusOnCenter)
-            Button(text(.openInJournal), systemImage: "book") { openInJournal(center) }
+            Button(mapText(.openInJournal, .openInterpretation), systemImage: "book") { openInJournal(center) }
             if center != origin {
-                Button(text(.returnToOrigin), systemImage: "arrow.uturn.backward") { recenter(on: origin) }
+                Button(mapText(.returnToOrigin, .returnToOrigin), systemImage: "arrow.uturn.backward") { recenter(on: origin) }
             }
             Divider()
             if neighborhood.sharedTags.isEmpty {
-                ContentUnavailableView(text(neighborhood.dream.tags.isEmpty ? .dreamHasNoTags : .noSharedTags),
+                ContentUnavailableView(mapText(neighborhood.dream.tags.isEmpty ? .dreamHasNoTags : .noSharedTags, .noSharedTags),
                                        systemImage: "point.3.connected.trianglepath.dotted")
             } else {
                 Picker(text(.sharedTags), selection: $preferredTag) {
@@ -102,7 +103,7 @@ struct CorrelationMapView: View {
                         Text("#\(tag.name)").tag(Optional(tag.name))
                     }
                 }
-                TextField(text(.filterRelatedDreams), text: $query)
+                TextField(mapText(.filterRelatedDreams, .filterRelated), text: $query)
                 if matches.isEmpty {
                     ContentUnavailableView(text(.noResults), systemImage: "magnifyingglass")
                 } else {
@@ -111,7 +112,7 @@ struct CorrelationMapView: View {
                             ForEach(matches) { dream in
                                 Button { recenter(on: dream.id) } label: {
                                     VStack(alignment: .leading, spacing: 3) {
-                                        CorrelationDreamNode(dream: dream, locale: locale)
+                                        CorrelationDreamNode(dream: dream, locale: locale, showsTime: interpretations)
                                         Text(sharedTags(between: neighborhood.dream, and: dream))
                                             .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                     }
@@ -119,7 +120,7 @@ struct CorrelationMapView: View {
                                     .padding(5)
                                 }
                                 .buttonStyle(.bordered)
-                                .accessibilityHint(text(.centerOnDream))
+                                .accessibilityHint(mapText(.centerOnDream, .center))
                             }
                         }
                     }
@@ -148,6 +149,10 @@ struct CorrelationMapView: View {
         centeredDream = dream
         preferredTag = nil
         query = ""
+    }
+
+    private func mapText(_ dream: InterfaceString, _ interpretation: InterpretationString) -> String {
+        interpretations ? interpretation.text(language) : text(dream)
     }
 
     private func text(_ string: InterfaceString) -> String { string.text(in: language) }

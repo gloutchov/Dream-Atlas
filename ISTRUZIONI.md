@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.16.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.17.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -102,6 +102,14 @@ L’AI è facoltativa e parte disattivata. Avvia il server del provider sullo st
 Per correggere una frase nell’editor, selezionala e premi **Correggi selezione…**. Seleziona solo testo, lasciando fuori immagini e richiami delle note. Premi **Elabora in locale**, confronta le versioni e scegli **Applica alla selezione**. Puoi annullare la sostituzione con `⌘Z`. Premi **Salva** per conservarla nel diario.
 
 Il limite predefinito è 6.000 byte UTF-8 per il testo e 60 frammenti formattati per la correzione. Se la verifica fallisce, controlla il servizio, la porta, la chiave, il modello e la configurazione solo locale. Se il modello non entra in memoria, selezionane uno più piccolo. Usa server locali fidati.
+
+### Interpretazioni salvate
+
+Apri un sogno salvato e scegli **Genera interpretazione…** dal menu del provider locale. Premi **Elabora in locale**, rileggi testo e tag suggeriti, poi premi **Salva interpretazione**. Ogni salvataggio aggiunge una voce allo storico. Se chiudi l’anteprima, la proposta viene scartata. Per generarne una nuova, torna al sogno e ripeti l’operazione.
+
+Apri il tab **Interpretazioni** accanto a **Diario**. Puoi visualizzare, cercare e aprire i risultati salvati anche con l’AI disattivata. Dal diario usa **Interpretazioni (N)** per vedere le letture associate al sogno. Da una lettura, **Apri sogno** torna al racconto originale. La barra **Mappa delle interpretazioni** apre il grafo 3D dei tag proposti dal modello. I nodi riaprono le interpretazioni nell’archivio.
+
+Modificare un sogno conserva lo storico delle interpretazioni già salvate. La conferma di eliminazione del sogno elimina anche le interpretazioni collegate. Testo e tag delle interpretazioni restano nell’archivio locale e sono esclusi dal blog.
 
 ## 10. Aggiornamento, copie e rimozione
 
