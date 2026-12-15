@@ -9,7 +9,9 @@ final class BlogPagesModel {
     let destination: PagesDestination
     private let credentials: PagesCredentials
     private let timeout: Int
+    private let history: BlogPublicationHistory
     private(set) var error: PagesError?
+    private(set) var historyWriteFailed = false
     private(set) var progress: PagesProgress?
     private(set) var checkingBuild = false
     private(set) var receipt: PagesReceipt?
@@ -19,9 +21,10 @@ final class BlogPagesModel {
 
     var working: Bool { progress != nil || checkingBuild }
 
-    init(destination: PagesDestination, timeout: Int) {
+    init(destination: PagesDestination, timeout: Int, history: BlogPublicationHistory) {
         self.destination = destination
         self.timeout = timeout
+        self.history = history
         credentials = PagesCredentials(destination: destination, bundleIdentifier: Bundle.main.bundleIdentifier)
     }
 
@@ -37,9 +40,11 @@ final class BlogPagesModel {
                     await self?.report(value)
                 }
                 receipt = result
+                do { try history.stage(site.publicationPosts, commit: result.commit, for: destination) }
+                catch { historyWriteFailed = true }
                 progress = nil
                 checkingBuild = true
-                build = try await publisher.buildStatus(for: result)
+                try await checkBuild(for: result, publisher: publisher)
             } catch { show(error) }
         }
     }
@@ -50,12 +55,19 @@ final class BlogPagesModel {
         checkingBuild = true
         operation = Task {
             defer { checkingBuild = false; operation = nil }
-            do { build = try await makePublisher().buildStatus(for: receipt) }
+            do { try await checkBuild(for: receipt, publisher: makePublisher()) }
             catch { show(error) }
         }
     }
 
     func cancel() { operation?.cancel() }
+
+    private func checkBuild(for receipt: PagesReceipt, publisher: PagesPublisher) async throws {
+        let result = try await publisher.publicationBuild(commit: receipt.commit, searchRecent: true)
+        build = result.status
+        do { try history.resolve(commit: receipt.commit, build: result, for: destination) }
+        catch { historyWriteFailed = true }
+    }
 
     private func makePublisher() throws -> PagesPublisher {
         do {

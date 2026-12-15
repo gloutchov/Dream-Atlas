@@ -24,12 +24,33 @@ struct BlogHTML {
         "<ul class=\"post-list\" aria-label=\"\(italian ? "Racconti" : "Stories")\">"
     }
 
-    func homeEnd(postCount: Int) -> String {
+    func homeEnd(postCount: Int, hasArchive: Bool) -> String {
         let noun = italian
             ? (postCount == 1 ? "racconto" : "racconti")
             : (postCount == 1 ? "story" : "stories")
         let count = postCount.formatted(.number.locale(Locale(identifier: italian ? "it_IT" : "en_US")))
-        return (postCount > 1 ? "</ul>" : "") + "<p class=\"post-count\">\(count) \(noun)</p></main>\n" + pageEnd
+        let archiveLink = hasArchive ? "<p><a href=\"\(BlogSite.archivePath)\">\(archiveTitle)</a></p>" : ""
+        return (postCount > 1 ? "</ul>" : "") + "<p class=\"post-count\">\(count) \(noun)</p>"
+            + archiveLink + "</main>\n" + pageEnd
+    }
+
+    private var archiveTitle: String { italian ? "Cosa ti sei perso…" : "What you missed…" }
+
+    func archive(_ entries: [BlogArchiveEntry]) -> String {
+        let sections = Dictionary(grouping: entries, by: \.year).sorted { $0.key > $1.key }.map { year, posts in
+            let rows = posts.map { "<li>\(escape($0.title))</li>" }.joined(separator: "\n")
+            return "<section><h2>\(year)</h2><ul>\(rows)</ul></section>"
+        }.joined(separator: "\n")
+        return page(title: "\(archiveTitle) · \(title)", root: "", body: """
+        <main class="shell article-shell">
+          <nav aria-label="\(italian ? "Navigazione" : "Navigation")">
+            <a class="back" href="index.html">\(italian ? "Pagina iniziale" : "Home page")</a>
+          </nav>
+          <h1>\(archiveTitle)</h1>
+          <p>\(italian ? "Racconti pubblicati in passato e assenti da questa edizione." : "Previously published stories absent from this edition.")</p>
+          \(sections)
+        </main>
+        """)
     }
 
     func card(_ post: BlogPost, story: StoryDocument, path: String, cover: BlogPicture?, featured: Bool) -> String {

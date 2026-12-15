@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.14.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.15.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -64,6 +64,14 @@ Nel testo dei racconti e negli estratti del blog, gli hashtag riconosciuti compa
 L’app prepara le immagini di tutti i racconti scelti, inclusi quelli già scritti, quando premi **Genera anteprima**. Le copie hanno il lato lungo di massimo 1.600 pixel per desktop e 720 per gli schermi stretti, con valori modificabili in configurazione. Il blog usa WebP quando produce un file più piccolo e altrimenti usa JPEG o PNG. Proporzioni, trasparenze, orientamento e didascalie sono conservati. Il diario conserva gli allegati usati nell’editor e nei PDF. Per aggiornare le immagini di un sito già pubblicato, genera una nuova edizione e pubblicala.
 
 L’anteprima e l’export dipendono dallo spazio su disco disponibile. Se manca spazio, libera spazio o riduci la selezione e riprova. Se l’edizione supera i limiti di GitHub Pages, puoi comunque usare **Esporta sito…**. Chiunque abbia una copia della cartella esportata può leggere il contenuto scelto, compresi testo, URL e pixel delle immagini.
+
+### Selezione per anno di pubblicazione
+
+La lista **Sogni salvati** raggruppa i racconti per anno della prima pubblicazione confermata da GitHub Pages. Usa la spunta accanto all’anno per selezionare il gruppo e le spunte dei singoli racconti per rifinire la selezione. **Senza anno di pubblicazione** raccoglie i sogni inediti e quelli ancora da associare. Per preparare un’edizione dell’anno corrente, scegli quel gruppo e aggiungi i nuovi racconti che vuoi pubblicare.
+
+Per i post già online, configura la destinazione GitHub e scegli **Registra una pubblicazione precedente…**. Associa il post a un sogno salvato e conferma il titolo pubblico e l’anno. L’associazione resta sul Mac ed è specifica di quel repository. Per le nuove edizioni, se chiudi la schermata quando Pages sta ancora elaborando, torna nel Blog e premi **Verifica pubblicazioni in attesa**. Il controllo cerca il commit nelle build recenti. L’anno si riferisce al primo completamento confermato in UTC. Se GitHub omette l’orario di completamento, l’app usa la data di invio dell’edizione. L’export locale lascia invariato lo storico.
+
+Per aggiungere **Cosa ti sei perso…**, seleziona la casella e genera l’anteprima. Apri la pagina dalla home e verifica i titoli e gli anni prima di confermare. La pagina contiene solo i titoli già pubblicati dei sogni ancora nel diario, esclusi dall’edizione e pubblicati prima dell’anno corrente. I racconti rimangono nel diario. Le copie delle edizioni precedenti possono restare nella cronologia pubblica Git.
 
 ### Pubblicazione su GitHub Pages
 

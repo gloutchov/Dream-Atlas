@@ -5,6 +5,8 @@ import DreamAtlasPages
 enum BlogString: Equatable {
     case blog, siteTitle, defaultSiteTitle, savedDreams, noDreams, selectionHelp, selectAll, preview, home, export, choose, destination
     case close, stop, previewPrompt, loadingPreview, previewFailed, previewRetry, generating(Int, Int), exporting, saved, reveal, loadFailed
+    case unclassified, archive, archiveCount(Int), registerPublication, registerHelp, publishedTitle, publishedYear
+    case chooseDream, confirmPublication, refreshHistory, historyFailed, historyWaiting
     case invalidTitle, noPosts, insufficientSpace, workspaceFailed, invalidImage, exportFailed, pagesLimit(PagesSizeLimit)
 
     init(error: BlogError) {
@@ -29,10 +31,34 @@ enum BlogString: Equatable {
         case (.savedDreams, .english): "Saved dreams"
         case (.noDreams, .italian): "Salva un sogno per aggiungerlo al blog."
         case (.noDreams, .english): "Save a dream to add it to the blog."
-        case (.selectionHelp, .italian): "Ogni racconto selezionato include tutte le sue immagini e didascalie."
-        case (.selectionHelp, .english): "Each selected story includes all its images and captions."
+        case (.selectionHelp, .italian): "Seleziona per anno di pubblicazione o per racconto. Le immagini e le didascalie seguono il racconto."
+        case (.selectionHelp, .english): "Select by publication year or by story. Images and captions follow their story."
         case (.selectAll, .italian): "Seleziona tutto"
         case (.selectAll, .english): "Select all"
+        case (.unclassified, .italian): "Senza anno di pubblicazione"
+        case (.unclassified, .english): "No publication year"
+        case (.archive, .italian): "Includi «Cosa ti sei perso…»"
+        case (.archive, .english): "Include “What you missed…”"
+        case let (.archiveCount(count), .italian): "Titoli nell’archivio pubblico: \(count)"
+        case let (.archiveCount(count), .english): "Titles in the public archive: \(count)"
+        case (.registerPublication, .italian): "Registra una pubblicazione precedente…"
+        case (.registerPublication, .english): "Record an earlier publication…"
+        case (.registerHelp, .italian): "Associa un post già pubblicato a un sogno salvato. Inserisci il titolo pubblico e l’anno della prima pubblicazione."
+        case (.registerHelp, .english): "Match a previously published post to a saved dream. Enter its public title and first publication year."
+        case (.publishedTitle, .italian): "Titolo pubblicato"
+        case (.publishedTitle, .english): "Published title"
+        case (.publishedYear, .italian): "Anno di pubblicazione"
+        case (.publishedYear, .english): "Publication year"
+        case (.chooseDream, .italian): "Scegli un sogno"
+        case (.chooseDream, .english): "Choose a dream"
+        case (.confirmPublication, .italian): "Conferma pubblicazione precedente"
+        case (.confirmPublication, .english): "Confirm earlier publication"
+        case (.refreshHistory, .italian): "Verifica pubblicazioni in attesa"
+        case (.refreshHistory, .english): "Check pending publications"
+        case (.historyFailed, .italian): "Impossibile aggiornare lo storico delle pubblicazioni."
+        case (.historyFailed, .english): "The publication history could not be updated."
+        case (.historyWaiting, .italian): "Alcune pubblicazioni sono ancora in attesa di conferma da GitHub Pages."
+        case (.historyWaiting, .english): "Some editions are still awaiting confirmation from GitHub Pages."
         case (.preview, .italian): "Genera anteprima"
         case (.preview, .english): "Generate preview"
         case (.home, .italian): "Pagina iniziale"

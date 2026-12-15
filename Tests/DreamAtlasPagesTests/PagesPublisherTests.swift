@@ -46,6 +46,29 @@ private let revision = String(repeating: "6", count: 40)
     #expect(receipt.uploadedBytes == edition.byteCount)
 }
 
+@Test func publishesArchivePageThroughTheSameAtomicEdition() async throws {
+    let mock = MockGitHub()
+    let edition = try site(archive: [BlogArchiveEntry(year: 2020, title: "Former public title")])
+    let publisher = try makePublisher(mock)
+    _ = try await publisher.publish(edition) { _ in }
+    let snapshot = await mock.snapshot()
+    #expect(snapshot.refUpdated && snapshot.refIsNonForcing)
+    #expect(snapshot.paths == Set(edition.files.keys).union([".nojekyll"]))
+    #expect(snapshot.paths.contains(BlogSite.archivePath))
+    #expect(!snapshot.paths.contains("posts/obsolete.html"))
+}
+
+@Test func findsConfirmedEarlierBuildAndReadsItsTimestamp() async throws {
+    let mock = MockGitHub()
+    await mock.setBuild(commit: revision, status: "building")
+    let publisher = try makePublisher(mock)
+    let archived = try await publisher.publicationBuild(commit: oldEdition, searchRecent: true)
+    #expect(archived.status == .published)
+    #expect(archived.completedAt.map(DreamDay.isoDate) == "2025-12-31")
+    #expect(try await publisher.recentPublicationBuilds()[oldEdition] == archived)
+    #expect(try await publisher.publicationBuild(commit: revision).status == .waiting)
+}
+
 @Test func publishesAtTheCustomDomainAndPreservesTheExistingCNAMEBlob() async throws {
     let mock = MockGitHub(.customDomain)
     let edition = try site()
@@ -182,12 +205,12 @@ private func makePublisher(_ mock: MockGitHub, limits: PagesEditionLimits = .git
     return PagesPublisher(destination: destination, token: fixtureToken, limits: limits, send: { try await mock.send($0) })
 }
 
-private func site(images: [DreamImage] = []) throws -> BlogSite {
+private func site(images: [DreamImage] = [], archive: [BlogArchiveEntry] = []) throws -> BlogSite {
     let draft = DreamDraft(title: "Synthetic Dream", body: "A test #story", images: images)
     let entry = DreamEntry(id: UUID(), dream: draft, revision: 1)
     var renderer = try BlogRenderer(title: "Synthetic edition", language: .english, limits: .defaults)
     try renderer.append(BlogPost(saved: entry))
-    return try renderer.finish()
+    return try renderer.finish(archive: archive)
 }
 
 private actor CapturedProgress {
@@ -327,6 +350,8 @@ private actor MockGitHub {
             result.refUpdated = true
             if mode == .lostResponse { throw URLError(.networkConnectionLost) }
             return try response(["object": ["sha": revision]])
+        case ("GET", "/pages/builds"):
+            return try response([["commit": oldEdition, "status": "built", "updated_at": "2025-12-31T23:59:59Z"]])
         case ("GET", "/pages/builds/latest"):
             return try response(["commit": buildCommit, "status": buildStatus])
         default: return PagesHTTPResponse(data: Data(), status: 404)
@@ -346,7 +371,7 @@ private actor MockGitHub {
         try response(["sha": sha, "truncated": false, "tree": files])
     }
 
-    private func response(_ value: [String: Any]) throws -> PagesHTTPResponse {
+    private func response(_ value: Any) throws -> PagesHTTPResponse {
         try PagesHTTPResponse(data: JSONSerialization.data(withJSONObject: value), status: 200)
     }
 }

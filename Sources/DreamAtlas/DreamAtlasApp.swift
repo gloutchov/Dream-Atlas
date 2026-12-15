@@ -9,6 +9,7 @@ struct DreamAtlasApp: App {
     @AppStorage private var language: LanguagePreference
     @AppStorage private var appearance: AppearancePreference
     @State private var journal: JournalSession?
+    @State private var blogPublicationHistory: BlogPublicationHistory?
     @State private var archiveIssue: JournalError?
     private let limits: JournalLimits
     @State private var pagesPreferences: PagesPreferences
@@ -61,8 +62,9 @@ struct DreamAtlasApp: App {
 
     @ViewBuilder
     private func journalContent(_ language: InterfaceLanguage) -> some View {
-        if let journal {
+        if let journal, let blogPublicationHistory {
             JournalView(journal: journal, language: language)
+                .environment(blogPublicationHistory)
         } else if let archiveIssue {
             ContentUnavailableView {
                 Label(InterfaceString(error: archiveIssue).text(in: language), systemImage: "externaldrive.badge.exclamationmark")
@@ -80,6 +82,7 @@ struct DreamAtlasApp: App {
                                                                  appropriateFor: nil, create: true)
             let store = try SwiftDataDreamStore(applicationSupport: applicationSupport, limits: limits)
             journal = try JournalSession(store: store, limits: limits)
+            blogPublicationHistory = BlogPublicationHistory(file: store.publicationHistoryFile)
             archiveIssue = nil
         } catch {
             archiveIssue = (error as? JournalError) ?? .archiveUnavailable
