@@ -23,6 +23,10 @@ public final class SwiftDataDreamStore: DreamStore {
         self.limits = limits
     }
 
+    package var publicationHistoryFile: URL {
+        archive.database.deletingLastPathComponent().appendingPathComponent("blog-publications.json")
+    }
+
     public func summaries() throws -> [DreamSummary] {
         do {
             return try context.fetch(FetchDescriptor<Record>()).map { try $0.summary() }

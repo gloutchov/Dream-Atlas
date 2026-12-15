@@ -25,6 +25,16 @@ package enum PagesBuildStatus: Equatable, Sendable {
     case waiting, published, failed
 }
 
+package struct PagesPublicationBuild: Equatable, Sendable {
+    package let status: PagesBuildStatus
+    package let completedAt: Date?
+
+    package init(status: PagesBuildStatus, completedAt: Date? = nil) {
+        self.status = status
+        self.completedAt = completedAt
+    }
+}
+
 package struct PagesPublisher: Sendable {
     private let api: PagesAPI
     private let destination: PagesDestination
@@ -81,19 +91,38 @@ package struct PagesPublisher: Sendable {
     }
 
     package func buildStatus(for receipt: PagesReceipt) async throws -> PagesBuildStatus {
-        let build: Build
+        try await publicationBuild(commit: receipt.commit).status
+    }
+
+    package func publicationBuild(commit: String, searchRecent: Bool = false) async throws -> PagesPublicationBuild {
+        _ = try Self.checkedSHA(commit)
+        let latest: Build
         do {
-            build = try await api.get("/pages/builds/latest", missing: .setup)
+            latest = try await api.get("/pages/builds/latest", missing: .setup)
         } catch PagesError.setup {
-            // The first build can be absent while GitHub queues it.
-            return .waiting
+            return PagesPublicationBuild(status: .waiting)
         }
-        guard build.commit == receipt.commit else { return .waiting }
-        switch build.status {
-        case "built": return .published
-        case "errored", "failed": return .failed
-        default: return .waiting
+        if latest.commit == commit { return latest.publicationBuild }
+        if searchRecent {
+            let recent: [Build] = try await api.get("/pages/builds", missing: .setup)
+            if let match = recent.first(where: { $0.commit == commit }) { return match.publicationBuild }
         }
+        return PagesPublicationBuild(status: .waiting)
+    }
+
+    package func recentPublicationBuilds() async throws -> [String: PagesPublicationBuild] {
+        _ = try await validateDestination()
+        let recent: [Build] = try await api.get("/pages/builds", missing: .setup)
+        var builds: [String: PagesPublicationBuild] = [:]
+        for build in recent {
+            let commit = try Self.checkedSHA(build.commit)
+            let current = builds[commit]
+            let candidate = build.publicationBuild
+            if current == nil || (current?.status != .published && candidate.status == .published) {
+                builds[commit] = candidate
+            }
+        }
+        return builds
     }
 
     private func validateDestination() async throws -> (URL, Identity, String?) {
@@ -231,7 +260,7 @@ package struct PagesPublisher: Sendable {
     private static let directories: Set<String> = ["assets", "posts", "styles"]
 
     private static func validFilePath(_ path: String) -> Bool {
-        if path == BlogSite.homePath || path == "styles/site.css" { return true }
+        if path == BlogSite.homePath || path == BlogSite.archivePath || path == "styles/site.css" { return true }
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 2 else { return false }
         if parts[0] == "styles", parts[1].hasPrefix("site-"), parts[1].hasSuffix(".css") {
@@ -326,7 +355,21 @@ private struct DomainBlob: Decodable {
 private struct Object: Decodable { let sha: String }
 private struct Commit: Decodable { let tree: Object }
 private struct Ref: Decodable { let object: Object }
-private struct Build: Decodable { let commit: String; let status: String }
+private struct Build: Decodable {
+    let commit: String
+    let status: String
+    let updated_at: String?
+
+    var publicationBuild: PagesPublicationBuild {
+        switch status {
+        case "built":
+            let completedAt = updated_at.flatMap { try? Date.ISO8601FormatStyle().parse($0) }
+            return PagesPublicationBuild(status: .published, completedAt: completedAt)
+        case "errored", "failed": return PagesPublicationBuild(status: .failed)
+        default: return PagesPublicationBuild(status: .waiting)
+        }
+    }
+}
 
 private struct GitTree: Decodable {
     let sha: String

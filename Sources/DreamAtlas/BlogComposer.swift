@@ -29,13 +29,24 @@ final class BlogComposer {
         invalidate()
     }
 
+    func archiveEntries(records: [UUID: BlogPublicationHistory.Record], before year: Int) -> [BlogArchiveEntry] {
+        let savedIDs = Set(journal.entries.map(\.id))
+        return records.compactMap { id, record in
+            guard savedIDs.contains(id), !selection.contains(id), record.year < year else { return nil }
+            return BlogArchiveEntry(year: record.year, title: record.title)
+        }
+        .sorted { ($0.year, $0.title) > ($1.year, $1.title) }
+    }
+
+    func reportHistoryIssue() { issue = .historyFailed }
+
     func invalidate() {
         site = nil
         exportedFolder = nil
         issue = nil
     }
 
-    func generate(title: String, language: InterfaceLanguage) {
+    func generate(title: String, language: InterfaceLanguage, archive: [BlogArchiveEntry] = []) {
         guard busy == nil else { return }
         invalidate()
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -59,7 +70,7 @@ final class BlogComposer {
                     try renderer.append(BlogPost(saved: entry))
                     await self.reportProgress(index + 1, total: ordered.count)
                 }
-                return try renderer.finish()
+                return try renderer.finish(archive: archive)
             }
             try Task.checkCancellation()
             self.site = site

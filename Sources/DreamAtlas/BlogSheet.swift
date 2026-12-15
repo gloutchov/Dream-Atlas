@@ -9,12 +9,23 @@ struct BlogSheet: View {
     let language: InterfaceLanguage
     @Environment(PagesPreferences.self) private var pagesPreferences
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.locale) private var locale
+    @Environment(BlogPublicationHistory.self) private var history
     @AppStorage(BlogTitlePreference.key) private var blogTitle = ""
     @State private var composer: BlogComposer
     @State private var homeRequest = 0
     @State private var editionToPublish: EditionToPublish?
     @State private var showingPagesSetup = false
+    @State private var includeArchive = false
+    @State private var checkHistory: PagesDestination?
+    @State private var historyFeedback: BlogString?
+
+    private var records: [UUID: BlogPublicationHistory.Record] {
+        history.records(for: pagesPreferences.destination)
+    }
+
+    private var archivedEntries: [BlogArchiveEntry] {
+        composer.archiveEntries(records: records, before: BlogPublicationHistory.currentYear)
+    }
 
     private struct EditionToPublish: Identifiable {
         let id = UUID()
@@ -40,9 +51,10 @@ struct BlogSheet: View {
                 }
                 .frame(maxWidth: 360)
                 Button(text(.preview)) {
-                    composer.generate(title: BlogTitlePreference.resolved(blogTitle, language: language), language: language)
+                    composer.generate(title: BlogTitlePreference.resolved(blogTitle, language: language),
+                                      language: language, archive: includeArchive ? archivedEntries : [])
                 }
-                    .disabled(!composer.hasSelection || composer.busy != nil)
+                    .disabled(!composer.hasSelection || composer.busy != nil || checkHistory != nil)
             }
             .padding(16)
             .disabled(composer.busy != nil)
@@ -51,7 +63,7 @@ struct BlogSheet: View {
             HStack(spacing: 0) {
                 selection
                     .frame(minWidth: 250, idealWidth: 300, maxWidth: 320)
-                    .disabled(composer.busy != nil)
+                    .disabled(composer.busy != nil || checkHistory != nil)
                 Divider()
                 preview
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -61,10 +73,10 @@ struct BlogSheet: View {
             footer.padding(16)
         }
         .frame(minWidth: 760, idealWidth: 960, minHeight: 540, idealHeight: 640)
-        .interactiveDismissDisabled(composer.busy != nil)
+        .interactiveDismissDisabled(composer.busy != nil || checkHistory != nil)
         .sheet(item: $editionToPublish) { edition in
             BlogPagesView(site: edition.site, destination: edition.destination, language: language,
-                          timeout: pagesPreferences.timeout)
+                          timeout: pagesPreferences.timeout, history: history)
         }
         .sheet(isPresented: $showingPagesSetup) {
             VStack(alignment: .leading, spacing: 0) {
@@ -77,6 +89,21 @@ struct BlogSheet: View {
                 }.padding()
             }
             .frame(width: 560, height: 500)
+        }
+        .onChange(of: includeArchive) { _, _ in composer.invalidate() }
+        .onChange(of: records) { _, _ in
+            composer.cancel()
+            composer.invalidate()
+        }
+        .onChange(of: pagesPreferences.destination) { _, _ in
+            checkHistory = nil
+            historyFeedback = nil
+            includeArchive = false
+            composer.cancel()
+            composer.invalidate()
+        }
+        .task(id: checkHistory) {
+            if let destination = checkHistory { await refreshHistory(destination) }
         }
         .onChange(of: blogTitle) { _, _ in
             composer.cancel()
@@ -93,42 +120,44 @@ struct BlogSheet: View {
     }
 
     private var selection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(text(.savedDreams)).font(.headline)
-                .accessibilityAddTraits(.isHeader)
-            Text(text(journal.entries.isEmpty ? .noDreams : .selectionHelp))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Toggle(text(.selectAll), sources: journal.entries.map { dreamBinding($0.id) }, isOn: \.self)
+        VStack(alignment: .leading, spacing: 10) {
+            BlogSelectionView(dreams: journal.entries, composer: composer, language: language)
+            Divider()
+            Toggle(text(.archive), isOn: $includeArchive)
                 .toggleStyle(.checkbox)
-                .disabled(journal.entries.isEmpty)
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(journal.entries) { dream in
-                        dreamToggle(dream).padding(.vertical, 10)
-                        Divider()
-                    }
+                .disabled(archivedEntries.isEmpty && !includeArchive)
+            if let destination = pagesPreferences.destination, !history.pending(for: destination).isEmpty {
+                Button(text(.refreshHistory)) {
+                    historyFeedback = nil
+                    checkHistory = destination
                 }
+            }
+            if !history.available || historyFeedback != nil {
+                Text(text(historyFeedback ?? .historyFailed))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(16)
     }
 
-    private func dreamBinding(_ id: UUID) -> Binding<Bool> {
-        Binding(get: { composer.includes(id) }, set: { composer.select($0, dreamID: id) })
-    }
-
-    private func dreamToggle(_ dream: DreamSummary) -> some View {
-        Toggle(isOn: dreamBinding(dream.id)) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(dream.title)
-                Text(DreamDay.formatted(dream.date, locale: locale))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+    private func refreshHistory(_ destination: PagesDestination) async {
+        defer { if !Task.isCancelled { checkHistory = nil } }
+        do {
+            let token = try pagesPreferences.credentials(for: destination).read()
+            let publisher = PagesPublisher(destination: destination, token: token, timeout: pagesPreferences.timeout)
+            let builds = try await publisher.recentPublicationBuilds()
+            try Task.checkCancellation()
+            for entry in history.pending(for: destination) {
+                if let build = builds[entry.id] {
+                    try history.resolve(commit: entry.id, build: build, for: destination)
+                }
             }
+            if !history.pending(for: destination).isEmpty { historyFeedback = .historyWaiting }
+        } catch is CancellationError {} catch {
+            if !Task.isCancelled { historyFeedback = .historyFailed }
         }
-        .toggleStyle(.checkbox)
     }
 
     private var preview: some View {
@@ -144,6 +173,8 @@ struct BlogSheet: View {
                     BlogPreview(site: site, homeRequest: homeRequest, language: language)
                         .id(composer.previewID)
                 }
+            } else if checkHistory != nil {
+                ProgressView(BlogPagesString.checkingBuild.text(in: language))
             } else if let busy = composer.busy {
                 ProgressView(text(busy))
             } else {
@@ -174,7 +205,7 @@ struct BlogSheet: View {
                     .buttonStyle(.borderedProminent)
                 Button(BlogPagesString.start.text(in: language), action: requestPublication)
             }
-            .disabled(composer.site == nil || composer.busy != nil)
+            .disabled(composer.site == nil || composer.busy != nil || checkHistory != nil)
         }
     }
 

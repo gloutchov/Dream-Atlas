@@ -8,10 +8,10 @@ struct BlogPagesView: View {
     let language: InterfaceLanguage
     @Environment(\.dismiss) private var dismiss
     @State private var model: BlogPagesModel
-    init(site: BlogSite, destination: PagesDestination, language: InterfaceLanguage, timeout: Int) {
+    init(site: BlogSite, destination: PagesDestination, language: InterfaceLanguage, timeout: Int, history: BlogPublicationHistory) {
         self.site = site
         self.language = language
-        _model = State(initialValue: BlogPagesModel(destination: destination, timeout: timeout))
+        _model = State(initialValue: BlogPagesModel(destination: destination, timeout: timeout, history: history))
     }
 
     var body: some View {
@@ -51,6 +51,10 @@ struct BlogPagesView: View {
                 ScrollView { titles }.frame(height: 92)
             } else {
                 titles
+            }
+            if site.archivedPostCount > 0 {
+                Text(BlogString.archiveCount(site.archivedPostCount).text(in: language))
+                    .foregroundStyle(.secondary)
             }
             Text(text(.exposure)).fixedSize(horizontal: false, vertical: true)
         }
@@ -92,6 +96,10 @@ struct BlogPagesView: View {
         }
         if let receipt = model.receipt {
             Text(text(.uploaded(receipt.uploadedBytes))).foregroundStyle(.secondary)
+        }
+        if model.historyWriteFailed {
+            Label(BlogString.historyFailed.text(in: language), systemImage: "exclamationmark.circle")
+                .foregroundStyle(.red)
         }
         if let error = model.error {
             Label(text(.issue(error)), systemImage: "exclamationmark.circle").foregroundStyle(.red)

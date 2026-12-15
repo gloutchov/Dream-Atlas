@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.14.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.15.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -64,6 +64,12 @@ Recognized hashtags appear as words in blog stories and excerpts. For example, `
 When you click **Generate preview**, the app prepares images from all selected stories, including older ones. The copies have a maximum edge of 1,600 pixels for desktop and 720 pixels for narrow screens by default. Both values are configurable. The blog uses WebP when it produces a smaller file and otherwise uses JPEG or PNG. It preserves aspect ratio, transparency, orientation and captions. The journal keeps the attachments used by the editor and PDFs. To update the images on an already published site, generate and publish a fresh edition.
 
 Preview and export depend on available disk space. If space runs out, free up space or reduce the selection and try again. If the edition exceeds GitHub Pages limits, you can still use **Export site…**. Anyone with a copy of the exported folder can read the selected content, including text, URLs and image pixels.
+
+### Selecting by dream year
+
+The **Saved dreams** list groups stories by the year of the date set in the editor. Use the checkbox beside a year to select its group and the individual story checkboxes to refine the selection. This also applies to existing and unpublished dreams.
+
+To add **What you missed…**, enable the checkbox and generate the preview. The page lists omitted titles that Dream Atlas recorded after a confirmed GitHub Pages publication in a prior year. If you close the sheet while Pages is building, return to Blog and click **Check pending publications**. Review the archive in the preview before publishing. The history starts with publications recorded by this version.
 
 ### Publishing to GitHub Pages
 

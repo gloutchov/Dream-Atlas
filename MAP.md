@@ -7,7 +7,7 @@ Dream-Atlas/
 |-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
-|   |   |-- Blog*.swift     # Titolo del blog, selezione, anteprima WebKit, export e pubblicazione
+|   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
 |   |-- DreamAtlasAI/        # Trasporto loopback, catalogo nativo Strata e altri provider locali, correzione e spunti
@@ -52,6 +52,8 @@ Dream-Atlas/
 
 Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e `assets/` con il logo, usato anche come favicon, e le immagini dei racconti scelti nella sottocartella creata nel percorso scelto.
 
+Lo storico `blog-publications.json` resta nella cartella del diario. Le edizioni possono includere `archive.html` con i titoli già pubblicati degli anni precedenti.
+
 GitHub Pages serve `main:/docs` nel repository dedicato scelto dall’utente. La pubblicazione conserva il `CNAME` verificato per i domini HTTPS personalizzati. Le preferenze di macOS conservano la destinazione e il Portachiavi conserva il token.
 
 ## English
@@ -61,7 +63,7 @@ Dream-Atlas/
 |-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
-|   |   |-- Blog*.swift     # Blog title, selection, WebKit preview, export and publishing
+|   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   `-- LocalAI*.swift   # Settings, Keychain and result review
 |   |-- DreamAtlasAI/        # Loopback transport, native Strata catalog and other local providers, proofreading and reflections
@@ -105,5 +107,7 @@ Dream-Atlas/
 ```
 
 The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and `assets/` with the logo, also used as the favicon, and the selected stories’ images in a new subfolder of the chosen directory.
+
+The `blog-publications.json` history stays in the journal directory. An edition can include `archive.html` with previously published titles from earlier years.
 
 GitHub Pages serves `main:/docs` in the dedicated repository chosen by the user. Publishing preserves a verified `CNAME` for custom HTTPS domains. macOS preferences hold the destination, and Keychain holds the token.

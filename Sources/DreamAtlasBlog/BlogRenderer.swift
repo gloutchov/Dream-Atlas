@@ -12,7 +12,7 @@ package struct BlogRenderer {
     private let html: BlogHTML
     private var files: [String: BlogFile] = [:]
     private var usedSlugs: Set<String> = []
-    private var postTitles: [String] = []
+    private var posts: [BlogPublicationPost] = []
 
     package init(title: String, language: InterfaceLanguage, limits: BlogLimits,
                  workspaceParent: URL = FileManager.default.temporaryDirectory) throws {
@@ -59,18 +59,22 @@ package struct BlogRenderer {
             guard case let .image(id) = run else { return nil }
             return pictures[id]
         }.first
-        if postTitles.count == 1 { try home.append(html.homeListStart) }
-        try home.append(html.card(post, story: story, path: path, cover: cover, featured: postTitles.isEmpty))
-        postTitles.append(post.title)
+        if posts.count == 1 { try home.append(html.homeListStart) }
+        try home.append(html.card(post, story: story, path: path, cover: cover, featured: posts.isEmpty))
+        posts.append(BlogPublicationPost(id: post.id, title: post.title))
     }
 
-    package consuming func finish() throws -> BlogSite {
-        guard !postTitles.isEmpty else { throw BlogError.noPosts }
-        try home.append(html.homeEnd(postCount: postTitles.count))
+    package consuming func finish(archive: [BlogArchiveEntry] = []) throws -> BlogSite {
+        guard !posts.isEmpty else { throw BlogError.noPosts }
+        if !archive.isEmpty {
+            let page = Data(html.archive(archive).utf8)
+            files[BlogSite.archivePath] = try workspace.write(page, path: BlogSite.archivePath, format: .html)
+        }
+        try home.append(html.homeEnd(postCount: posts.count, hasArchive: !archive.isEmpty))
         files[BlogSite.homePath] = try home.finish()
         return BlogSite(files: files, folderName: BlogPath.slug(html.title, fallback: "dream-atlas") + "-blog",
-                        title: html.title, postTitles: postTitles, logoPath: html.logoPath,
-                        diskReserveBytes: limits.diskReserveBytes)
+                        title: html.title, postTitles: posts.map(\.title), logoPath: html.logoPath,
+                        diskReserveBytes: limits.diskReserveBytes, publicationPosts: posts, archivedPostCount: archive.count)
     }
 
     private mutating func nextSlug(for title: String) -> String {
