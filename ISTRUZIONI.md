@@ -41,7 +41,7 @@ L’area **Racconto** segue la larghezza e l’altezza della finestra. Note e ta
 
 ## 6. Mappa delle correlazioni
 
-1. Seleziona un sogno salvato e premi **Mappa** nella barra degli strumenti o `⌘⇧M`. Il grafo 3D mette quel sogno al centro e mostra i tag condivisi come nodi collegati agli altri sogni.
+1. Premi **Mappa** nella barra degli strumenti o `⌘⇧M`. Il grafo 3D parte dal sogno selezionato o, se non hai una selezione, dal sogno salvato più recente. Mette quel sogno al centro e mostra i tag condivisi come nodi collegati agli altri sogni.
 2. Trascina il grafo per ruotarlo in due direzioni. Usa il gesto di ingrandimento del trackpad o il cursore **Zoom**. I pulsanti di rotazione consentono di girare la vista anche da tastiera. **Ripristina vista** rimette la camera nella posizione iniziale.
 3. Premi un nodo tag o sceglilo da **Tag condivisi** per limitare il grafo al tag. Usa **Filtra i sogni collegati** per cercare per titolo, testo, data o hashtag. Il grafo mostra fino a 24 tag e 60 sogni collegati alla volta. Il menu e la lista permettono di consultare tutti i risultati.
 4. Premi un nodo sogno o una voce in lista per cambiare centro. **Torna al sogno iniziale** riporta alla partenza. **Apri nel diario** apre il sogno al centro. In presenza di una bozza modificata, l’app chiede conferma prima di cambiare sogno. Con la navigazione da tastiera attiva, usa `Tab` per passare ai controlli, `Spazio` per attivarli ed `Esc` per chiudere.

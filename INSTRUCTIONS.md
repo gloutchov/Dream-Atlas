@@ -41,7 +41,7 @@ The **Story** area follows the window’s width and height. Footnotes and tags s
 
 ## 6. Correlation map
 
-1. Select a saved dream and click **Map** in the toolbar or press `⌘⇧M`. The 3D graph centers that dream and displays shared tags as nodes connecting it to other dreams.
+1. Click **Map** in the toolbar or press `⌘⇧M`. The 3D graph starts from the selected dream, or the latest saved dream when there is no selection. It centers that dream and displays shared tags as nodes connecting it to other dreams.
 2. Drag the graph to rotate in two directions. Pinch on the trackpad or use the **Zoom** slider. The rotation buttons also work from the keyboard. **Reset View** returns the camera to its starting position.
 3. Click a tag node or choose it under **Shared Tags** to narrow the graph to that tag. Use **Filter Related Dreams** to search by title, text, date or hashtag. The graph displays up to 24 tags and 60 related dreams at a time. Use the menu and list to explore all results.
 4. Click a dream node or list entry to recenter. **Return to Starting Dream** returns to the original dream. **Open in Journal** opens the centered dream. If a draft has edits, the app asks for confirmation before switching dreams. With keyboard navigation enabled, use `Tab` to move between controls, `Space` to activate them and `Esc` to close.
