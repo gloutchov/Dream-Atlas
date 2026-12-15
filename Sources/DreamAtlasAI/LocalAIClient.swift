@@ -18,7 +18,7 @@ package enum LocalAIClient {
                              credential: String?) -> any DreamAIClient {
         switch provider {
         case .ollama: OllamaClient(port: port, limits: limits)
-        case .lmStudio, .unsloth, .colibri:
+        case .lmStudio, .unsloth, .colibri, .strata:
             CompatibleAIClient(provider: provider, port: port, limits: limits, credential: credential,
                                send: LocalAITransport(limits: limits).send)
         }

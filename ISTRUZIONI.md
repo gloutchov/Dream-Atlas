@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.13.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.14.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -86,6 +86,7 @@ L’AI è facoltativa e parte disattivata. Avvia il server del provider sullo st
 | LM Studio | `1234` | Avvia il server dalla scheda **Developer** e carica un modello locale GGUF o MLX per la chat. Se hai attivato l’autenticazione, usa la chiave del server. [Server di LM Studio](https://lmstudio.ai/docs/cli/serve/server-start) |
 | Unsloth Studio | `8888` | Avvia l’API locale e carica un modello GGUF per la chat. Crea una chiave di sola inferenza in **Settings → API**. Se avvii Studio da riga di comando, usa `--disable-tools`. [API locale di Unsloth](https://unsloth.ai/docs/basics/api) |
 | Colibrì | `8000` | Avvia `coli serve` su `127.0.0.1` con un modello chat locale già caricato. Se hai configurato una chiave, inseriscila nell’app. [API di Colibrì](https://github.com/JustVugg/colibri/blob/main/docs/api.md) |
+| Strata Desktop | `8791` | Installa Strata Desktop su Apple Silicon con macOS 15 o successivo e carica un modello nativo per la chat. In **Serving** copia la porta dell’indirizzo su questo Mac. Se hai configurato una chiave per quell’API, inseriscila in Dream Atlas. Verificato con Strata Desktop 0.2.29. [Strata per Mac](https://github.com/Niko1221/Strata/blob/main/docs/MAC.md) |
 
 1. Apri **Dream Atlas → Impostazioni → AI locale** e scegli **Provider** e **Porta locale**. Se serve, inserisci la **Chiave API locale** e premi **Salva chiave**. Le chiavi sono nel Portachiavi, associate al provider e alla porta. **Rimuovi chiave** elimina la chiave della porta indicata.
 2. Premi **Verifica e carica modelli** per aggiornare l’elenco, scegli un **Modello locale** e abilita **Attiva l’AI locale**. Dream Atlas usa i modelli già disponibili sul server. L’app conserva porta e modello per ciascun provider e riprende le preferenze Ollama già salvate.

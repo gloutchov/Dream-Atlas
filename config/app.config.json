@@ -7,6 +7,7 @@
     "lmStudioPort": 1234,
     "unslothPort": 8888,
     "colibriPort": 8000,
+    "strataPort": 8791,
     "probeSeconds": 5,
     "generationSeconds": 120,
     "storyBytes": 6000,

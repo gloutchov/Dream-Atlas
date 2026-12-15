@@ -2,7 +2,7 @@ import DreamAtlasAI
 import DreamAtlasCore
 
 enum LocalAIString {
-    case settings, provider, key, keyPrompt, saveKey, removeKey, keySaved, optionalKey, inferenceKey, serverRequired
+    case settings, provider, key, keyPrompt, saveKey, removeKey, keySaved, optionalKey, inferenceKey, serverRequired, strataServerRequired
     case enabled, port, model, chooseModel, check, checking, ready, noModels, cloudRequired, invalidPort
     case proofread, proofreadSelection, reflect, localConsent, selectionConsent, applySelection, run, running, cancel, close, original, proposed, edit, unchanged
     case issue(LocalAIError)
@@ -29,6 +29,8 @@ enum LocalAIString {
         case (.inferenceKey, .english): "Unsloth requires an inference-only key."
         case (.serverRequired, .italian): "Avvia il server su questo Mac e carica un modello locale per la chat."
         case (.serverRequired, .english): "Start the server on this Mac and load a local chat model."
+        case (.strataServerRequired, .italian): "Carica un modello locale in Strata e usa la porta indicata in Serving per l’API su questo Mac."
+        case (.strataServerRequired, .english): "Load a local model in Strata and use the port shown in Serving for the API on this Mac."
         case (.enabled, .italian): "Attiva l’AI locale"
         case (.enabled, .english): "Enable local AI"
         case (.port, .italian): "Porta locale"

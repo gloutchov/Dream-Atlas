@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Dream Atlas è un diario onirico privato per Mac. La versione `0.13.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La scheda del browser usa l’icona di Dream Atlas. La pagina iniziale mostra il logo dell’app e mette in evidenza il sogno più recente. Il totale dei racconti dell’edizione include quello in evidenza. La barra laterale del diario mostra il numero di sogni salvati. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
+Dream Atlas è un diario onirico privato per Mac. La versione `0.14.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La scheda del browser usa l’icona di Dream Atlas. La pagina iniziale mostra il logo dell’app e mette in evidenza il sogno più recente. Il totale dei racconti dell’edizione include quello in evidenza. La barra laterale del diario mostra il numero di sogni salvati. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
 ### Pagina di presentazione
 
@@ -18,7 +18,7 @@ open "$(bash scripts/build-app.sh)"
 
 Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e premi **Modifica**. La barra di formattazione contiene citazioni, link, immagini e note. Dal menu dell’immagine, **Disposizione** permette di affiancarle al testo a sinistra o a destra. Dopo **Salva**, usa **Esporta o stampa** per creare una copia impaginata. Cerca `#casa` per filtrare il diario e apri **Mappa** per esplorare i collegamenti. In **Blog** spunta i sogni salvati uno alla volta o usa **Seleziona tutto**. Poi usa **Genera anteprima** ed **Esporta sito…**. **Dream Atlas → Impostazioni** conserva lingua e tema fra gli avvii. In **Impostazioni → Blog** puoi salvare il titolo del sito. Nella scheda **GitHub** puoi configurare la pubblicazione. La destinazione resta nelle preferenze locali e il token nel Portachiavi. La pubblicazione conserva il dominio personalizzato configurato su GitHub Pages. I valori iniziali e i limiti si configurano in `config/app.config.json` prima della build.
 
-**Impostazioni → AI locale** permette di scegliere tra Ollama, LM Studio, Unsloth Studio e Colibrì. Puoi chiedere spunti su un racconto salvato o confrontare una proposta di correzione per l’intero racconto o per il testo selezionato nell’editor. [Configurazione e uso](ISTRUZIONI.md#9-ai-locale)
+**Impostazioni → AI locale** permette di scegliere tra Ollama, LM Studio, Unsloth Studio, Colibrì e Strata. Puoi chiedere spunti su un racconto salvato o confrontare una proposta di correzione per l’intero racconto o per il testo selezionato nell’editor. [Configurazione e uso](ISTRUZIONI.md#9-ai-locale)
 
 ### Sviluppo e distribuzione
 
@@ -36,7 +36,7 @@ Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale ing
 
 ## English
 
-Dream Atlas is a private dream journal for Mac. Version `0.13.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The browser tab uses the Dream Atlas icon. The home page shows the app logo and features the newest dream. The edition total includes the featured story. The journal sidebar shows the number of saved dreams. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
+Dream Atlas is a private dream journal for Mac. Version `0.14.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The browser tab uses the Dream Atlas icon. The home page shows the app logo and features the newest dream. The edition total includes the featured story. The journal sidebar shows the number of saved dreams. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
 
 ### Product website
 
@@ -52,7 +52,7 @@ open "$(bash scripts/build-app.sh)"
 
 Choose **New Dream** to write a story or select a saved one and click **Edit**. The formatting toolbar includes quotes, links, images and footnotes. Use **Layout** in an image’s menu to wrap text beside it. After clicking **Save**, use **Export or Print** to create a paginated copy. Search for `#casa` to filter the journal and open **Map** to explore connections. In **Blog**, check saved dreams individually or use **Select all**, then use **Generate preview** and **Export site…**. **Dream Atlas → Settings** keeps language and appearance preferences across launches. Use **Settings → Blog** to save the site title and the **GitHub** tab to set up publishing. The destination lives in local preferences and the token in Keychain. Publishing preserves the custom domain configured in GitHub Pages. Set defaults and limits in `config/app.config.json` before building.
 
-Use **Settings → Local AI** to choose Ollama, LM Studio, Unsloth Studio or Colibrì. Ask for reflection prompts on a saved story or compare a proofreading suggestion for the whole story or selected text in the editor. [Setup and use](INSTRUCTIONS.md#9-local-ai)
+Use **Settings → Local AI** to choose Ollama, LM Studio, Unsloth Studio, Colibrì or Strata. Ask for reflection prompts on a saved story or compare a proofreading suggestion for the whole story or selected text in the editor. [Setup and use](INSTRUCTIONS.md#9-local-ai)
 
 ### Development and distribution
 

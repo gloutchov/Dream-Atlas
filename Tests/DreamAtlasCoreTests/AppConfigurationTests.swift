@@ -80,6 +80,7 @@ import Testing
     let migrated = try JSONDecoder().decode(AppConfiguration.self, from: legacy).localAI
     #expect(migrated.port(for: .ollama) == 11437)
     #expect(migrated.port(for: .lmStudio) == 1234)
+    #expect(migrated.port(for: .strata) == 8791)
     #expect(migrated.generationSeconds == 90)
     let options = Data(#"{"language":"system","appearance":"system","localAI":{"lmStudioPort":1235,"unslothPort":8889,"colibriPort":8001}}"#.utf8)
     let configured = try JSONDecoder().decode(AppConfiguration.self, from: options).localAI

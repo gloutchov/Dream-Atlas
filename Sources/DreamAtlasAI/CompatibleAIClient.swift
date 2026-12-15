@@ -33,6 +33,10 @@ struct CompatibleAIClient: DreamAIClient {
                 return []
             }
             ids = [model.id].compactMap { $0 }
+        case .strata:
+            let catalog: StrataCatalog = try await request(.models)
+            guard catalog.object == "list" else { throw LocalAIError.invalidResponse }
+            ids = catalog.data.filter(\.isLoadedNativeChat).compactMap(\.id)
         }
         let usable = ids.filter(provider.acceptsModelID)
         guard Set(usable).count == usable.count else { throw LocalAIError.invalidResponse }
@@ -48,7 +52,8 @@ struct CompatibleAIClient: DreamAIClient {
             messages: [.init(role: "system", content: instructions), .init(role: "user", content: input)],
             max_tokens: limits.outputTokens,
             response_format: structured && provider == .lmStudio ? .init() : nil,
-            enable_tools: provider == .unsloth ? false : nil
+            enable_tools: provider == .unsloth ? false : nil,
+            strata_mcp: provider == .strata ? false : nil
         )
         let result: ChatResponse = try await request(.chat, body: JSONEncoder().encode(body))
         guard result.model == model, result.remote_host?.isEmpty != false, result.remote_model?.isEmpty != false,
@@ -135,6 +140,37 @@ struct CompatibleAIClient: DreamAIClient {
         }
     }
 
+    private struct StrataCatalog: Decodable {
+        struct Entry: Decodable, ModelOrigin {
+            struct Status: Decodable { let value: String? }
+            struct Architecture: Decodable {
+                let input_modalities: [String]?
+                let output_modalities: [String]?
+            }
+
+            let id: String?
+            let object: String?
+            let owned_by: String?
+            let status: Status?
+            let architecture: Architecture?
+            let alias_of: String?
+            let remote_host: String?
+            let remote_model: String?
+            let remote: Bool?
+            let local: Bool?
+
+            var isLoadedNativeChat: Bool {
+                isLocal && object == "model" && owned_by == "strata" && alias_of == nil
+                    && status?.value == "loaded"
+                    && architecture?.input_modalities?.contains("text") == true
+                    && architecture?.output_modalities?.contains("text") == true
+            }
+        }
+
+        let object: String
+        let data: [Entry]
+    }
+
     private struct ChatRequest: Encodable {
         struct Message: Encodable { let role: String; let content: String }
 
@@ -165,6 +201,7 @@ struct CompatibleAIClient: DreamAIClient {
         let max_tokens: Int
         let response_format: JSONFormat?
         let enable_tools: Bool?
+        let strata_mcp: Bool?
         let stream = false
         let temperature = 0
     }

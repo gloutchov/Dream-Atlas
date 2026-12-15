@@ -27,7 +27,7 @@ struct LocalAISettingsView: View {
                     Text(verbatim: provider.name).tag(provider)
                 }
             }
-            Text(text(preferences.provider == .ollama ? .cloudRequired : .serverRequired))
+            Text(text(serverHint))
                 .foregroundStyle(.secondary)
             TextField(text(.port), text: $portText)
                 .monospacedDigit()
@@ -58,6 +58,14 @@ struct LocalAISettingsView: View {
             keyInput = ""
             if probe != nil { feedback = nil }
             probe = nil
+        }
+    }
+
+    private var serverHint: LocalAIString {
+        switch preferences.provider {
+        case .ollama: .cloudRequired
+        case .strata: .strataServerRequired
+        default: .serverRequired
         }
     }
 
