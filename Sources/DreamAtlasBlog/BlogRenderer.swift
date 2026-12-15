@@ -10,7 +10,6 @@ package struct BlogRenderer {
     private let workspace: BlogWorkspace
     private let home: BlogHomeWriter
     private let html: BlogHTML
-    private let logoPath: String?
     private var files: [String: BlogFile] = [:]
     private var usedSlugs: Set<String> = []
     private var postTitles: [String] = []
@@ -24,7 +23,7 @@ package struct BlogRenderer {
         workspace = try BlogWorkspace(parent: workspaceParent, diskReserveBytes: limits.diskReserveBytes)
         let css = Data(blogCSS.utf8)
         let stylePath = "styles/site-\(Self.fingerprint(css)).css"
-        html = BlogHTML(title: title, language: language, stylePath: stylePath)
+        let logoPath: String?
         files[stylePath] = try workspace.write(css, path: stylePath, format: .css)
         if let source = DreamAtlasArtwork.logo {
             let logo: Data
@@ -36,8 +35,9 @@ package struct BlogRenderer {
         } else {
             logoPath = nil
         }
+        html = BlogHTML(title: title, language: language, stylePath: stylePath, logoPath: logoPath)
         home = try workspace.openHome()
-        try home.append(html.homeStart(logoPath: logoPath))
+        try home.append(html.homeStart())
     }
 
     // The caller supplies saved posts in newest-first order and releases each one after processing.
@@ -69,7 +69,7 @@ package struct BlogRenderer {
         try home.append(html.homeEnd(postCount: postTitles.count))
         files[BlogSite.homePath] = try home.finish()
         return BlogSite(files: files, folderName: BlogPath.slug(html.title, fallback: "dream-atlas") + "-blog",
-                        title: html.title, postTitles: postTitles, logoPath: logoPath,
+                        title: html.title, postTitles: postTitles, logoPath: html.logoPath,
                         diskReserveBytes: limits.diskReserveBytes)
     }
 

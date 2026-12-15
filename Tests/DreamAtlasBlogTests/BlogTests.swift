@@ -42,6 +42,10 @@ import UniformTypeIdentifiers
 
     let home = try html(site, at: "index.html")
     let post = try html(site, at: "posts/citta-luna.html")
+    #expect(home.contains("<link rel=\"icon\" type=\"image/png\" href=\"\(logoPath)\">"))
+    #expect(post.contains("<link rel=\"icon\" type=\"image/png\" href=\"../\(logoPath)\">"))
+    let logo = try #require(site.files[logoPath])
+    #expect(logo.format.mimeType == "image/png")
     #expect(home.contains("<html lang=\"it\">"))
     #expect(home.contains("<h1>Diario &lt; &quot;notturno&quot;</h1>"))
     #expect(home.contains("href=\"posts/citta-luna.html\""))
