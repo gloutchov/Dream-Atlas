@@ -169,6 +169,28 @@ import UniformTypeIdentifiers
     #expect(home.contains("src=\"assets/older-1.webp\""))
 }
 
+@Test(arguments: [
+    (InterfaceLanguage.italian, "1 racconto", "2 racconti"),
+    (InterfaceLanguage.english, "1 story", "2 stories"),
+])
+func countsOnlyEditionStoriesIncludingTheFeaturedStory(
+    language: InterfaceLanguage, singular: String, plural: String
+) throws {
+    let drafts = ["First", "Second", "Excluded"].map {
+        DreamDraft(title: $0, date: Date(), body: "Synthetic story")
+    }
+    let posts = drafts.map { BlogPost(saved: DreamEntry(id: UUID(), dream: $0, revision: 1)) }
+
+    for (count, label) in [(1, singular), (2, plural)] {
+        let site = try render(title: "Review", posts: Array(posts.prefix(count)), language: language, limits: .defaults)
+        let home = try html(site, at: "index.html")
+        #expect(home.contains("<p class=\"post-count\">\(label)</p>"))
+        #expect(home.components(separatedBy: "class=\"post-count\"").count == 2)
+        #expect(home.contains("class=\"card featured\""))
+        #expect(!home.contains("Excluded"))
+    }
+}
+
 @Test func storyFiguresWrapOnTheChosenSideAndKeepCaptions() throws {
     let right = DreamImage(data: try picture(.png), caption: "Didascalia & foto")
     let left = DreamImage(data: try picture(.png))

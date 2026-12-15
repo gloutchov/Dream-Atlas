@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.11.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.12.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -15,6 +15,8 @@ Il logo è visibile accanto al titolo **Dream Atlas** nella barra della finestra
 L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi scegliere **Lingua** e **Aspetto**. Per esempio, seleziona **Italiano** e **Scuro**, chiudi l’app e riaprila. Le scelte persistono. **Come il sistema** segue le preferenze di macOS, con interfaccia in inglese se la lingua preferita è diversa dall’italiano.
 
 ## 3. Scrittura e ricerca
+
+La barra laterale mostra **Diario (N)**, dove N è il totale dei sogni salvati. Il totale resta visibile durante la ricerca.
 
 1. Seleziona **Nuovo sogno** oppure premi `⌘N`. Inserisci il titolo, scegli la data se diversa da oggi e scrivi nel campo **Racconto**.
 2. Premi **Salva** oppure `⌘S`. Per esempio, salva un sogno intitolato «La città sull’acqua». Puoi salvare un titolo e completare il racconto più tardi.
@@ -54,7 +56,7 @@ Apri il sogno salvato in lettura e scegli **Esporta o stampa**. **Esporta PDF…
 
 1. Imposta il **Titolo del sito** in **Dream Atlas → Impostazioni → Blog**, oppure modificalo nella finestra **Blog**. Il titolo si conserva sul Mac. Lascia il campo vuoto per usare **Titolo del Blog**. Seleziona i racconti sotto **Sogni salvati**. Viene usata l’ultima versione salvata di ogni sogno.
 2. All’apertura tutte le caselle sono vuote. Usa **Seleziona tutto** per spuntare tutti i racconti o togliere tutte le spunte. Il trattino indica una selezione parziale. Premendo la casella in questo stato selezioni tutti i racconti. Ogni racconto selezionato include tutte le sue immagini e didascalie. Deselezionando il racconto le escludi dall’edizione. Il sito riprende la formattazione del racconto e include i richiami alle note, con le note al fondo della pagina. Su schermi larghi il testo affianca le immagini secondo la disposizione salvata. Su schermi stretti le immagini sono su righe separate.
-3. Premi **Genera anteprima**. Nella home il logo è a sinistra del titolo e il sogno con la data più recente ha un riquadro più grande. Gli altri riquadri hanno le stesse dimensioni, anche quando manca la foto. Apri ogni racconto per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima. Se l’anteprima segnala un errore di caricamento, premi **Pagina iniziale** per ricaricarla. Durante la preparazione o l’export, **Interrompi** ferma l’operazione e conserva la selezione.
+3. Premi **Genera anteprima**. Nella home il logo è a sinistra del titolo e il sogno con la data più recente ha un riquadro più grande. Gli altri riquadri hanno le stesse dimensioni, anche quando manca la foto. In fondo all’elenco trovi il totale dei racconti dell’edizione, incluso quello in evidenza. Apri ogni racconto per rivedere titolo, data, testo, note, link e didascalie. Usa **Tutti i racconti** o **Pagina iniziale** per tornare alla home. I link web si aprono nel sito esportato. Se cambi titolo o selezione, genera una nuova anteprima. Se l’anteprima segnala un errore di caricamento, premi **Pagina iniziale** per ricaricarla. Durante la preparazione o l’export, **Interrompi** ferma l’operazione e conserva la selezione.
 4. Premi **Esporta sito…**, scegli una cartella e conferma con **Esporta qui**. L’app crea una nuova sottocartella e aggiunge un suffisso al nome se esiste già. Usa **Mostra nel Finder** e apri `index.html` in un browser. Mantieni insieme tutte le cartelle e i file del sito. La grafica segue il tema del sistema o del browser e si adatta anche agli schermi piccoli.
 
 Nel testo dei racconti e negli estratti del blog, gli hashtag riconosciuti compaiono come parole. Per esempio, `#mare` diventa `mare`. Il testo nel diario conserva il `#`. Per aggiornare un’edizione esistente, genera una nuova anteprima e riesporta o ripubblica.

@@ -23,8 +23,12 @@ struct BlogHTML {
         "<ul class=\"post-list\" aria-label=\"\(italian ? "Racconti" : "Stories")\">"
     }
 
-    func homeEnd(hasList: Bool) -> String {
-        (hasList ? "</ul>" : "") + "</main>\n" + pageEnd
+    func homeEnd(postCount: Int) -> String {
+        let noun = italian
+            ? (postCount == 1 ? "racconto" : "racconti")
+            : (postCount == 1 ? "story" : "stories")
+        let count = postCount.formatted(.number.locale(Locale(identifier: italian ? "it_IT" : "en_US")))
+        return (postCount > 1 ? "</ul>" : "") + "<p class=\"post-count\">\(count) \(noun)</p></main>\n" + pageEnd
     }
 
     func card(_ post: BlogPost, story: StoryDocument, path: String, cover: BlogPicture?, featured: Bool) -> String {

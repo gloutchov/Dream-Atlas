@@ -61,6 +61,7 @@ time { display: block; color: var(--muted); margin-bottom: .7rem; }
   grid-auto-rows: 1fr;
   gap: 1rem;
 }
+.post-count { margin: 1.5rem 0 0; color: var(--muted); font: 500 .9rem/1.5 system-ui, sans-serif; }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 1.1rem; overflow: hidden; min-width: 0; }
 .card:focus-within { outline: 2px solid var(--accent); outline-offset: .2em; }
 .card-text { padding: 1.4rem; }
