@@ -5,10 +5,11 @@ struct BlogHTML {
     let title: String
     let language: InterfaceLanguage
     let stylePath: String
+    let logoPath: String?
 
     private var italian: Bool { language == .italian }
 
-    func homeStart(logoPath: String?) -> String {
+    func homeStart() -> String {
         let logo = logoPath.map { "<img class=\"masthead-logo\" src=\"\($0)\" alt=\"\">" } ?? ""
         return pageStart(title: title, root: "") + """
         <main class="shell">
@@ -87,7 +88,8 @@ struct BlogHTML {
     private var pageEnd: String { "\n</body>\n</html>" }
 
     private func pageStart(title: String, root: String) -> String {
-        """
+        let icon = logoPath.map { "\n  <link rel=\"icon\" type=\"image/png\" href=\"\(root)\($0)\">" } ?? ""
+        return """
         <!doctype html>
         <html lang="\(italian ? "it" : "en")">
         <head>
@@ -96,7 +98,7 @@ struct BlogHTML {
           <meta name="referrer" content="no-referrer">
           <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; img-src 'self' file: \(BlogSite.previewScheme):; style-src 'self' file: \(BlogSite.previewScheme): 'unsafe-inline'; base-uri 'none'; form-action 'none'">
           <title>\(escape(title))</title>
-          <link rel="stylesheet" href="\(root)\(stylePath)">
+          <link rel="stylesheet" href="\(root)\(stylePath)">\(icon)
         </head>
         <body>
 
