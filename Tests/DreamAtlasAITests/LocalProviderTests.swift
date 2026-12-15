@@ -6,7 +6,7 @@ import Testing
 private let fixtureKey = "fixture-local-key"
 private let fixtureModel = "sample/chat@local"
 
-@Test(arguments: [LocalAIProvider.lmStudio, .unsloth, .colibri])
+@Test(arguments: [LocalAIProvider.lmStudio, .unsloth, .colibri, .strata])
 func localProvidersDiscoverModelsAndRunBothActions(_ provider: LocalAIProvider) async throws {
     let mock = CompatibleServer(provider: provider)
     let port = LocalAILimits.defaults.port(for: provider)
@@ -45,12 +45,13 @@ func localProvidersDiscoverModelsAndRunBothActions(_ provider: LocalAIProvider) 
         #expect(object["tools"] == nil && object["integrations"] == nil)
         #expect((object["response_format"] != nil) == (provider == .lmStudio && index == 0))
         #expect((object["enable_tools"] as? Bool) == (provider == .unsloth ? false : nil))
+        #expect((object["strata_mcp"] as? Bool) == (provider == .strata ? false : nil))
         #expect(!String(decoding: data, as: UTF8.self).contains("Private synthetic note"))
     }
     #expect(requests.filter { $0.url?.path == "/api/auth/api-keys" }.count == (provider == .unsloth ? 3 : 0))
 }
 
-@Test(arguments: [LocalAIProvider.lmStudio, .unsloth, .colibri])
+@Test(arguments: [LocalAIProvider.lmStudio, .unsloth, .colibri, .strata])
 func modelIsRecheckedBeforeSendingStory(_ provider: LocalAIProvider) async throws {
     let mock = CompatibleServer(provider: provider, mode: .remote)
     let client = CompatibleAIClient(provider: provider, port: 43210, limits: .defaults, credential: fixtureKey,
@@ -99,8 +100,50 @@ private func rejectsUnexpectedCompatibleResults(_ mode: CompatibleServer.Mode) a
     #expect(await mock.requests.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == nil })
 }
 
+@Test(arguments: [
+    CompatibleServer.Mode.unloaded, .ambiguousCatalog, .noText, .aliasOnly,
+])
+private func strataRequiresCanonicalLoadedTextModel(_ mode: CompatibleServer.Mode) async throws {
+    let mock = CompatibleServer(provider: .strata, mode: mode)
+    let client = CompatibleAIClient(provider: .strata, port: 8791, limits: .defaults, credential: nil,
+                                    send: { try await mock.send($0) })
+    await #expect(throws: LocalAIError.modelUnavailable) {
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+    }
+    #expect(await mock.requests.map { $0.url?.path } == ["/v1/models"])
+}
+
+@Test(arguments: [URLError.Code.cannotConnectToHost, .timedOut])
+private func strataReportsUnavailableOrTimedOut(_ code: URLError.Code) async throws {
+    let mock = CompatibleServer(provider: .strata)
+    let client = CompatibleAIClient(provider: .strata, port: 8791, limits: .defaults, credential: nil,
+                                    send: { request in
+        if code == .cannotConnectToHost || request.httpMethod == "POST" { throw URLError(code) }
+        return try await mock.send(request)
+    })
+    let expected: LocalAIError = code == .timedOut ? .timedOut : .unavailable
+    await #expect(throws: expected) {
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+    }
+}
+
+@Test func strataPropagatesCancellationDuringGeneration() async throws {
+    let mock = CompatibleServer(provider: .strata)
+    let client = CompatibleAIClient(provider: .strata, port: 8791, limits: .defaults, credential: nil,
+                                    send: { request in
+        if request.httpMethod == "POST" { throw CancellationError() }
+        return try await mock.send(request)
+    })
+    await #expect(throws: CancellationError.self) {
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+    }
+}
+
 private actor CompatibleServer {
-    enum Mode: Sendable { case normal, remote, adminKey, ambiguousScope, toolCall, differentModel, incomplete }
+    enum Mode: Sendable {
+        case normal, remote, adminKey, ambiguousScope, toolCall, differentModel, incomplete
+        case unloaded, ambiguousCatalog, noText, aliasOnly
+    }
     let provider: LocalAIProvider
     let mode: Mode
     private(set) var requests: [URLRequest] = []
@@ -123,6 +166,18 @@ private actor CompatibleServer {
             return try response(["models": candidates])
         case "/v1/models":
             var item: [String: Any] = ["object": "model", "id": fixtureModel, "remote": mode == .remote]
+            if provider == .strata {
+                item["owned_by"] = "strata"
+                if mode != .ambiguousCatalog {
+                    item["status"] = ["value": mode == .unloaded ? "loading" : "loaded"]
+                }
+                item["architecture"] = [
+                    "input_modalities": ["text", "image"],
+                    "output_modalities": [mode == .noText ? "image" : "text"],
+                ]
+                if mode == .aliasOnly { item["alias_of"] = "other" }
+                return try response(["object": "list", "data": [item]])
+            }
             if provider == .colibri {
                 item["capabilities"] = ["chat"]
                 return try response(["data": [item]])

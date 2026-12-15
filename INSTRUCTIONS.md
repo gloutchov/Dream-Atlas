@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.13.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.14.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -86,6 +86,7 @@ AI is optional and starts disabled. Run the provider’s server on the same Mac 
 | LM Studio | `1234` | Start the server from the **Developer** tab and load a local GGUF or MLX chat model. If authentication is enabled, use the server’s key. [LM Studio server](https://lmstudio.ai/docs/cli/serve/server-start) |
 | Unsloth Studio | `8888` | Start the local API and load a GGUF chat model. Create an inference-only key in **Settings → API**. If you start Studio from the command line, use `--disable-tools`. [Unsloth local API](https://unsloth.ai/docs/basics/api) |
 | Colibrì | `8000` | Start `coli serve` on `127.0.0.1` with a local chat model loaded. If you set an API key, enter it in the app. [Colibrì API](https://github.com/JustVugg/colibri/blob/main/docs/api.md) |
+| Strata Desktop | `8791` | Install Strata Desktop on an Apple Silicon Mac with macOS 15 or later and load a native chat model. In **Serving**, copy the port of the address on this Mac. If you set an API key for that endpoint, enter it in Dream Atlas. Verified with Strata Desktop 0.2.29. [Strata for Mac](https://github.com/Niko1221/Strata/blob/main/docs/MAC.md) |
 
 1. Open **Dream Atlas → Settings → Local AI** and choose a **Provider** and **Local port**. If required, enter the **Local API key** and click **Save key**. Keychain stores keys by provider and port. **Remove key** removes the key for the displayed port.
 2. Click **Check and load models** to refresh the list, choose a **Local model** and switch on **Enable local AI**. Dream Atlas uses models already available on the server. It remembers the port and model for each provider and keeps existing Ollama preferences.

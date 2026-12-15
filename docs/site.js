@@ -23,7 +23,7 @@ const copy = {
     write: "Tieni un diario dei sogni",
     writeDetails: "Scrivi con testo formattato, immagini e note. Cerca per titolo, testo o hashtag. Conserva la data originale di un vecchio sogno ed esporta una copia in PDF.",
     ai: "Correggi con l’AI locale",
-    aiDetails: "Chiedi a Ollama, LM Studio, Unsloth Studio o Colibrì una correzione o spunti di riflessione. Rivedi ogni modifica proposta prima di applicarla.",
+    aiDetails: "Chiedi a Ollama, LM Studio, Unsloth Studio, Colibrì o Strata una correzione o spunti di riflessione. Rivedi ogni modifica proposta prima di applicarla.",
     mapAlt: "Mappa del diario con sogni collegati da un hashtag condiviso",
     map: "Ritrova i temi ricorrenti",
     mapDetails: "Aggiungi hashtag mentre scrivi. La mappa mostra i sogni che condividono un tag e ti permette di aprire ogni racconto collegato.",

@@ -1,5 +1,5 @@
 package enum LocalAIProvider: String, CaseIterable, Sendable {
-    case ollama, lmStudio, unsloth, colibri
+    case ollama, lmStudio, unsloth, colibri, strata
 
     package var name: String {
         switch self {
@@ -7,6 +7,7 @@ package enum LocalAIProvider: String, CaseIterable, Sendable {
         case .lmStudio: "LM Studio"
         case .unsloth: "Unsloth Studio"
         case .colibri: "Colibrì"
+        case .strata: "Strata"
         }
     }
 
