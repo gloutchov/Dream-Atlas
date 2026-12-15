@@ -38,7 +38,7 @@ import Testing
     #expect(BlogPublicationHistory(file: file).records(for: primary)[id]?.title == "Later public title")
 }
 
-@MainActor @Test func recordsLegacyAttestationLocallyAndRejectsUnreadableHistory() throws {
+@MainActor @Test func rejectsSymbolicLinksInPublicationHistory() throws {
     let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
     defer { try? FileManager.default.removeItem(at: parent) }
@@ -46,18 +46,14 @@ import Testing
     let history = BlogPublicationHistory(file: file)
     let target = try destination(id: 7)
     let post = BlogPublicationPost(id: UUID(), title: "Existing public title")
-    try history.recordLegacy(post, year: 2022, for: target)
-    #expect(BlogPublicationHistory(file: file).records(for: target)[post.id]?.year == 2022)
-    #expect(throws: (any Error).self) {
-        try history.recordLegacy(post, year: BlogPublicationHistory.currentYear + 1, for: target)
-    }
-
+    let commit = String(repeating: "d", count: 40)
+    try history.stage([post], commit: commit, for: target)
     let link = parent.appendingPathComponent("linked-history.json")
     try FileManager.default.createSymbolicLink(at: link, withDestinationURL: file)
     let blocked = BlogPublicationHistory(file: link)
     #expect(!blocked.available)
-    #expect(throws: (any Error).self) { try blocked.recordLegacy(post, year: 2023, for: target) }
-    #expect(BlogPublicationHistory(file: file).records(for: target)[post.id]?.year == 2022)
+    #expect(throws: (any Error).self) { try blocked.stage([post], commit: String(repeating: "e", count: 40), for: target) }
+    #expect(BlogPublicationHistory(file: file).pending(for: target).map(\.id) == [commit])
 }
 
 private func destination(id: Int64) throws -> PagesDestination {

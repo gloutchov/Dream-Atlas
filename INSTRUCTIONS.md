@@ -65,13 +65,11 @@ When you click **Generate preview**, the app prepares images from all selected s
 
 Preview and export depend on available disk space. If space runs out, free up space or reduce the selection and try again. If the edition exceeds GitHub Pages limits, you can still use **Export site…**. Anyone with a copy of the exported folder can read the selected content, including text, URLs and image pixels.
 
-### Selecting by publication year
+### Selecting by dream year
 
-The **Saved dreams** list groups stories by the year of their first GitHub Pages publication confirmed by Dream Atlas. Use the checkbox beside a year to select its group and the individual story checkboxes to refine the selection. **No publication year** contains unpublished dreams and entries that still need to be matched. To prepare a current-year edition, select that group and add any new stories you want to publish.
+The **Saved dreams** list groups stories by the year of the date set in the editor. Use the checkbox beside a year to select its group and the individual story checkboxes to refine the selection. This also applies to existing and unpublished dreams.
 
-For posts already online, configure the GitHub destination and choose **Record an earlier publication…**. Match the post to a saved dream and confirm the public title and year. The association stays on the Mac and is specific to that repository. For new editions, if you close the sheet while Pages is still building, return to Blog and click **Check pending publications**. Dream Atlas looks for the commit in recent builds. The year comes from the first confirmed build completion in UTC. If GitHub omits the completion time, Dream Atlas uses the edition’s submission date. Local export leaves publication history unchanged.
-
-To add **What you missed…**, enable the checkbox and generate the preview. Open the page from the home page and review the titles and years before confirming. It lists only previously published titles of dreams still in the journal that are omitted from the edition and were published before the current year. The stories remain in the journal. Earlier editions can remain in public Git history.
+To add **What you missed…**, enable the checkbox and generate the preview. The page lists omitted titles that Dream Atlas recorded after a confirmed GitHub Pages publication in a prior year. If you close the sheet while Pages is building, return to Blog and click **Check pending publications**. Review the archive in the preview before publishing. The history starts with publications recorded by this version.
 
 ### Publishing to GitHub Pages
 

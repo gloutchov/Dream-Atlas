@@ -16,15 +16,8 @@ struct BlogSheet: View {
     @State private var editionToPublish: EditionToPublish?
     @State private var showingPagesSetup = false
     @State private var includeArchive = false
-    @State private var pastPublication: PastPublication?
     @State private var checkHistory: PagesDestination?
     @State private var historyFeedback: BlogString?
-
-    private struct PastPublication: Identifiable {
-        let id = UUID()
-        let destination: PagesDestination
-        let dreamID: UUID?
-    }
 
     private var records: [UUID: BlogPublicationHistory.Record] {
         history.records(for: pagesPreferences.destination)
@@ -97,12 +90,6 @@ struct BlogSheet: View {
             }
             .frame(width: 560, height: 500)
         }
-        .sheet(item: $pastPublication) { item in
-            BlogPastPublicationView(dreams: journal.entries, initialID: item.dreamID,
-                                    records: history.records(for: item.destination), destination: item.destination, language: language) { post, year in
-                try history.recordLegacy(post, year: year, for: item.destination)
-            }
-        }
         .onChange(of: includeArchive) { _, _ in composer.invalidate() }
         .onChange(of: records) { _, _ in
             composer.cancel()
@@ -134,20 +121,15 @@ struct BlogSheet: View {
 
     private var selection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            BlogSelectionView(dreams: journal.entries, records: records, composer: composer, language: language,
-                              registerPublication: registerAction)
+            BlogSelectionView(dreams: journal.entries, composer: composer, language: language)
             Divider()
             Toggle(text(.archive), isOn: $includeArchive)
                 .toggleStyle(.checkbox)
                 .disabled(archivedEntries.isEmpty && !includeArchive)
-            if let destination = pagesPreferences.destination {
-                Button(text(.registerPublication)) { openRegistration(destination, dreamID: nil) }
-                    .disabled(journal.entries.isEmpty || !history.available)
-                if !history.pending(for: destination).isEmpty {
-                    Button(text(.refreshHistory)) {
-                        historyFeedback = nil
-                        checkHistory = destination
-                    }
+            if let destination = pagesPreferences.destination, !history.pending(for: destination).isEmpty {
+                Button(text(.refreshHistory)) {
+                    historyFeedback = nil
+                    checkHistory = destination
                 }
             }
             if !history.available || historyFeedback != nil {
@@ -158,15 +140,6 @@ struct BlogSheet: View {
             }
         }
         .padding(16)
-    }
-
-    private var registerAction: ((DreamSummary) -> Void)? {
-        guard let destination = pagesPreferences.destination, history.available else { return nil }
-        return { dream in openRegistration(destination, dreamID: dream.id) }
-    }
-
-    private func openRegistration(_ destination: PagesDestination, dreamID: UUID?) {
-        pastPublication = PastPublication(destination: destination, dreamID: dreamID)
     }
 
     private func refreshHistory(_ destination: PagesDestination) async {

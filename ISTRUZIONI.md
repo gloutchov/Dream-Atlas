@@ -65,13 +65,11 @@ L’app prepara le immagini di tutti i racconti scelti, inclusi quelli già scri
 
 L’anteprima e l’export dipendono dallo spazio su disco disponibile. Se manca spazio, libera spazio o riduci la selezione e riprova. Se l’edizione supera i limiti di GitHub Pages, puoi comunque usare **Esporta sito…**. Chiunque abbia una copia della cartella esportata può leggere il contenuto scelto, compresi testo, URL e pixel delle immagini.
 
-### Selezione per anno di pubblicazione
+### Selezione per anno del sogno
 
-La lista **Sogni salvati** raggruppa i racconti per anno della prima pubblicazione confermata da GitHub Pages. Usa la spunta accanto all’anno per selezionare il gruppo e le spunte dei singoli racconti per rifinire la selezione. **Senza anno di pubblicazione** raccoglie i sogni inediti e quelli ancora da associare. Per preparare un’edizione dell’anno corrente, scegli quel gruppo e aggiungi i nuovi racconti che vuoi pubblicare.
+La lista **Sogni salvati** raggruppa i racconti per anno della data impostata nell’editor. Usa la spunta accanto all’anno per selezionare il gruppo e le spunte dei singoli racconti per rifinire la selezione. Funziona anche con i sogni già salvati e quelli inediti.
 
-Per i post già online, configura la destinazione GitHub e scegli **Registra una pubblicazione precedente…**. Associa il post a un sogno salvato e conferma il titolo pubblico e l’anno. L’associazione resta sul Mac ed è specifica di quel repository. Per le nuove edizioni, se chiudi la schermata quando Pages sta ancora elaborando, torna nel Blog e premi **Verifica pubblicazioni in attesa**. Il controllo cerca il commit nelle build recenti. L’anno si riferisce al primo completamento confermato in UTC. Se GitHub omette l’orario di completamento, l’app usa la data di invio dell’edizione. L’export locale lascia invariato lo storico.
-
-Per aggiungere **Cosa ti sei perso…**, seleziona la casella e genera l’anteprima. Apri la pagina dalla home e verifica i titoli e gli anni prima di confermare. La pagina contiene solo i titoli già pubblicati dei sogni ancora nel diario, esclusi dall’edizione e pubblicati prima dell’anno corrente. I racconti rimangono nel diario. Le copie delle edizioni precedenti possono restare nella cronologia pubblica Git.
+Per aggiungere **Cosa ti sei perso…**, seleziona la casella e genera l’anteprima. La pagina elenca i titoli omessi che Dream Atlas ha registrato dopo una pubblicazione GitHub Pages confermata in un anno precedente. Se chiudi mentre Pages sta elaborando, torna nel Blog e premi **Verifica pubblicazioni in attesa**. Rivedi l’archivio in anteprima prima di pubblicare. Lo storico parte dalle pubblicazioni registrate da questa versione.
 
 ### Pubblicazione su GitHub Pages
 

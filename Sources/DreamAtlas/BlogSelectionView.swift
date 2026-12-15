@@ -3,22 +3,20 @@ import SwiftUI
 
 struct BlogSelectionView: View {
     private struct YearGroup: Identifiable {
-        let year: Int?
+        let year: Int
         let dreams: [DreamSummary]
-        var id: Int? { year }
+        var id: Int { year }
     }
 
     let dreams: [DreamSummary]
-    let records: [UUID: BlogPublicationHistory.Record]
     let composer: BlogComposer
     let language: InterfaceLanguage
-    let registerPublication: ((DreamSummary) -> Void)?
     @Environment(\.locale) private var locale
 
     private var groups: [YearGroup] {
-        let grouped = Dictionary(grouping: dreams) { records[$0.id]?.year }
+        let grouped = Dictionary(grouping: dreams) { DreamDay.calendar.component(.year, from: $0.date) }
         return grouped.map { YearGroup(year: $0.key, dreams: $0.value) }
-            .sorted { ($0.year ?? Int.min) > ($1.year ?? Int.min) }
+            .sorted { $0.year > $1.year }
     }
 
     var body: some View {
@@ -33,7 +31,7 @@ struct BlogSelectionView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(groups) { group in
-                        groupToggle(group.year.map { String($0) } ?? text(.unclassified), dreams: group.dreams)
+                        groupToggle(String(group.year), dreams: group.dreams)
                             .font(.headline)
                             .padding(.vertical, 8)
                             .accessibilityAddTraits(.isHeader)
@@ -67,11 +65,7 @@ struct BlogSelectionView: View {
             }
         }
         .toggleStyle(.checkbox)
-        .contextMenu {
-            if let registerPublication {
-                Button(text(.registerPublication)) { registerPublication(dream) }
-            }
-        }
+
     }
 
     private func text(_ string: BlogString) -> String { string.text(in: language) }

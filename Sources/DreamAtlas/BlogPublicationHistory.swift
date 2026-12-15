@@ -64,13 +64,6 @@ final class BlogPublicationHistory {
         destination.flatMap { repositories[$0.repositoryID]?.pending } ?? []
     }
 
-    func recordLegacy(_ post: BlogPublicationPost, year: Int, for destination: PagesDestination) throws {
-        guard (1...Self.currentYear).contains(year), Self.validTitle(post.title) else { throw Failure.invalidRecord }
-        var repository = repositories[destination.repositoryID] ?? Repository()
-        repository.records[post.id] = Record(year: year, title: post.title, publishedAt: nil)
-        try save(repository, for: destination)
-    }
-
     func stage(_ posts: [BlogPublicationPost], commit: String, for destination: PagesDestination,
                submittedAt: Date = .now) throws {
         var repository = repositories[destination.repositoryID] ?? Repository()
