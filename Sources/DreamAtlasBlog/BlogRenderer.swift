@@ -66,7 +66,7 @@ package struct BlogRenderer {
 
     package consuming func finish() throws -> BlogSite {
         guard !postTitles.isEmpty else { throw BlogError.noPosts }
-        try home.append(html.homeEnd(hasList: postTitles.count > 1))
+        try home.append(html.homeEnd(postCount: postTitles.count))
         files[BlogSite.homePath] = try home.finish()
         return BlogSite(files: files, folderName: BlogPath.slug(html.title, fallback: "dream-atlas") + "-blog",
                         title: html.title, postTitles: postTitles, logoPath: logoPath,

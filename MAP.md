@@ -23,7 +23,7 @@ Dream-Atlas/
 |-- Tests/
 |   |-- DreamAtlasTests/     # Selezione, anteprima, export e verifica di capacità del blog
 |   |-- DreamAtlasAITests/   # Cataloghi simulati, limiti, credenziali e protezione dei dati del diario
-|   |-- DreamAtlasBlogTests/ # Selezione, resa degli hashtag, HTML, metadati e cartelle di export
+|   |-- DreamAtlasBlogTests/ # Selezione, conteggio dei racconti, resa degli hashtag, HTML, metadati ed export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
@@ -77,7 +77,7 @@ Dream-Atlas/
 |-- Tests/
 |   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks
 |   |-- DreamAtlasAITests/   # Mocked catalogs, bounds, credentials and journal data protection
-|   |-- DreamAtlasBlogTests/ # Selection, hashtag rendering, HTML, metadata and export folders
+|   |-- DreamAtlasBlogTests/ # Selection, story counts, hashtag rendering, HTML, metadata and export
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import

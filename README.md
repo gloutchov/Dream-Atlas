@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Dream Atlas è un diario onirico privato per Mac. La versione `0.11.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
+Dream Atlas è un diario onirico privato per Mac. La versione `0.12.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La pagina iniziale mostra il logo di Dream Atlas e mette in evidenza il sogno più recente. Il totale dei racconti dell’edizione include quello in evidenza. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
 ### Pagina di presentazione
 
@@ -36,7 +36,7 @@ Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale ing
 
 ## English
 
-Dream Atlas is a private dream journal for Mac. Version `0.11.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The home page shows the Dream Atlas logo and features the newest dream. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
+Dream Atlas is a private dream journal for Mac. Version `0.12.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The home page shows the Dream Atlas logo and features the newest dream. The edition total includes the featured story. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
 
 ### Product website
 

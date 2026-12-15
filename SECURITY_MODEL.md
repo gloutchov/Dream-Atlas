@@ -4,7 +4,7 @@
 
 ### 1. Controlli implementati
 
-La versione `0.11.0` esegue una UI SwiftUI con il database SwiftData locale `~/Library/Application Support/Dream Atlas/journal.store`. Sincronizzazione CloudKit disabilitata. L’app contatta GitHub quando l’utente conferma la pubblicazione o richiede lo stato dell’edizione. `UserDefaults` conserva lingua, tema, titolo del blog, destinazione GitHub, attivazione dell’AI locale e porta e modello per ciascun provider. Il JSON del bundle valida lingua, tema, limiti di testo, tag, immagini e note, impostazioni iniziali di impaginazione e del blog e i limiti di rete per GitHub e l’AI locale. Se il file manca o è invalido, l’app usa i valori predefiniti e registra un messaggio fisso.
+La versione `0.12.0` esegue una UI SwiftUI con il database SwiftData locale `~/Library/Application Support/Dream Atlas/journal.store`. Sincronizzazione CloudKit disabilitata. L’app contatta GitHub quando l’utente conferma la pubblicazione o richiede lo stato dell’edizione. `UserDefaults` conserva lingua, tema, titolo del blog, destinazione GitHub, attivazione dell’AI locale e porta e modello per ciascun provider. Il JSON del bundle valida lingua, tema, limiti di testo, tag, immagini e note, impostazioni iniziali di impaginazione e del blog e i limiti di rete per GitHub e l’AI locale. Se il file manca o è invalido, l’app usa i valori predefiniti e registra un messaggio fisso.
 
 La mappa genera in memoria un indice dei tag salvati. Il filtro del ramo consulta titolo, data, testo e tag già caricati per il diario. I collegamenti e le ricerche nella mappa non vengono salvati né inviati a servizi esterni.
 
@@ -48,7 +48,7 @@ Il workflow `.github/workflows/ci.yml` ha il permesso `contents: read`, non rice
 
 ### 1. Implemented controls
 
-Version `0.11.0` runs a SwiftUI interface with a local SwiftData database at `~/Library/Application Support/Dream Atlas/journal.store`. CloudKit sync is disabled. The app contacts GitHub when the user confirms publication or requests the edition status. `UserDefaults` stores interface language, appearance, blog title, GitHub destination, local AI opt-in, and each provider’s port and model. The bundled JSON validates language, appearance, limits for text, tags, images and notes, initial page-layout and blog settings, and network limits for GitHub and local AI. If the file is missing or invalid, the app uses defaults and logs a fixed message.
+Version `0.12.0` runs a SwiftUI interface with a local SwiftData database at `~/Library/Application Support/Dream Atlas/journal.store`. CloudKit sync is disabled. The app contacts GitHub when the user confirms publication or requests the edition status. `UserDefaults` stores interface language, appearance, blog title, GitHub destination, local AI opt-in, and each provider’s port and model. The bundled JSON validates language, appearance, limits for text, tags, images and notes, initial page-layout and blog settings, and network limits for GitHub and local AI. If the file is missing or invalid, the app uses defaults and logs a fixed message.
 
 The map builds an in-memory index of saved tags. Branch filtering uses the titles, dates, stories and tags already loaded for the journal. Map connections and searches are neither stored nor sent to external services.
 
