@@ -9,6 +9,7 @@ enum InterfaceString {
     case images, image, addImage, importingImage, caption, removeImage, removeImageTitle
     case imageUnreadable, invalidImage, imageTooLarge, tooManyImages, captionTooLong
     case map, correlationMap, close, openInJournal, returnToOrigin, sharedTags, relatedDreams
+    case rotateLeft, rotateRight, graphZoom, resetCamera, graphLimited, allGraphTags
     case filterRelatedDreams, connectedThrough, centerOnDream, dreamHasNoTags, noSharedTags
     case invalidStory, storyTooLarge, invalidLink, invalidNote, tooManyNotes, exportFailed
 
@@ -69,6 +70,12 @@ enum InterfaceString {
         case .tooManyImages: pair = ("Hai raggiunto il limite di immagini per questo sogno.", "You’ve reached the image limit for this dream.")
         case .captionTooLong: pair = ("Accorcia la didascalia e riprova.", "Shorten the caption and try again.")
         case .map: pair = ("Mappa", "Map")
+        case .rotateLeft: pair = ("Ruota a sinistra", "Rotate Left")
+        case .rotateRight: pair = ("Ruota a destra", "Rotate Right")
+        case .graphZoom: pair = ("Zoom", "Zoom")
+        case .resetCamera: pair = ("Ripristina vista", "Reset View")
+        case .graphLimited: pair = ("Il grafo mostra una parte dei risultati. Usa i filtri o la lista per esplorarli tutti.", "The graph shows a subset of the results. Use the filters or list to explore them all.")
+        case .allGraphTags: pair = ("Tutti i tag", "All Tags")
         case .correlationMap: pair = ("Mappa delle correlazioni", "Correlation Map")
         case .close: pair = ("Chiudi", "Close")
         case .openInJournal: pair = ("Apri nel diario", "Open in Journal")
