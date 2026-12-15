@@ -34,6 +34,7 @@ Dream-Atlas/
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
 |   `-- DreamAtlasStorageTests/ # Migrazione, allegati, revisioni, permessi e aggiornamento della mappa
 |-- docs/                    # Pagina di presentazione statica dell’app
+|   `-- assets/             # Schermate della landing e favicon arrotondata
 |   |-- index.html            # Contenuti e collegamenti
 |   |-- styles.css / site.js # Layout, tema e preferenze di lingua
 |   |-- assets/              # Icone e schermate con dati sintetici
@@ -95,6 +96,7 @@ Dream-Atlas/
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import
 |   `-- DreamAtlasStorageTests/ # Migration, attachments, revisions, permissions and map updates
 |-- docs/                    # Static product website
+|   `-- assets/             # Product screenshots and rounded favicon
 |   |-- index.html            # Content and links
 |   |-- styles.css / site.js # Layout, appearance and language preferences
 |   |-- assets/              # Icons and screenshots with synthetic data

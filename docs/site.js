@@ -18,7 +18,7 @@ const copy = {
     repository: "Repository GitHub",
     requirements: "macOS 14 o successivo · DMG e ZIP",
     journalAlt: "Editor di Dream Atlas con un sogno illustrato, comandi di formattazione e tab Diario e Interpretazioni",
-    journalCaption: "Un diario di esempio con sogni inventati.",
+    journalCaption: "L’editor di Dream Atlas con un sogno illustrato.",
     features: "Funzionalità",
     write: "Tieni un diario dei sogni",
     writeDetails: "Scrivi con testo formattato, immagini e note. Cerca per titolo, testo o hashtag. Conserva la data originale di un vecchio sogno ed esporta una copia in PDF.",
@@ -125,3 +125,11 @@ for (const button of themeButtons) {
 window.addEventListener("languagechange", applyLanguage);
 applyLanguage();
 applyTheme();
+
+const siteHeader = document.querySelector(".site-header");
+function updateHeaderHeight() {
+  root.style.setProperty("--header-height", `${siteHeader.offsetHeight}px`);
+}
+
+updateHeaderHeight();
+new ResizeObserver(updateHeaderHeight).observe(siteHeader);

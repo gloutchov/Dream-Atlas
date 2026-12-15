@@ -6,7 +6,7 @@ Dream Atlas è un diario onirico privato per Mac. La versione `0.17.0` permette 
 
 ### Pagina di presentazione
 
-Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) richiedono un account GitHub con accesso al progetto.
+Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. L’intestazione rimane visibile mentre scorri e offre i link Home, Funzionalità e Privacy First. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) richiedono un account GitHub con accesso al progetto.
 
 ### Avvio locale
 
@@ -40,7 +40,7 @@ Dream Atlas is a private dream journal for Mac. Version `0.17.0` lets you write 
 
 ### Product website
 
-Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) require a GitHub account with project access.
+Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The header remains visible as you scroll and links to Home, Features and Privacy First. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) require a GitHub account with project access.
 
 ### Local launch
 
