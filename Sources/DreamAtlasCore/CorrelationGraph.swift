@@ -35,12 +35,23 @@ public struct CorrelationGraph: Sendable {
         dreamsByTag = index
     }
 
-    public func neighborhood(of id: UUID, preferredTag: String? = nil) -> Neighborhood? {
-        guard let dream = dreamsByID[id] else { return nil }
-        let tags: [SharedTag] = dream.tags.sorted().compactMap { tag in
+    package func relatedDreams(of id: UUID, tags: [SharedTag]) -> [DreamSummary] {
+        var seen: Set<UUID> = [id]
+        return tags.flatMap { tag in
+            (dreamsByTag[tag.name] ?? []).filter { seen.insert($0.id).inserted }
+        }
+    }
+
+    private func sharedTags(for dream: DreamSummary) -> [SharedTag] {
+        return dream.tags.sorted().compactMap { tag in
             guard let matches = dreamsByTag[tag], matches.count > 1 else { return nil }
             return SharedTag(name: tag, dreamCount: matches.count - 1)
         }
+    }
+
+    public func neighborhood(of id: UUID, preferredTag: String? = nil) -> Neighborhood? {
+        guard let dream = dreamsByID[id] else { return nil }
+        let tags = sharedTags(for: dream)
         let active = tags.first { $0.name == preferredTag } ?? tags.first
         let related = active.flatMap { dreamsByTag[$0.name] }?.filter { $0.id != id } ?? []
         return Neighborhood(dream: dream, sharedTags: tags, activeTag: active, relatedDreams: related)

@@ -6,7 +6,10 @@
 Dream-Atlas/
 |-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
-|   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa
+|   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa 3D
+|   |   |-- CorrelationMapView.swift # Grafo, filtri e navigazione nel diario
+|   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
+|   |   |-- CorrelationCanvas.swift # Disegno, rotazione, zoom e selezione dei nodi
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
@@ -62,7 +65,10 @@ GitHub Pages serve `main:/docs` nel repository dedicato scelto dall’utente. La
 Dream-Atlas/
 |-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
-|   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and map
+|   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and 3D map
+|   |   |-- CorrelationMapView.swift # Graph, filters and journal navigation
+|   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
+|   |   |-- CorrelationCanvas.swift # Drawing, rotation, zoom and node selection
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   `-- LocalAI*.swift   # Settings, Keychain and result review

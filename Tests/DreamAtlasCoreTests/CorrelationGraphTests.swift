@@ -66,3 +66,14 @@ import Testing
 private func summary(_ title: String, body: String = "", edits: DreamTagEdits = DreamTagEdits()) -> DreamSummary {
     DreamSummary(id: UUID(), title: title, date: Date(timeIntervalSince1970: 0), body: body, tagEdits: edits)
 }
+
+@Test func combinesSharedTagsInALargeArchiveWithoutRepeatingDreams() throws {
+    let origin = DreamSummary(id: UUID(), title: "Center", date: Date(), body: "#city #moon", tagEdits: .init())
+    let related = (0..<3_000).map { index in
+        DreamSummary(id: UUID(), title: "Synthetic \(index)", date: Date(), body: "#city #moon", tagEdits: .init())
+    }
+    let graph = CorrelationGraph(entries: [origin] + related)
+    let neighborhood = try #require(graph.neighborhood(of: origin.id))
+    #expect(neighborhood.sharedTags.map(\.name) == ["city", "moon"])
+    #expect(graph.relatedDreams(of: origin.id, tags: neighborhood.sharedTags).map(\.id) == related.map(\.id))
+}

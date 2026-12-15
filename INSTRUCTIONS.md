@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.15.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.16.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -41,12 +41,12 @@ The **Story** area follows the window’s width and height. Footnotes and tags s
 
 ## 6. Correlation map
 
-1. Select a saved dream in the journal and click **Map** in the toolbar or press `⌘⇧M`.
-2. Choose a tag under **Shared Tags**. The number on the button shows how many other dreams share that tag. The map expands one tag at a time and shows the keyword on each connection. Use **Filter Related Dreams** to narrow the branch by title, story, date or hashtag.
-3. Press a related dream to center the map on it. Use **Return to Starting Dream** to go back to where you started. **Open in Journal** opens the dream at the center of the map in the journal. If your draft has unsaved changes, the app asks for confirmation before opening another dream.
-4. With macOS keyboard navigation enabled, use `Tab` and `Shift-Tab` to move between controls, `Space` to activate them and `Esc` to close. VoiceOver can read the selected tag, the number of related dreams and the tag for each connection.
+1. Click **Map** in the toolbar or press `⌘⇧M`. The 3D graph starts from the selected dream, or the latest saved dream when there is no selection. It centers that dream and displays shared tags as nodes connecting it to other dreams.
+2. Drag the graph to rotate in two directions. Pinch on the trackpad or use the **Zoom** slider. The rotation buttons also work from the keyboard. **Reset View** returns the camera to its starting position.
+3. Click a tag node or choose it under **Shared Tags** to narrow the graph to that tag. Use **Filter Related Dreams** to search by title, text, date or hashtag. The graph displays up to 24 tags and 60 related dreams at a time. Use the menu and list to explore all results.
+4. Click a dream node or list entry to recenter. **Return to Starting Dream** returns to the original dream. **Open in Journal** opens the centered dream. If a draft has edits, the app asks for confirmation before switching dreams. With keyboard navigation enabled, use `Tab` to move between controls, `Space` to activate them and `Esc` to close.
 
-The map uses saved tags. For example, if “The City on the Water” and “The Courtyard” both have `#casa`, select that tag to move between the dreams. If you remove a tag, save and reopen the map to see the updated connections. You can still view a dream that shares no tags.
+The graph uses saved tags. After editing a tag, save and reopen the map. You can also open an isolated dream from the graph.
 
 ## 7. PDF and printing
 

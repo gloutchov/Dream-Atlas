@@ -62,7 +62,7 @@ struct JournalView: View {
                     .help(BlogString.blog.text(in: language))
                 Button(text(.map), systemImage: "point.3.connected.trianglepath.dotted") { showingMap = true }
                     .keyboardShortcut("m", modifiers: [.command, .shift])
-                    .disabled(journal.selectedEntry == nil)
+                    .disabled(journal.entries.isEmpty)
                     .help(text(.map))
             }
             if journal.selectedEntry != nil || journal.isEditing {
@@ -108,7 +108,7 @@ struct JournalView: View {
             BlogSheet(journal: journal, language: language)
         }
         .sheet(isPresented: $showingMap, onDismiss: openMapDestination) {
-            if let origin = journal.selectedEntry?.id {
+            if let origin = journal.selectedEntry?.id ?? journal.entries.first?.id {
                 CorrelationMapView(graph: CorrelationGraph(entries: journal.entries), origin: origin, language: language) { id in
                     mapDestination = id
                     showingMap = false

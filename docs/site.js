@@ -26,7 +26,7 @@ const copy = {
     aiDetails: "Chiedi a Ollama, LM Studio, Unsloth Studio, Colibrì o Strata una correzione o spunti di riflessione. Rivedi ogni modifica proposta prima di applicarla.",
     mapAlt: "Mappa del diario con sogni collegati da un hashtag condiviso",
     map: "Ritrova i temi ricorrenti",
-    mapDetails: "Aggiungi hashtag mentre scrivi. La mappa mostra i sogni che condividono un tag e ti permette di aprire ogni racconto collegato.",
+    mapDetails: "Aggiungi hashtag mentre scrivi. La mappa 3D mostra i sogni che condividono un tag e ti permette di aprire ogni racconto collegato.",
     blogAlt: "Anteprima del blog con un sogno inventato e l’illustrazione di un faro",
     blog: "Condividi una selezione",
     blogDetails: "Controlla l’anteprima del blog con i sogni che hai scelto e le loro immagini. Esportalo come sito statico o pubblicalo su GitHub Pages.",

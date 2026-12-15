@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.15.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.16.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -41,12 +41,12 @@ L’area **Racconto** segue la larghezza e l’altezza della finestra. Note e ta
 
 ## 6. Mappa delle correlazioni
 
-1. Seleziona un sogno salvato nel diario e premi **Mappa** nella barra degli strumenti o `⌘⇧M`.
-2. Scegli un tag sotto **Tag condivisi**. Il numero sul pulsante indica quanti altri sogni hanno quel tag. La mappa espande un tag alla volta e mostra la parola chiave su ogni collegamento. Usa **Filtra i sogni collegati** per restringere il ramo per titolo, testo, data o hashtag.
-3. Premi un sogno collegato per metterlo al centro della mappa. **Torna al sogno iniziale** riporta alla partenza. **Apri nel diario** apre nel diario il sogno al centro. Se hai una bozza aperta con modifiche, l’app chiede conferma prima di passare a un altro sogno.
-4. Con la navigazione da tastiera di macOS attiva, usa `Tab` e `Maiusc-Tab` per spostarti tra i controlli, `Spazio` per attivarli ed `Esc` per chiudere. VoiceOver può leggere il tag selezionato, il numero di sogni associati e il tag di ciascun collegamento.
+1. Premi **Mappa** nella barra degli strumenti o `⌘⇧M`. Il grafo 3D parte dal sogno selezionato o, se non hai una selezione, dal sogno salvato più recente. Mette quel sogno al centro e mostra i tag condivisi come nodi collegati agli altri sogni.
+2. Trascina il grafo per ruotarlo in due direzioni. Usa il gesto di ingrandimento del trackpad o il cursore **Zoom**. I pulsanti di rotazione consentono di girare la vista anche da tastiera. **Ripristina vista** rimette la camera nella posizione iniziale.
+3. Premi un nodo tag o sceglilo da **Tag condivisi** per limitare il grafo al tag. Usa **Filtra i sogni collegati** per cercare per titolo, testo, data o hashtag. Il grafo mostra fino a 24 tag e 60 sogni collegati alla volta. Il menu e la lista permettono di consultare tutti i risultati.
+4. Premi un nodo sogno o una voce in lista per cambiare centro. **Torna al sogno iniziale** riporta alla partenza. **Apri nel diario** apre il sogno al centro. In presenza di una bozza modificata, l’app chiede conferma prima di cambiare sogno. Con la navigazione da tastiera attiva, usa `Tab` per passare ai controlli, `Spazio` per attivarli ed `Esc` per chiudere.
 
-La mappa usa i tag salvati. Per esempio, con «La casa sull’acqua» e «Il cortile» entrambi associati a `#casa`, scegli il tag per passare da un sogno all’altro. Se togli un tag, salva e riapri la mappa per vedere i collegamenti aggiornati. Un sogno senza tag in comune rimane consultabile nella mappa.
+Il grafo usa i tag salvati. Dopo aver modificato un tag, salva e riapri la mappa. Puoi aprire anche un sogno isolato dal grafo.
 
 ## 7. PDF e stampa
 
