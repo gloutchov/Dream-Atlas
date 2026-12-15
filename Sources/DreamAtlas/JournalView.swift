@@ -183,7 +183,7 @@ struct JournalView: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            Text(text(.journal))
+            Text(verbatim: "\(text(.journal)) (\(journal.entries.count.formatted(.number.locale(locale))))")
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)

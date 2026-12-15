@@ -16,6 +16,8 @@ L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi sc
 
 ## 3. Scrittura e ricerca
 
+La barra laterale mostra **Diario (N)**, dove N è il totale dei sogni salvati. Il totale resta visibile durante la ricerca.
+
 1. Seleziona **Nuovo sogno** oppure premi `⌘N`. Inserisci il titolo, scegli la data se diversa da oggi e scrivi nel campo **Racconto**.
 2. Premi **Salva** oppure `⌘S`. Per esempio, salva un sogno intitolato «La città sull’acqua». Puoi salvare un titolo e completare il racconto più tardi.
 3. Usa **Cerca testo o #tag** per trovare il sogno con `citta`, con una frase del racconto o con una data. La ricerca di testo ignora maiuscole e accenti e accetta anche il formato `AAAA-MM-GG`.

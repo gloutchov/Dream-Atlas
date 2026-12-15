@@ -16,6 +16,8 @@ The app opens the journal window. In **Dream Atlas → Settings**, choose a **La
 
 ## 3. Writing and searching
 
+The sidebar shows **Journal (N)**, where N is the total number of saved dreams. The total stays visible while searching.
+
 1. Choose **New Dream** or press `⌘N`. Enter a title, pick a date if it differs from today, and write in the **Story** field.
 2. Click **Save** or press `⌘S`. For example, save a dream titled “The City on the Water.” You can save the title and finish the story later.
 3. Use **Find text or #tag** to find it by title, a phrase from the story, or its date. Text search ignores case and accents and also accepts dates in `YYYY-MM-DD` format.
