@@ -14,6 +14,7 @@ struct DreamAtlasApp: App {
     private let limits: JournalLimits
     @State private var pagesPreferences: PagesPreferences
     @State private var aiPreferences: LocalAIPreferences
+    @State private var remoteAIPreferences: RemoteAIPreferences
 
     init() {
         let configuration: AppConfiguration
@@ -30,6 +31,7 @@ struct DreamAtlasApp: App {
         limits = configuration.journalLimits
         _pagesPreferences = State(initialValue: PagesPreferences(timeout: configuration.pagesRequestTimeoutSeconds))
         _aiPreferences = State(initialValue: LocalAIPreferences(limits: configuration.localAI))
+        _remoteAIPreferences = State(initialValue: RemoteAIPreferences(limits: configuration.localAI))
     }
 
     private var colorScheme: ColorScheme? {
@@ -45,6 +47,7 @@ struct DreamAtlasApp: App {
             journalContent(language.resolved())
                 .environment(pagesPreferences)
                 .environment(aiPreferences)
+                .environment(remoteAIPreferences)
                 .environment(\.locale, Locale(identifier: language.resolved().rawValue))
                 .preferredColorScheme(colorScheme)
                 .task {
@@ -56,6 +59,7 @@ struct DreamAtlasApp: App {
             PreferencesView(languagePreference: $language, appearance: $appearance)
                 .environment(pagesPreferences)
                 .environment(aiPreferences)
+                .environment(remoteAIPreferences)
                 .preferredColorScheme(colorScheme)
         }
     }

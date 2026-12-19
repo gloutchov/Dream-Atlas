@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.17.1` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.18.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -110,6 +110,16 @@ Apri un sogno salvato e scegli **Genera interpretazione…** dal menu del provid
 Apri il tab **Interpretazioni** accanto a **Diario**. Puoi visualizzare, cercare e aprire i risultati salvati anche con l’AI disattivata. Dal diario usa **Interpretazioni (N)** per vedere le letture associate al sogno. Da una lettura, **Apri sogno** torna al racconto originale. La barra **Mappa delle interpretazioni** apre il grafo 3D dei tag proposti dal modello. I nodi riaprono le interpretazioni nell’archivio.
 
 Modificare un sogno conserva lo storico delle interpretazioni già salvate. La conferma di eliminazione del sogno elimina anche le interpretazioni collegate. Testo e tag delle interpretazioni restano nell’archivio locale e sono esclusi dal blog.
+
+### AI remota
+
+1. Apri **Dream Atlas → Impostazioni → AI remota**. Scegli OpenAI, Grok, Gemini o Claude. Inserisci la chiave API di quel provider e premi **Salva chiave**. Ogni chiave viene conservata separatamente nel Portachiavi del Mac. **Rimuovi chiave** la cancella dal Mac dopo conferma.
+2. Per Claude, compila l’**ID workspace** se la chiave lo richiede. Premi **Verifica accesso e carica modelli**. Se hai appena incollato la chiave, **Salva chiave e carica modelli** esegue entrambi i passaggi. La verifica usa la chiave per leggere il catalogo del provider. Scegli una voce in **Modello remoto**. La scelta si salva subito e l’elenco riflette l’accesso consentito dalla tua chiave. Abilita **Attiva l’AI remota**. Puoi usarla con l’AI locale disattivata.
+3. Apri un sogno salvato e usa **Assistenza AI** per correzioni, spunti o interpretazioni. Per correggere solo una parte di una bozza, selezionala e usa **Correggi selezione…**. Se hai configurato entrambe le modalità, scegli **AI remota** nella finestra di elaborazione. Controlla provider, indirizzo, modello e **Testo da inviare**, poi premi **Invia al provider**. L’app invia il testo soltanto dopo questa conferma. La richiesta può comportare costi sul tuo account.
+
+Il testo inviato segue le regole del provider scelto. L’app esclude immagini, note e metadati del diario. Le interpretazioni accettate si salvano nel diario locale con la procedura abituale. **Interrompi** ferma l’attesa su questo Mac. Il provider potrebbe aver già ricevuto il testo. Disattiva **Attiva l’AI remota** per togliere l’opzione dai flussi di assistenza.
+
+Per OpenAI usa una [chiave della piattaforma API](https://developers.openai.com/api/docs/guides/api-keys). La [fatturazione API](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform) è separata dall’abbonamento ChatGPT. Ogni altro provider usa la propria chiave API.
 
 ## 10. Aggiornamento, copie e rimozione
 

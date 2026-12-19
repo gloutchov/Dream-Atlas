@@ -16,6 +16,8 @@ struct PreferencesView: View {
                 .tabItem { Label(BlogString.blog.text(in: language), systemImage: "doc.richtext") }
             LocalAISettingsView(language: language)
                 .tabItem { Label(LocalAIString.settings.text(language), systemImage: "cpu") }
+            RemoteAISettingsView(language: language)
+                .tabItem { Label(RemoteAIString.settings.text(language), systemImage: "cloud") }
         }
         .frame(width: 560, height: 440)
     }

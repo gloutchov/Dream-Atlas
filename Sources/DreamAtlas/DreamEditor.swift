@@ -16,6 +16,7 @@ struct DreamEditor: View {
     let issue: JournalError?
 
     @Environment(LocalAIPreferences.self) private var localAI
+    @Environment(RemoteAIPreferences.self) private var remoteAI
     @State private var selectedExcerpt: StoryTextExcerpt?
     @State private var controller: StoryTextController
     @State private var selection = StorySelection()
@@ -91,7 +92,7 @@ struct DreamEditor: View {
             }
         }
         .sheet(item: $selectedExcerpt) { excerpt in
-            LocalAIReviewSheet(original: excerpt.story, action: .correction, scope: .selection, language: language) { corrected in
+            AIReviewSheet(original: excerpt.story, action: .correction, scope: .selection, language: language) { corrected in
                 try controller.applyProofreading(corrected, to: excerpt, bodyLimit: limits.bodyBytes)
             }
         }
@@ -113,7 +114,7 @@ struct DreamEditor: View {
                 let selected = controller.selection
                 dialog = .link(selected.range, selected.style.link ?? "")
             },
-            proofreadSelection: localAI.enabled && localAI.model != nil ? {
+            proofreadSelection: (localAI.enabled && localAI.model != nil) || remoteAI.enabled ? {
                 selectedExcerpt = controller.selectedExcerpt()
             } : nil
         )

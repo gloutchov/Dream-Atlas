@@ -14,7 +14,7 @@ Dream-Atlas/
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
-|   |-- DreamAtlasAI/        # Trasporto loopback, catalogo nativo Strata e altri provider locali, correzione e spunti
+|   |-- DreamAtlasAI/  # Provider locali e remoti, cataloghi modelli, trasporti e flussi di assistenza
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, link al sito principale, copie delle immagini ed esportazione atomica
 |   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
 |   |   |-- BlogWorkspace.swift   # File provvisori privati, limiti disco e pulizia
@@ -27,7 +27,7 @@ Dream-Atlas/
 |-- ThirdParty/libwebp/      # Sorgenti ufficiali libwebp, interfaccia C e avvisi di licenza
 |-- Tests/
 |   |-- DreamAtlasTests/     # Selezione, anteprima, export e verifica di capacità del blog
-|   |-- DreamAtlasAITests/   # Cataloghi simulati, limiti, credenziali e protezione dei dati del diario
+|   |-- DreamAtlasAITests/ # Test sintetici per richieste, risposte e sicurezza dei provider AI
 |   |-- DreamAtlasBlogTests/ # Selezione, conteggio, hashtag, HTML, validazione link, metadati ed export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
@@ -76,7 +76,7 @@ Dream-Atlas/
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   `-- LocalAI*.swift   # Settings, Keychain and result review
-|   |-- DreamAtlasAI/        # Loopback transport, native Strata catalog and other local providers, proofreading and reflections
+|   |-- DreamAtlasAI/  # Local and remote providers, model catalogs, transports and assistance flows
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, main website link, image derivatives and atomic export
 |   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG
 |   |   |-- BlogWorkspace.swift   # Private working files, free-space checks and cleanup
@@ -89,7 +89,7 @@ Dream-Atlas/
 |-- ThirdParty/libwebp/      # Upstream libwebp sources, C interface and license notices
 |-- Tests/
 |   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks
-|   |-- DreamAtlasAITests/   # Mocked catalogs, bounds, credentials and journal data protection
+|   |-- DreamAtlasAITests/ # Synthetic tests for AI requests, responses and provider security
 |   |-- DreamAtlasBlogTests/ # Selection, story counts, hashtags, HTML, link validation, metadata and export
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF

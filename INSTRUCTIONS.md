@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.17.1` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.18.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -110,6 +110,16 @@ Open a saved dream and choose **Generate Interpretation…** from the local prov
 Open the **Interpretations** tab beside **Journal**. You can browse, search and open saved results with AI turned off. In the journal, use **Interpretations (N)** to see the readings linked to a dream. In a reading, **Open Dream** returns to the original story. The **Interpretation Map** toolbar button opens the 3D graph of model-suggested tags. Its dream-title nodes open interpretations in the archive.
 
 Editing a dream keeps its saved interpretation history. Confirming deletion of a dream also deletes its linked interpretations. Interpretation text and tags stay in the local archive and are excluded from the blog.
+
+### Remote AI
+
+1. Open **Dream Atlas → Settings → Remote AI**. Choose OpenAI, Grok, Gemini or Claude. Enter that provider’s API key and click **Save key**. Each key is stored separately in Keychain on this Mac. **Remove key** deletes it from this Mac after confirmation.
+2. For Claude, enter the **workspace ID** if your key requires one. Click **Check access and load models**. If you have just pasted the key, **Save key and load models** does both. The check uses your key to read the provider’s catalog. Select an entry under **Remote model**. The choice is saved immediately and the list reflects the access granted by your key. Turn on **Enable remote AI**. You can use it with local AI turned off.
+3. Open a saved dream and use **AI assistance** for proofreading, reflections or interpretations. To proofread only part of a draft, select it and use **Proofread selection…**. If both modes are configured, select **Remote AI** in the processing window. Review the provider, address, model and **Text to send**, then click **Send to provider**. The app transmits the text after you confirm. The request may incur charges on your account.
+
+The outgoing text is subject to the selected provider’s policies. The app excludes images, footnotes and journal metadata. Accepted interpretations are saved in the local journal as usual. **Stop** cancels the wait on this Mac. The provider may already have received the text. Turn off **Enable remote AI** to remove the option from the assistance workflows.
+
+For OpenAI, use a [platform API key](https://developers.openai.com/api/docs/guides/api-keys). [API billing](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform) is separate from the ChatGPT subscription. Each other provider uses its own API key.
 
 ## 10. Updating, copies and removal
 

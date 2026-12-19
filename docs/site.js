@@ -22,8 +22,8 @@ const copy = {
     features: "Funzionalità",
     write: "Tieni un diario dei sogni",
     writeDetails: "Scrivi con testo formattato, immagini e note. Cerca per titolo, testo o hashtag. Conserva la data originale di un vecchio sogno ed esporta una copia in PDF.",
-    ai: "Correggi con l’AI locale",
-    aiDetails: "Chiedi a Ollama, LM Studio, Unsloth Studio, Colibrì o Strata correzioni, spunti o interpretazioni da salvare ed esplorare per tag.",
+    ai: "Correggi e trova spunti con l’AI",
+    aiDetails: "Chiedi a un modello sul Mac correzioni, spunti o interpretazioni. Puoi anche attivare OpenAI, Grok, Gemini o Claude con una chiave API personale.",
     overviewAlt: "Barra laterale di Dream Atlas con sogni di esempio datati e tab Diario e Interpretazioni",
     overview: "Ritrova sogni e interpretazioni",
     overviewDetails: "Passa dal diario alle interpretazioni salvate nella barra laterale oppure cerca per titolo o tag.",
@@ -34,7 +34,7 @@ const copy = {
     blog: "Condividi una selezione",
     blogDetails: "Seleziona i sogni uno per uno o per anno e rivedi il blog con le loro immagini. Esportalo come sito statico o pubblicalo su GitHub Pages.",
     privacy: "Il diario resta sul tuo Mac.",
-    privacyDetails: "L’AI è facoltativa e usa modelli sul Mac. Quando pubblichi un blog, GitHub riceve solo l’edizione che hai visto in anteprima e confermato.",
+    privacyDetails: "Puoi usare l’AI sul Mac. Se attivi l’AI remota, rivedi e approvi il testo prima di ogni invio. Quando pubblichi un blog, GitHub riceve l’edizione che hai visto in anteprima e confermato.",
     manual: "Leggi il manuale"
   }
 };

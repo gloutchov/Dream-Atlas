@@ -1,7 +1,7 @@
 import DreamAtlasCore
 import Foundation
 
-struct CompatibleAIClient: DreamAIClient {
+struct CompatibleAIClient: LocalAIModelClient {
     let provider: LocalAIProvider
     let credential: String?
     private let http: LocalAIHTTP
