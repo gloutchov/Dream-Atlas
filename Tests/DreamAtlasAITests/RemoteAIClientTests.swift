@@ -4,7 +4,7 @@ import Foundation
 import Testing
 
 @Test(arguments: RemoteAIProvider.allCases)
-func verifiesModelWithTheProviderAndSendsOnlyPreparedText(_ provider: RemoteAIProvider) async throws {
+func loadsModelCatalogAndSendsOnlyPreparedText(_ provider: RemoteAIProvider) async throws {
     let input = "Synthetic selected text"
     let note = StoryNote(text: "Synthetic note excluded")
     let story = StoryDocument(runs: [.text(input, StoryStyle()), .note(note), .image(UUID())])
@@ -32,11 +32,12 @@ func verifiesModelWithTheProviderAndSendsOnlyPreparedText(_ provider: RemoteAIPr
             let path: String
             let json: String
             switch provider {
-            case .openAI, .claude: (path, json) = ("/v1/models/test-model", #"{"id":"test-model"}"#)
+            case .openAI, .claude:
+                (path, json) = ("/v1/models", #"{"data":[{"id":"test-model"}]}"#)
             case .grok:
-                (path, json) = ("/v1/language-models/test-model", #"{"id":"test-model","input_modalities":["text"],"output_modalities":["text"]}"#)
+                (path, json) = ("/v1/language-models", #"{"models":[{"id":"test-model","input_modalities":["text"],"output_modalities":["text"]}]}"#)
             case .gemini:
-                (path, json) = ("/v1beta/models/test-model", #"{"name":"models/test-model","supportedGenerationMethods":["generateContent"]}"#)
+                (path, json) = ("/v1beta/models", #"{"models":[{"name":"models/test-model","supportedGenerationMethods":["generateContent"]}]}"#)
             }
             #expect(request.url?.path == path)
             return (200, Data(json.utf8))
@@ -77,7 +78,7 @@ func verifiesModelWithTheProviderAndSendsOnlyPreparedText(_ provider: RemoteAIPr
         #expect(payload == ["story": input])
         return (200, Data(response.utf8))
     }
-    try await client.verify(model: "test-model")
+    #expect(try await client.availableModels() == ["test-model"])
     let result = try await DreamAssistance(client: client).run(prepared, model: "test-model")
     guard case let .reflection(content) = result else { Issue.record("Expected reflection"); return }
     #expect(content == "Synthetic reflection")
@@ -100,7 +101,7 @@ func rejectsUnsafeModelIdentifiersBeforeSending(_ model: String) async {
         Issue.record("A rejected request reached the transport")
         return (200, Data())
     }
-    await #expect(throws: RemoteAIError.model) { try await client.verify(model: model) }
+    await #expect(throws: RemoteAIError.model) { try await client.complete(model: model, instructions: "test", input: "test", structured: false) }
 }
 
 @Test func rejectsMalformedCredentialsBeforeSending() async {
@@ -108,7 +109,7 @@ func rejectsUnsafeModelIdentifiersBeforeSending(_ model: String) async {
         Issue.record("A rejected credential reached the transport")
         return (200, Data())
     }
-    await #expect(throws: RemoteAIError.credential) { try await client.verify(model: "test-model") }
+    await #expect(throws: RemoteAIError.credential) { try await client.availableModels() }
 }
 
 @Test(arguments: [(RemoteAIProvider.openAI, #"{"status":"incomplete","output":[]}"#),
@@ -175,4 +176,54 @@ func appliesRemoteCorrectionAndDecodesInterpretation(provider: RemoteAIProvider)
     await #expect(throws: CancellationError.self) {
         try await client.complete(model: "test-model", instructions: "test", input: "test", structured: false)
     }
+}
+
+@Test func listsTheGPTModelsReturnedByTheAccountInsteadOfUsingFixedNames() async throws {
+    let client = RemoteAIClient(provider: .openAI, key: "fixture-key", limits: .defaults) { request in
+        #expect(request.url?.absoluteString == "https://api.openai.com/v1/models")
+        #expect(request.httpMethod == "GET")
+        #expect(request.httpBody == nil)
+        return (200, Data(#"{"data":[{"id":"gpt-6-luna"},{"id":"gpt-6.1-terra"},{"id":"gpt-6.2-sol"},{"id":"gpt-6.3-astra"},{"id":"gpt-6.2-sol"},{"id":"gpt-image-2"},{"id":"gpt-realtime"},{"id":"ft:gpt-6-luna:org:synthetic-image:id"}]}"#.utf8))
+    }
+    #expect(try await client.availableModels() == ["ft:gpt-6-luna:org:synthetic-image:id", "gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.3-astra"])
+}
+
+@Test(arguments: [RemoteAIProvider.gemini, .claude])
+func followsCatalogPagesOnTheSameHost(provider: RemoteAIProvider) async throws {
+    let client = RemoteAIClient(provider: provider, key: "fixture-key", limits: .defaults) { request in
+        let url = try #require(request.url)
+        #expect(url.host == expectedHost(provider))
+        #expect(request.httpMethod == "GET")
+        #expect(request.httpBody == nil)
+        let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        let result: String
+        if provider == .gemini {
+            #expect(url.path == "/v1beta/models")
+            if components.queryItems == nil {
+                result = #"{"models":[{"name":"models/gemini-fixture","supportedGenerationMethods":["generateContent"]},{"name":"models/gemini-embedding","supportedGenerationMethods":["embedContent"]}],"nextPageToken":"a+b&c=/"}"#
+            } else {
+                #expect(components.queryItems == [URLQueryItem(name: "pageToken", value: "a+b&c=/")])
+                #expect(components.percentEncodedQuery?.contains("%2B") == true)
+                result = #"{"models":[{"name":"models/gemini-next","supportedGenerationMethods":["generateContent"]}]}"#
+            }
+        } else {
+            #expect(url.path == "/v1/models")
+            if components.queryItems == nil {
+                result = #"{"data":[{"id":"claude-fixture"},{"id":"claude-retired","lifecycle":"retired"}],"has_more":true,"last_id":"claude-retired"}"#
+            } else {
+                #expect(components.queryItems == [URLQueryItem(name: "after_id", value: "claude-retired")])
+                result = #"{"data":[{"id":"claude-next"}],"has_more":false}"#
+            }
+        }
+        return (200, Data(result.utf8))
+    }
+    let prefix = provider.rawValue
+    #expect(try await client.availableModels() == ["\(prefix)-fixture", "\(prefix)-next"])
+}
+
+@Test func rejectsACatalogThatRepeatsItsPageCursor() async {
+    let client = RemoteAIClient(provider: .gemini, key: "fixture-key", limits: .defaults) { _ in
+        (200, Data(#"{"models":[],"nextPageToken":"repeat"}"#.utf8))
+    }
+    await #expect(throws: RemoteAIError.invalidResponse) { try await client.availableModels() }
 }

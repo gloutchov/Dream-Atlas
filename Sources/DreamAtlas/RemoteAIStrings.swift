@@ -2,8 +2,8 @@ import DreamAtlasAI
 import DreamAtlasCore
 
 enum RemoteAIString {
-    case settings, enabled, model, modelHint, workspace, saveConfiguration, savedConfiguration
-    case key, keySaved, keyMissing, removeConfirmation, verify, verifyHelp, verifying, verified
+    case settings, enabled, model, chooseModel, chooseModelInSettings, workspace
+    case key, keySaved, keyMissing, removeConfirmation, verify, saveAndVerify, verifyHelp, verifying, verified, noModels
     case assistance, processing, consent, preview, send, running, interruption
     case issue(RemoteAIError)
 
@@ -13,16 +13,14 @@ enum RemoteAIString {
         case (.settings, .english): "Remote AI"
         case (.enabled, .italian): "Attiva l’AI remota"
         case (.enabled, .english): "Enable remote AI"
-        case (.model, .italian): "ID del modello"
-        case (.model, .english): "Model ID"
-        case (.modelHint, .italian): "Usa l’ID di un modello testuale dal catalogo del provider."
-        case (.modelHint, .english): "Use the ID of a text model from the provider’s catalog."
+        case (.model, .italian): "Modello remoto"
+        case (.model, .english): "Remote model"
+        case (.chooseModel, .italian): "Scegli un modello"
+        case (.chooseModel, .english): "Choose a model"
+        case (.chooseModelInSettings, .italian): "Carica i modelli e scegline uno in Impostazioni → AI remota."
+        case (.chooseModelInSettings, .english): "Load models and choose one in Settings → Remote AI."
         case (.workspace, .italian): "ID workspace Claude (facoltativo)"
         case (.workspace, .english): "Claude workspace ID (optional)"
-        case (.saveConfiguration, .italian): "Salva configurazione"
-        case (.saveConfiguration, .english): "Save configuration"
-        case (.savedConfiguration, .italian): "Configurazione salvata sul Mac."
-        case (.savedConfiguration, .english): "Configuration saved on this Mac."
         case (.key, .italian): "Chiave API"
         case (.key, .english): "API key"
         case (.keySaved, .italian): "Chiave presente nel Portachiavi."
@@ -31,14 +29,18 @@ enum RemoteAIString {
         case (.keyMissing, .english): "Enter a key to finish setup."
         case (.removeConfirmation, .italian): "Rimuovere la chiave di questo provider dal Portachiavi?"
         case (.removeConfirmation, .english): "Remove this provider’s key from Keychain?"
-        case (.verify, .italian): "Verifica accesso al modello"
-        case (.verify, .english): "Check model access"
-        case (.verifyHelp, .italian): "Invia la chiave e l’ID del modello al provider selezionato."
-        case (.verifyHelp, .english): "Send the API key and model ID to the selected provider."
-        case (.verifying, .italian): "Verifica dell’accesso…"
-        case (.verifying, .english): "Checking access…"
-        case (.verified, .italian): "Il provider ha confermato l’accesso al modello."
-        case (.verified, .english): "The provider confirmed access to the model."
+        case (.verify, .italian): "Verifica accesso e carica modelli"
+        case (.verify, .english): "Check access and load models"
+        case (.saveAndVerify, .italian): "Salva chiave e carica modelli"
+        case (.saveAndVerify, .english): "Save key and load models"
+        case (.verifyHelp, .italian): "Usa la chiave con il provider selezionato per caricare il catalogo dei modelli."
+        case (.verifyHelp, .english): "Use the key with the selected provider to load its model catalog."
+        case (.verifying, .italian): "Caricamento dei modelli…"
+        case (.verifying, .english): "Loading models…"
+        case (.verified, .italian): "Catalogo aggiornato. Scegli un modello dall’elenco."
+        case (.verified, .english): "Catalog refreshed. Choose a model from the list."
+        case (.noModels, .italian): "Il provider non ha restituito modelli testuali disponibili per questa chiave."
+        case (.noModels, .english): "The provider returned no available text models for this key."
         case (.assistance, .italian): "Assistenza AI"
         case (.assistance, .english): "AI assistance"
         case (.processing, .italian): "Elaborazione"

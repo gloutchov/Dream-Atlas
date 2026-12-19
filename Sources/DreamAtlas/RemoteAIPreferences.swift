@@ -5,6 +5,8 @@ import Observation
 
 @MainActor @Observable
 final class RemoteAIPreferences {
+    typealias ClientFactory = (Connection, String, LocalAILimits) -> RemoteAIClient
+
     struct KeyStore {
         var exists: (RemoteAIProvider) throws -> Bool
         var read: (RemoteAIProvider) throws -> String?
@@ -19,16 +21,23 @@ final class RemoteAIPreferences {
         }
     }
 
-    struct Selection: Equatable, Sendable {
+    struct Connection: Equatable, Sendable {
         let provider: RemoteAIProvider
-        let model: String
         let workspace: String?
         fileprivate let credentialsRevision: UUID
+    }
+
+    struct Selection: Equatable, Sendable {
+        fileprivate let connection: Connection
+        let model: String
+        var provider: RemoteAIProvider { connection.provider }
     }
 
     let limits: LocalAILimits
     private let defaults: UserDefaults
     private let keys: KeyStore
+    private let makeClient: ClientFactory
+    private var catalogs: [RemoteAIProvider: [String]] = [:]
     private var models: [RemoteAIProvider: String]
     private(set) var workspace: String?
     private var credentialsRevision = UUID()
@@ -39,10 +48,14 @@ final class RemoteAIPreferences {
         didSet { defaults.set(provider.rawValue, forKey: "remoteAI.provider") }
     }
 
-    init(limits: LocalAILimits, defaults: UserDefaults = .standard, keys: KeyStore = .keychain) {
+    init(limits: LocalAILimits, defaults: UserDefaults = .standard, keys: KeyStore = .keychain,
+         makeClient: @escaping ClientFactory = { connection, key, limits in
+             RemoteAIClient(provider: connection.provider, key: key, workspace: connection.workspace, limits: limits)
+         }) {
         self.limits = limits
         self.defaults = defaults
         self.keys = keys
+        self.makeClient = makeClient
         enabled = defaults.bool(forKey: "remoteAI.enabled")
         provider = defaults.string(forKey: "remoteAI.provider").flatMap(RemoteAIProvider.init(rawValue:)) ?? .openAI
         models = Dictionary(uniqueKeysWithValues: RemoteAIProvider.allCases.compactMap { provider in
@@ -54,25 +67,45 @@ final class RemoteAIPreferences {
         }
     }
 
-    var model: String? { models[provider] }
-
-    var configuredSelection: Selection? {
-        guard let model else { return nil }
-        return Selection(provider: provider, model: model, workspace: provider == .claude ? workspace : nil,
-                         credentialsRevision: credentialsRevision)
+    var model: String? {
+        get { models[provider] }
+        set {
+            guard newValue != model, newValue.map(provider.acceptsModelID) != false else { return }
+            models[provider] = newValue
+            defaults.set(newValue, forKey: Self.modelKey(for: provider))
+        }
     }
 
-    var activeSelection: Selection? { enabled ? configuredSelection : nil }
+    var availableModels: [String] { catalogs[provider] ?? model.map { [$0] } ?? [] }
 
-    func saveConfiguration(model: String, workspace: String) throws {
-        guard model.isEmpty || provider.acceptsModelID(model) else { throw RemoteAIError.model }
-        if provider == .claude {
-            guard workspace.isEmpty || RemoteAIProvider.acceptsIdentifier(workspace) else { throw RemoteAIError.workspace }
-            self.workspace = workspace.isEmpty ? nil : workspace
-            defaults.set(self.workspace, forKey: "remoteAI.claude.workspace")
-        }
-        models[provider] = model.isEmpty ? nil : model
-        defaults.set(models[provider], forKey: Self.modelKey(for: provider))
+    var connection: Connection {
+        Connection(provider: provider, workspace: provider == .claude ? workspace : nil,
+                   credentialsRevision: credentialsRevision)
+    }
+
+    var activeSelection: Selection? {
+        guard enabled, let model else { return nil }
+        return Selection(connection: connection, model: model)
+    }
+
+    func saveWorkspace(_ value: String) throws {
+        guard provider == .claude else { return }
+        guard value.isEmpty || RemoteAIProvider.acceptsIdentifier(value) else { throw RemoteAIError.workspace }
+        let updated = value.isEmpty ? nil : value
+        guard updated != workspace else { return }
+        workspace = updated
+        defaults.set(workspace, forKey: "remoteAI.claude.workspace")
+        invalidateCatalog()
+    }
+
+    func refreshCatalog(for expected: Connection) async throws -> [String] {
+        guard expected == connection else { throw CancellationError() }
+        let models = try await client(for: expected).availableModels()
+        try Task.checkCancellation()
+        guard expected == connection else { throw CancellationError() }
+        catalogs[provider] = models
+        if let model, !models.contains(model) { self.model = nil }
+        return models
     }
 
     func hasKey() throws -> Bool {
@@ -81,22 +114,31 @@ final class RemoteAIPreferences {
 
     func saveKey(_ key: String) throws {
         try keys.save(provider, key)
-        credentialsRevision = UUID()
+        invalidateCatalog()
     }
 
     func removeKey() throws {
         try keys.remove(provider)
-        credentialsRevision = UUID()
+        invalidateCatalog()
     }
 
-    func client(for selection: Selection, requiresOptIn: Bool) throws -> RemoteAIClient {
-        guard selection == (requiresOptIn ? activeSelection : configuredSelection) else { throw RemoteAIError.model }
+    func client(for selection: Selection) throws -> RemoteAIClient {
+        guard selection == activeSelection else { throw RemoteAIError.model }
+        return try client(for: selection.connection)
+    }
+
+    private func client(for connection: Connection) throws -> RemoteAIClient {
         let key: String?
-        do { key = try keys.read(selection.provider) }
+        do { key = try keys.read(connection.provider) }
         catch LocalAIError.credential { throw RemoteAIError.credential }
         catch { throw RemoteAIError.keychain }
         guard let key else { throw RemoteAIError.credential }
-        return RemoteAIClient(provider: selection.provider, key: key, workspace: selection.workspace, limits: limits)
+        return makeClient(connection, key, limits)
+    }
+
+    private func invalidateCatalog() {
+        catalogs[provider] = nil
+        credentialsRevision = UUID()
     }
 
     private static func modelKey(for provider: RemoteAIProvider) -> String { "remoteAI.\(provider.rawValue).model" }

@@ -5,14 +5,13 @@ import SwiftUI
 struct RemoteAISettingsView: View {
     private struct Probe: Equatable {
         let id = UUID()
-        let selection: RemoteAIPreferences.Selection
+        let connection: RemoteAIPreferences.Connection
     }
 
     let language: InterfaceLanguage
     @Environment(RemoteAIPreferences.self) private var preferences
     @State private var keyInput = ""
     @State private var keySaved = false
-    @State private var modelInput = ""
     @State private var workspaceInput = ""
     @State private var confirmingRemoval = false
     @State private var feedback: RemoteAIString?
@@ -29,8 +28,8 @@ struct RemoteAISettingsView: View {
             Section {
                 HStack {
                     SecureField(text(.key), text: $keyInput, prompt: Text(local(.keyPrompt)))
-                    Button(local(.saveKey)) { updateKey(removing: false) }
-                        .disabled(keyInput.isEmpty)
+                    Button(local(.saveKey)) { saveKey() }
+                        .disabled(enteredKey.isEmpty)
                     Button(local(.removeKey), role: .destructive) { confirmingRemoval = true }
                         .disabled(!keySaved)
                 }
@@ -38,15 +37,17 @@ struct RemoteAISettingsView: View {
             }
             .disabled(probe != nil)
             Section {
-                TextField(text(.model), text: $modelInput)
-                    .help(text(.modelHint))
                 if preferences.provider == .claude { TextField(text(.workspace), text: $workspaceInput) }
-                HStack {
-                    Button(text(.saveConfiguration), action: saveConfiguration)
-                    Button(text(.verify), action: check)
-                        .disabled(!keySaved || preferences.configuredSelection == nil || configurationEdited)
-                        .help(text(.verifyHelp))
+                Button(text(enteredKey.isEmpty ? .verify : .saveAndVerify), action: check)
+                    .disabled(!keySaved && enteredKey.isEmpty)
+                    .help(text(.verifyHelp))
+                Picker(text(.model), selection: $preferences.model) {
+                    Text(text(.chooseModel)).tag(nil as String?)
+                    ForEach(preferences.availableModels, id: \.self) { model in
+                        Text(verbatim: model).tag(Optional(model))
+                    }
                 }
+                .disabled(preferences.availableModels.isEmpty)
             }
             .disabled(probe != nil)
             if probe != nil { ProgressView(text(.verifying)) }
@@ -61,23 +62,20 @@ struct RemoteAISettingsView: View {
             probe = nil
         }
         .confirmationDialog(text(.removeConfirmation), isPresented: $confirmingRemoval, titleVisibility: .visible) {
-            Button(local(.removeKey), role: .destructive) { updateKey(removing: true) }
+            Button(local(.removeKey), role: .destructive, action: removeKey)
         }
         .task(id: probe) {
-            if let probe { await verify(probe) }
+            if let probe { await loadModels(probe) }
         }
     }
 
-    private var configurationEdited: Bool {
-        modelInput != (preferences.model ?? "")
-            || (preferences.provider == .claude && workspaceInput != (preferences.workspace ?? ""))
-    }
+    private var enteredKey: String { keyInput.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private func reset() {
         probe = nil
         feedback = nil
+        confirmingRemoval = false
         keyInput = ""
-        modelInput = preferences.model ?? ""
         workspaceInput = preferences.workspace ?? ""
         updateKeyStatus()
     }
@@ -87,44 +85,51 @@ struct RemoteAISettingsView: View {
         catch { keySaved = false; feedback = .issue(.keychain) }
     }
 
-    private func updateKey(removing: Bool) {
+    private func saveKey() {
         do {
-            if removing { try preferences.removeKey() }
-            else { try preferences.saveKey(keyInput.trimmingCharacters(in: .whitespacesAndNewlines)) }
-            keyInput = ""
+            try persistKey()
             feedback = nil
-            updateKeyStatus()
-        } catch LocalAIError.credential { feedback = .issue(.credential) }
-        catch { feedback = .issue(.keychain) }
+        } catch { feedback = .issue(keyIssue(error)) }
     }
 
-    private func saveConfiguration() {
+    private func persistKey() throws {
+        try preferences.saveKey(enteredKey)
+        keyInput = ""
+        keySaved = true
+    }
+
+    private func removeKey() {
         do {
-            try preferences.saveConfiguration(model: modelInput.trimmingCharacters(in: .whitespacesAndNewlines),
-                                              workspace: workspaceInput.trimmingCharacters(in: .whitespacesAndNewlines))
-            modelInput = preferences.model ?? ""
-            workspaceInput = preferences.workspace ?? ""
-            feedback = .savedConfiguration
-        } catch { feedback = .issue((error as? RemoteAIError) ?? .model) }
+            try preferences.removeKey()
+            keyInput = ""
+            keySaved = false
+            feedback = nil
+        } catch { feedback = .issue(keyIssue(error)) }
     }
 
     private func check() {
-        guard let selection = preferences.configuredSelection else { return }
-        feedback = nil
-        probe = Probe(selection: selection)
+        do {
+            try preferences.saveWorkspace(workspaceInput.trimmingCharacters(in: .whitespacesAndNewlines))
+            if !enteredKey.isEmpty { try persistKey() }
+            feedback = nil
+            probe = Probe(connection: preferences.connection)
+        } catch { feedback = .issue((error as? RemoteAIError) ?? keyIssue(error)) }
     }
 
-    private func verify(_ requested: Probe) async {
+    private func loadModels(_ requested: Probe) async {
         defer { if probe == requested { probe = nil } }
         do {
-            let client = try preferences.client(for: requested.selection, requiresOptIn: false)
-            try await client.verify(model: requested.selection.model)
+            let models = try await preferences.refreshCatalog(for: requested.connection)
             guard !Task.isCancelled, probe == requested else { return }
-            feedback = .verified
+            feedback = models.isEmpty ? .noModels : .verified
         } catch {
             guard !Task.isCancelled, probe == requested else { return }
             feedback = .issue((error as? RemoteAIError) ?? .unavailable)
         }
+    }
+
+    private func keyIssue(_ error: any Error) -> RemoteAIError {
+        (error as? LocalAIError) == .credential ? .credential : .keychain
     }
 
     private func text(_ key: RemoteAIString) -> String { key.text(language) }

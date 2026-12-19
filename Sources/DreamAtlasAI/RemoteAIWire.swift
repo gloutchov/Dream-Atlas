@@ -1,15 +1,12 @@
 import Foundation
 
 extension RemoteAIProvider {
-    func endpoint(model: String, generating: Bool) -> URL? {
+    func generationURL(model: String) -> URL? {
         let path: String
-        switch (self, generating) {
-        case (.openAI, true), (.grok, true): path = "/v1/responses"
-        case (.claude, true): path = "/v1/messages"
-        case (.gemini, true): path = "/v1beta/models/\(model):generateContent"
-        case (.gemini, false): path = "/v1beta/models/\(model)"
-        case (.grok, false): path = "/v1/language-models/\(model)"
-        default: path = "/v1/models/\(model)"
+        switch self {
+        case .openAI, .grok: path = "/v1/responses"
+        case .claude: path = "/v1/messages"
+        case .gemini: path = "/v1beta/models/\(model):generateContent"
         }
         return URL(string: "https://\(host)\(path)")
     }

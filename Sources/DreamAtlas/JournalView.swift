@@ -194,7 +194,7 @@ struct JournalView: View {
         .help(label)
     }
 
-    private var canUseAI: Bool { (localAI.enabled && localAI.model != nil) || remoteAI.activeSelection != nil }
+    private var canUseAI: Bool { (localAI.enabled && localAI.model != nil) || remoteAI.enabled }
 
     private func requestAI(_ action: DreamAssistanceAction) {
         guard canUseAI, let entry = journal.selectedEntry, !journal.isEditing else { return }

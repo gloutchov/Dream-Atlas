@@ -36,7 +36,9 @@ struct AIReviewSheet: View {
 
     @State private var remoteIssue: RemoteAIError?
 
-    private var route: Route { routeChoice ?? (preferences.enabled ? .local : .remote) }
+    private var route: Route {
+        routeChoice ?? (preferences.enabled && (preferences.model != nil || !remote.enabled) ? .local : .remote)
+    }
 
     var body: some View {
         let prepared = Result { try DreamAssistance.prepare(action, story: original, limits: preferences.limits, language: language) }
@@ -114,7 +116,7 @@ struct AIReviewSheet: View {
                     storyText(request.previewText)
                 }
             } else {
-                Text(remoteText(.issue(.model)))
+                Text(remoteText(.chooseModelInSettings))
             }
         } else {
             Text(text(scope == .selection ? .selectionConsent : .localConsent))
@@ -175,7 +177,7 @@ struct AIReviewSheet: View {
                 execution = Run(client: try preferences.client(port: preferences.port), request: request, model: model)
             case .remote:
                 guard let remoteSelection else { return }
-                let client = try remote.client(for: remoteSelection, requiresOptIn: true)
+                let client = try remote.client(for: remoteSelection)
                 execution = Run(client: client, request: request, model: remoteSelection.model, remoteSelection: remoteSelection)
             }
         } catch let error as RemoteAIError { remoteIssue = error }

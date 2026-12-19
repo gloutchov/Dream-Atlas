@@ -114,7 +114,7 @@ struct DreamEditor: View {
                 let selected = controller.selection
                 dialog = .link(selected.range, selected.style.link ?? "")
             },
-            proofreadSelection: (localAI.enabled && localAI.model != nil) || remoteAI.activeSelection != nil ? {
+            proofreadSelection: (localAI.enabled && localAI.model != nil) || remoteAI.enabled ? {
                 selectedExcerpt = controller.selectedExcerpt()
             } : nil
         )

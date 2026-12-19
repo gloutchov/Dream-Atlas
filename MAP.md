@@ -14,7 +14,7 @@ Dream-Atlas/
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
-|   |-- DreamAtlasAI/  # Provider locali e remoti, trasporti e flussi di assistenza
+|   |-- DreamAtlasAI/  # Provider locali e remoti, cataloghi modelli, trasporti e flussi di assistenza
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, link al sito principale, copie delle immagini ed esportazione atomica
 |   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
 |   |   |-- BlogWorkspace.swift   # File provvisori privati, limiti disco e pulizia
@@ -76,7 +76,7 @@ Dream-Atlas/
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   `-- LocalAI*.swift   # Settings, Keychain and result review
-|   |-- DreamAtlasAI/  # Local and remote providers, transports and assistance flows
+|   |-- DreamAtlasAI/  # Local and remote providers, model catalogs, transports and assistance flows
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, main website link, image derivatives and atomic export
 |   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG
 |   |   |-- BlogWorkspace.swift   # Private working files, free-space checks and cleanup

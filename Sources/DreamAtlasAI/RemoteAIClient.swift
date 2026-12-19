@@ -27,36 +27,37 @@ package struct RemoteAIClient: DreamAIClient {
         self.send = send
     }
 
-    package func verify(model: String) async throws {
-        let data = try await request(model: model, body: nil)
-        let metadata = try decode(RemoteAIModelMetadata.self, from: data)
-        if provider == .gemini {
-            guard metadata.name == "models/\(model)", metadata.supportedGenerationMethods?.contains("generateContent") == true
-            else { throw RemoteAIError.model }
-        } else {
-            guard let id = metadata.id, provider.acceptsModelID(id) else { throw RemoteAIError.invalidResponse }
-            if provider == .grok {
-                guard metadata.input_modalities?.contains("text") == true, metadata.output_modalities?.contains("text") == true
-                else { throw RemoteAIError.model }
-            }
+    package func availableModels() async throws -> [String] {
+        var cursor: String?
+        var visited = Set<String>()
+        var models = Set<String>()
+        for _ in 0..<20 {
+            guard let url = provider.catalogURL(cursor: cursor) else { throw RemoteAIError.invalidResponse }
+            let data = try await request(url, body: nil)
+            let page = try provider.catalogPage(from: data)
+            models.formUnion(page.models.filter(provider.acceptsModelID))
+            guard let next = page.cursor, !next.isEmpty else { return models.sorted() }
+            guard next.utf8.count <= 2048, visited.insert(next).inserted else { throw RemoteAIError.invalidResponse }
+            cursor = next
         }
+        throw RemoteAIError.invalidResponse
     }
 
     package func complete(model: String, instructions: String, input: String, structured: Bool) async throws -> String {
+        guard provider.acceptsModelID(model), let url = provider.generationURL(model: model) else { throw RemoteAIError.model }
         let body = try provider.generationBody(model: model, instructions: instructions, input: input,
                                                maxTokens: limits.outputTokens, structured: structured)
-        let data = try await request(model: model, body: body)
+        let data = try await request(url, body: body)
         return try provider.generatedText(from: data)
     }
 
-    private func request(model: String, body: Data?) async throws -> Data {
+    private func request(_ url: URL, body: Data?) async throws -> Data {
         try Task.checkCancellation()
-        guard provider.acceptsModelID(model) else { throw RemoteAIError.model }
+        guard url.scheme == "https", url.host == provider.host else { throw RemoteAIError.unavailable }
         guard LocalAIClient.validCredential(key) else { throw RemoteAIError.credential }
         if let workspace {
             guard provider == .claude, RemoteAIProvider.acceptsIdentifier(workspace) else { throw RemoteAIError.workspace }
         }
-        guard let url = provider.endpoint(model: model, generating: body != nil) else { throw RemoteAIError.model }
         let timeout = body == nil ? limits.probeSeconds : limits.generationSeconds
         var request = URLRequest(url: url, timeoutInterval: Double(timeout))
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -96,14 +97,6 @@ package struct RemoteAIClient: DreamAIClient {
         default: throw RemoteAIError.unavailable
         }
     }
-}
-
-private struct RemoteAIModelMetadata: Decodable {
-    let id: String?
-    let name: String?
-    let supportedGenerationMethods: [String]?
-    let input_modalities: [String]?
-    let output_modalities: [String]?
 }
 
 func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
