@@ -16,11 +16,12 @@ struct JournalView: View {
     let journal: JournalSession
     let language: InterfaceLanguage
     @Environment(LocalAIPreferences.self) private var localAI
+    @Environment(RemoteAIPreferences.self) private var remoteAI
     @State private var pane: Pane = .journal
     @State private var interpretationID: UUID?
     @State private var interpretationDreamFilter: UUID?
     @State private var interpretationQuery = ""
-    @State private var aiRequest: LocalAIReviewRequest?
+    @State private var aiRequest: AIReviewRequest?
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var pendingAction: Action?
@@ -107,7 +108,7 @@ struct JournalView: View {
                         Button(StoryString.cancelEditing.text(in: language)) { request(.cancelEditing) }
                         Button(text(.save), action: journal.save).disabled(!journal.hasUnsavedChanges)
                     } else {
-                        if localAI.enabled { aiMenu }
+                        if localAI.enabled || remoteAI.enabled { aiMenu }
                         Menu {
                             Button(StoryString.exportPDF.text(in: language), action: exportPDF)
                             Button(StoryString.printPost.text(in: language), action: printPost)
@@ -135,7 +136,7 @@ struct JournalView: View {
             }
         }
         .sheet(item: $aiRequest) { request in
-            LocalAIReviewSheet(original: request.entry.dream.story, action: request.action,
+            AIReviewSheet(original: request.entry.dream.story, action: request.action,
                               scope: .savedStory, language: language, saveInterpretation: { content in
                 let saved = try journal.saveInterpretation(content, for: request.entry)
                 showInterpretation(saved, filterToDream: true)
@@ -180,21 +181,24 @@ struct JournalView: View {
     }
 
     private var aiMenu: some View {
-        Menu {
+        let label = remoteAI.enabled ? RemoteAIString.assistance.text(language) : localAI.provider.name
+        return Menu {
             Button(LocalAIString.proofread.text(language)) { requestAI(.correction) }
             Button(LocalAIString.reflect.text(language)) { requestAI(.reflection) }
             Button(InterpretationString.generate.text(language)) { requestAI(.interpretation) }
                 .disabled(journal.interpretationLoadFailed)
         } label: {
-            Label(localAI.provider.name, systemImage: "cpu")
+            Label(label, systemImage: "cpu")
         }
-        .disabled(localAI.model == nil)
-        .help(localAI.provider.name)
+        .disabled(!canUseAI)
+        .help(label)
     }
 
+    private var canUseAI: Bool { (localAI.enabled && localAI.model != nil) || remoteAI.activeSelection != nil }
+
     private func requestAI(_ action: DreamAssistanceAction) {
-        guard localAI.enabled, localAI.model != nil, let entry = journal.selectedEntry, !journal.isEditing else { return }
-        aiRequest = LocalAIReviewRequest(entry: entry, action: action)
+        guard canUseAI, let entry = journal.selectedEntry, !journal.isEditing else { return }
+        aiRequest = AIReviewRequest(entry: entry, action: action)
     }
 
     private var windowTitle: some View {

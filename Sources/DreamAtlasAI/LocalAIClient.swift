@@ -9,13 +9,16 @@ package enum LocalAIError: Error, Equatable {
 
 package protocol DreamAIClient: Sendable {
     var limits: LocalAILimits { get }
-    func localModels() async throws -> [String]
     func complete(model: String, instructions: String, input: String, structured: Bool) async throws -> String
+}
+
+package protocol LocalAIModelClient: DreamAIClient {
+    func localModels() async throws -> [String]
 }
 
 package enum LocalAIClient {
     package static func make(provider: LocalAIProvider, port: Int, limits: LocalAILimits,
-                             credential: String?) -> any DreamAIClient {
+                             credential: String?) -> any LocalAIModelClient {
         switch provider {
         case .ollama: OllamaClient(port: port, limits: limits)
         case .lmStudio, .unsloth, .colibri, .strata:

@@ -3,15 +3,29 @@ import DreamAtlasCore
 import Foundation
 import Security
 
-struct LocalAICredentials {
-    let provider: LocalAIProvider
-    let port: Int
+struct AICredentials {
+    enum Slot {
+        case local(LocalAIProvider, port: Int)
+        case remote(RemoteAIProvider)
+    }
+
+    let slot: Slot
 
     private var query: [String: Any] {
         let bundleID = Bundle.main.bundleIdentifier ?? "org.dreamatlas.app"
+        let service: String
+        let account: String
+        switch slot {
+        case let .local(provider, port):
+            service = bundleID + ".local-ai"
+            account = "\(provider.rawValue):\(port)"
+        case let .remote(provider):
+            service = bundleID + ".remote-ai"
+            account = provider.rawValue
+        }
         return [kSecClass as String: kSecClassGenericPassword,
-                kSecAttrService as String: bundleID + ".local-ai",
-                kSecAttrAccount as String: "\(provider.rawValue):\(port)",
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: account,
                 kSecAttrSynchronizable as String: false]
     }
 

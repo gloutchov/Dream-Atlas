@@ -91,9 +91,9 @@ struct LocalAISettingsView: View {
         return port
     }
 
-    private var currentCredentials: LocalAICredentials? {
+    private var currentCredentials: AICredentials? {
         guard preferences.provider.supportsCredentials, let enteredPort else { return nil }
-        return LocalAICredentials(provider: preferences.provider, port: enteredPort)
+        return AICredentials(slot: .local(preferences.provider, port: enteredPort))
     }
 
     private func reset() {

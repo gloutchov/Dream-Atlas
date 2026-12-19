@@ -14,36 +14,55 @@ package struct DreamAssistance: Sendable {
 
     package init(client: any DreamAIClient) { self.client = client }
 
+    package struct Request: Sendable {
+        fileprivate let action: DreamAssistanceAction
+        fileprivate let story: StoryDocument
+        fileprivate let fragments: [Fragment]
+        fileprivate let instructions: String
+        fileprivate let input: String
+        package let previewText: String
+    }
+
     package func run(_ action: DreamAssistanceAction, story: StoryDocument, model: String,
                      language: InterfaceLanguage) async throws -> DreamAssistanceResult {
+        try await run(Self.prepare(action, story: story, limits: client.limits, language: language), model: model)
+    }
+
+    package static func prepare(_ action: DreamAssistanceAction, story: StoryDocument, limits: LocalAILimits,
+                                language: InterfaceLanguage) throws -> Request {
         let text = story.plainText
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw LocalAIError.emptyStory }
-        guard text.utf8.count <= client.limits.storyBytes else { throw LocalAIError.storyTooLong }
-        switch action {
-        case .correction:
+        guard text.utf8.count <= limits.storyBytes else { throw LocalAIError.storyTooLong }
+        if action == .correction {
             let fragments = story.runs.enumerated().compactMap { index, run -> Fragment? in
                 guard case let .text(text, style) = run, text.contains(where: { !$0.isWhitespace }) else { return nil }
                 return Fragment(index: index, text: text, style: style)
             }
-            guard fragments.count <= client.limits.fragmentCount else { throw LocalAIError.storyTooLong }
-            let input = try JSONEncoder().encode(Corrections(fragments: fragments.map(\.text)))
-            let prompt = language == .italian ? Self.italianCorrectionPrompt : Self.englishCorrectionPrompt
-            let output = try await client.complete(model: model, instructions: prompt,
-                                                   input: String(decoding: input, as: UTF8.self), structured: true)
+            guard fragments.count <= limits.fragmentCount else { throw LocalAIError.storyTooLong }
+            let excerpts = fragments.map(\.text)
+            let input = try JSONEncoder().encode(Corrections(fragments: excerpts))
+            return Request(action: action, story: story, fragments: fragments,
+                           instructions: language == .italian ? italianCorrectionPrompt : englishCorrectionPrompt,
+                           input: String(decoding: input, as: UTF8.self), previewText: excerpts.joined(separator: "\n"))
+        }
+        let input = try JSONEncoder().encode(Reflection(story: text))
+        let responseLanguage = language == .italian ? "Italian" : "English"
+        let prompt = action == .interpretation ? interpretationPrompt : reflectionPrompt
+        return Request(action: action, story: story, fragments: [], instructions: prompt + " " + responseLanguage + ".",
+                       input: String(decoding: input, as: UTF8.self), previewText: text)
+    }
+
+    package func run(_ request: Request, model: String) async throws -> DreamAssistanceResult {
+        let output = try await client.complete(model: model, instructions: request.instructions, input: request.input,
+                                               structured: request.action == .correction)
+        switch request.action {
+        case .correction:
             guard let corrections = try? JSONDecoder().decode(Corrections.self, from: Data(output.utf8)),
-                  corrections.fragments.count == fragments.count else { throw LocalAIError.invalidResponse }
-            return .correction(try corrected(story, fragments: fragments, corrections: corrections.fragments))
+                  corrections.fragments.count == request.fragments.count else { throw LocalAIError.invalidResponse }
+            return .correction(try corrected(request.story, fragments: request.fragments, corrections: corrections.fragments))
         case .reflection:
-            let input = try JSONEncoder().encode(Reflection(story: text))
-            let responseLanguage = language == .italian ? "Italian" : "English"
-            let output = try await client.complete(model: model, instructions: Self.reflectionPrompt + " " + responseLanguage + ".",
-                                                   input: String(decoding: input, as: UTF8.self), structured: false)
             return .reflection(output.trimmingCharacters(in: .whitespacesAndNewlines))
         case .interpretation:
-            let input = try JSONEncoder().encode(Reflection(story: text))
-            let responseLanguage = language == .italian ? "Italian" : "English"
-            let output = try await client.complete(model: model, instructions: Self.interpretationPrompt + " " + responseLanguage + ".",
-                                                   input: String(decoding: input, as: UTF8.self), structured: false)
             return .interpretation(try interpret(output))
         }
     }
@@ -82,7 +101,7 @@ package struct DreamAssistance: Sendable {
         return revised
     }
 
-    private struct Fragment {
+    fileprivate struct Fragment: Sendable {
         let index: Int
         let text: String
         let style: StoryStyle

@@ -1,7 +1,7 @@
 import DreamAtlasCore
 import Foundation
 
-package struct OllamaClient: DreamAIClient {
+package struct OllamaClient: LocalAIModelClient {
     private let http: LocalAIHTTP
     package var limits: LocalAILimits { http.limits }
 

@@ -53,9 +53,9 @@ final class LocalAIPreferences {
         defaults.set(value, forKey: Self.portKey(for: provider))
     }
 
-    func client(port: Int) throws -> any DreamAIClient {
+    func client(port: Int) throws -> any LocalAIModelClient {
         guard LocalAILimits.validPort(port) else { throw LocalAIError.unavailable }
-        let credential = provider.supportsCredentials ? try LocalAICredentials(provider: provider, port: port).read() : nil
+        let credential = provider.supportsCredentials ? try AICredentials(slot: .local(provider, port: port)).read() : nil
         return LocalAIClient.make(provider: provider, port: port, limits: limits, credential: credential)
     }
 
