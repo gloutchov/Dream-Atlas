@@ -126,6 +126,41 @@ import Testing
     #expect(try Data(contentsOf: exported.appendingPathComponent(BlogSite.archivePath)) == archiveFile.read())
 }
 
+@MainActor @Test(arguments: [
+    (InterfaceLanguage.italian, "Vai al sito principale"),
+    (InterfaceLanguage.english, "Go to the main website"),
+])
+func previewsAndExportsTheMainWebsiteLinkOnEveryPage(language: InterfaceLanguage, label: String) async throws {
+    let entry = DreamEntry(id: UUID(), dream: DreamDraft(title: "Synthetic story"), revision: 1)
+    let store = BlogTestStore([entry])
+    let composer = BlogComposer(journal: try JournalSession(store: store, limits: .defaults))
+    composer.select(true, dreamID: entry.id)
+    composer.generate(title: "Review", language: language, siteURL: "file:///tmp/site")
+    try await waitForGeneration(composer)
+    #expect(composer.issue == .invalidSiteURL)
+    #expect(composer.site == nil)
+
+    composer.generate(title: "Review", language: language, siteURL: " https://example.test/site?a=1&b=2 ",
+                      archive: [BlogArchiveEntry(year: 2024, title: "Synthetic archive title")])
+    try await waitForGeneration(composer)
+    let site = try #require(composer.site)
+    let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
+    defer { try? FileManager.default.removeItem(at: parent) }
+    let exported = try BlogExporter.write(site, inside: parent)
+
+    for path in [BlogSite.homePath, "posts/synthetic-story.html", BlogSite.archivePath] {
+        let url = try #require(URL(string: "\(BlogSite.previewScheme)://\(BlogSite.previewHost)/\(path)"))
+        let file = try #require(site.previewFile(at: url))
+        let html = try file.read()
+        let text = String(decoding: html, as: UTF8.self)
+        #expect(text.contains("class=\"site-link\" href=\"https://example.test/site?a=1&amp;b=2\" rel=\"noreferrer\" aria-label=\"\(label)\""))
+        #expect(text.contains("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\""))
+        #expect(text.contains("<meta name=\"referrer\" content=\"no-referrer\">"))
+        #expect(try Data(contentsOf: exported.appendingPathComponent(path)) == html)
+    }
+}
+
 @MainActor @Test func reportsUnreadableImagesAndAllowsRetryWithoutClearingSelections() async throws {
     let image = DreamImage(data: Data(repeating: 0, count: 21))
     let illustrated = DreamEntry(id: UUID(), dream: DreamDraft(title: "Illustrated", images: [image]), revision: 1)

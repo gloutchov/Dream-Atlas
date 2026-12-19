@@ -2,7 +2,7 @@ import DreamAtlasCore
 import Foundation
 
 package enum BlogError: Error, Equatable {
-    case noPosts, invalidTitle, invalidImage, invalidPath, insufficientSpace, workspaceFailed, exportFailed
+    case noPosts, invalidTitle, invalidSiteURL, invalidImage, invalidPath, insufficientSpace, workspaceFailed, exportFailed
 }
 
 package struct BlogArchiveEntry: Equatable, Sendable {

@@ -15,9 +15,11 @@ package struct BlogRenderer {
     private var posts: [BlogPublicationPost] = []
 
     package init(title: String, language: InterfaceLanguage, limits: BlogLimits,
+                 siteURL: String = "",
                  workspaceParent: URL = FileManager.default.temporaryDirectory) throws {
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty, title.count <= Self.titleLimit else { throw BlogError.invalidTitle }
+        let siteURL = try Self.validatedSiteURL(siteURL)
 
         self.limits = limits
         workspace = try BlogWorkspace(parent: workspaceParent, diskReserveBytes: limits.diskReserveBytes)
@@ -35,9 +37,18 @@ package struct BlogRenderer {
         } else {
             logoPath = nil
         }
-        html = BlogHTML(title: title, language: language, stylePath: stylePath, logoPath: logoPath)
+        html = BlogHTML(title: title, language: language, stylePath: stylePath, logoPath: logoPath, siteURL: siteURL)
         home = try workspace.openHome()
         try home.append(html.homeStart())
+    }
+
+    private static func validatedSiteURL(_ value: String) throws -> URL? {
+        let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        guard let url = StoryWebLink.url(text), url.scheme?.lowercased() == "https" else {
+            throw BlogError.invalidSiteURL
+        }
+        return url
     }
 
     // The caller supplies saved posts in newest-first order and releases each one after processing.

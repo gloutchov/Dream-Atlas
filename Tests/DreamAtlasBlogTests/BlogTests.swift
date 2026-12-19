@@ -42,6 +42,7 @@ import UniformTypeIdentifiers
 
     let home = try html(site, at: "index.html")
     let post = try html(site, at: "posts/citta-luna.html")
+    #expect(!home.contains("class=\"site-link\"") && !post.contains("class=\"site-link\""))
     #expect(home.contains("<link rel=\"icon\" type=\"image/png\" href=\"\(logoPath)\">"))
     #expect(post.contains("<link rel=\"icon\" type=\"image/png\" href=\"../\(logoPath)\">"))
     let logo = try #require(site.files[logoPath])
@@ -71,6 +72,14 @@ import UniformTypeIdentifiers
     let figure = try #require(post.range(of: "<figure>"))
     let after = try #require(post.range(of: "After"))
     #expect(before.upperBound < figure.lowerBound && figure.upperBound < after.lowerBound)
+}
+
+@Test(arguments: ["http://example.test/", "file:///tmp/site", "javascript:alert(1)",
+                  "https://user:password@example.test/", "https:///page", "https://example.test/some path"])
+func rejectsInvalidMainWebsiteURLs(_ address: String) {
+    #expect(throws: BlogError.invalidSiteURL) {
+        try BlogRenderer(title: "Review", language: .english, limits: .defaults, siteURL: address)
+    }
 }
 
 @Test func displaysRecognizedHashtagsAsWordsInPreviewAndExport() throws {

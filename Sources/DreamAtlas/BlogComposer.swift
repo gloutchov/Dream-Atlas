@@ -46,7 +46,7 @@ final class BlogComposer {
         issue = nil
     }
 
-    func generate(title: String, language: InterfaceLanguage, archive: [BlogArchiveEntry] = []) {
+    func generate(title: String, language: InterfaceLanguage, siteURL: String = "", archive: [BlogArchiveEntry] = []) {
         guard busy == nil else { return }
         invalidate()
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -63,7 +63,7 @@ final class BlogComposer {
         busy = .generating(0, ordered.count)
         perform(fallback: .loadFailed) {
             let site = try await Self.background {
-                var renderer = try BlogRenderer(title: title, language: language, limits: limits)
+                var renderer = try BlogRenderer(title: title, language: language, limits: limits, siteURL: siteURL)
                 for (index, id) in ordered.enumerated() {
                     try Task.checkCancellation()
                     let entry = try await journal.savedEntry(id: id)

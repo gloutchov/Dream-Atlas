@@ -10,7 +10,8 @@ struct BlogSheet: View {
     @Environment(PagesPreferences.self) private var pagesPreferences
     @Environment(\.dismiss) private var dismiss
     @Environment(BlogPublicationHistory.self) private var history
-    @AppStorage(BlogTitlePreference.key) private var blogTitle = ""
+    @AppStorage(BlogPreference.titleKey) private var blogTitle = ""
+    @AppStorage(BlogPreference.siteURLKey) private var siteURL = ""
     @State private var composer: BlogComposer
     @State private var homeRequest = 0
     @State private var editionToPublish: EditionToPublish?
@@ -51,8 +52,8 @@ struct BlogSheet: View {
                 }
                 .frame(maxWidth: 360)
                 Button(text(.preview)) {
-                    composer.generate(title: BlogTitlePreference.resolved(blogTitle, language: language),
-                                      language: language, archive: includeArchive ? archivedEntries : [])
+                    composer.generate(title: BlogPreference.resolvedTitle(blogTitle, language: language),
+                                      language: language, siteURL: siteURL, archive: includeArchive ? archivedEntries : [])
                 }
                     .disabled(!composer.hasSelection || composer.busy != nil || checkHistory != nil)
             }
@@ -106,6 +107,10 @@ struct BlogSheet: View {
             if let destination = checkHistory { await refreshHistory(destination) }
         }
         .onChange(of: blogTitle) { _, _ in
+            composer.cancel()
+            composer.invalidate()
+        }
+        .onChange(of: siteURL) { _, _ in
             composer.cancel()
             composer.invalidate()
         }

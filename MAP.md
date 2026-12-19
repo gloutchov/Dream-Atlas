@@ -15,7 +15,7 @@ Dream-Atlas/
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
 |   |-- DreamAtlasAI/        # Trasporto loopback, catalogo nativo Strata e altri provider locali, correzione e spunti
-|   |-- DreamAtlasBlog/      # Resa HTML/CSS, copie delle immagini ed esportazione atomica
+|   |-- DreamAtlasBlog/      # Resa HTML/CSS, link al sito principale, copie delle immagini ed esportazione atomica
 |   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
 |   |   |-- BlogWorkspace.swift   # File provvisori privati, limiti disco e pulizia
 |   |   `-- BlogStoryText.swift # Resa degli hashtag del racconto senza il prefisso
@@ -28,7 +28,7 @@ Dream-Atlas/
 |-- Tests/
 |   |-- DreamAtlasTests/     # Selezione, anteprima, export e verifica di capacità del blog
 |   |-- DreamAtlasAITests/   # Cataloghi simulati, limiti, credenziali e protezione dei dati del diario
-|   |-- DreamAtlasBlogTests/ # Selezione, conteggio dei racconti, resa degli hashtag, HTML, metadati ed export
+|   |-- DreamAtlasBlogTests/ # Selezione, conteggio, hashtag, HTML, validazione link, metadati ed export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
@@ -77,7 +77,7 @@ Dream-Atlas/
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   `-- LocalAI*.swift   # Settings, Keychain and result review
 |   |-- DreamAtlasAI/        # Loopback transport, native Strata catalog and other local providers, proofreading and reflections
-|   |-- DreamAtlasBlog/      # HTML/CSS rendering, image derivatives and atomic export
+|   |-- DreamAtlasBlog/      # HTML/CSS rendering, main website link, image derivatives and atomic export
 |   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG
 |   |   |-- BlogWorkspace.swift   # Private working files, free-space checks and cleanup
 |   |   `-- BlogStoryText.swift # Blog rendering of story hashtags without the prefix
@@ -90,7 +90,7 @@ Dream-Atlas/
 |-- Tests/
 |   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks
 |   |-- DreamAtlasAITests/   # Mocked catalogs, bounds, credentials and journal data protection
-|   |-- DreamAtlasBlogTests/ # Selection, story counts, hashtag rendering, HTML, metadata and export
+|   |-- DreamAtlasBlogTests/ # Selection, story counts, hashtags, HTML, link validation, metadata and export
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import

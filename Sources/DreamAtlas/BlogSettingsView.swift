@@ -2,10 +2,11 @@ import DreamAtlasBlog
 import DreamAtlasCore
 import SwiftUI
 
-enum BlogTitlePreference {
-    static let key = "blog.title"
+enum BlogPreference {
+    static let titleKey = "blog.title"
+    static let siteURLKey = "blog.siteURL"
 
-    static func resolved(_ value: String, language: InterfaceLanguage) -> String {
+    static func resolvedTitle(_ value: String, language: InterfaceLanguage) -> String {
         let title = value.trimmingCharacters(in: .whitespacesAndNewlines)
         return title.isEmpty ? BlogString.defaultSiteTitle.text(in: language) : title
     }
@@ -24,11 +25,14 @@ struct BlogTitleField: View {
 
 struct BlogSettingsView: View {
     let language: InterfaceLanguage
-    @AppStorage(BlogTitlePreference.key) private var title = ""
+    @AppStorage(BlogPreference.titleKey) private var title = ""
+    @AppStorage(BlogPreference.siteURLKey) private var siteURL = ""
 
     var body: some View {
         Form {
             BlogTitleField(title: $title, language: language)
+            TextField(BlogString.siteURL.text(in: language), text: $siteURL,
+                      prompt: Text("https://example.com"))
         }
         .formStyle(.grouped)
     }

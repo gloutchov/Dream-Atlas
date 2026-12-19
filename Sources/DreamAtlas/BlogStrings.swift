@@ -3,16 +3,17 @@ import DreamAtlasCore
 import DreamAtlasPages
 
 enum BlogString: Equatable {
-    case blog, siteTitle, defaultSiteTitle, savedDreams, noDreams, selectionHelp, selectAll, preview, home, export, choose, destination
+    case blog, siteTitle, defaultSiteTitle, siteURL, savedDreams, noDreams, selectionHelp, selectAll, preview, home, export, choose, destination
     case close, stop, previewPrompt, loadingPreview, previewFailed, previewRetry, generating(Int, Int), exporting, saved, reveal, loadFailed
     case archive, archiveCount(Int)
     case refreshHistory, historyFailed, historyWaiting
-    case invalidTitle, noPosts, insufficientSpace, workspaceFailed, invalidImage, exportFailed, pagesLimit(PagesSizeLimit)
+    case invalidTitle, invalidSiteURL, noPosts, insufficientSpace, workspaceFailed, invalidImage, exportFailed, pagesLimit(PagesSizeLimit)
 
     init(error: BlogError) {
         switch error {
         case .noPosts: self = .noPosts
         case .invalidTitle: self = .invalidTitle
+        case .invalidSiteURL: self = .invalidSiteURL
         case .insufficientSpace: self = .insufficientSpace
         case .workspaceFailed: self = .workspaceFailed
         case .invalidImage: self = .invalidImage
@@ -27,6 +28,8 @@ enum BlogString: Equatable {
         case (.siteTitle, .english): "Site title"
         case (.defaultSiteTitle, .italian): "Titolo del Blog"
         case (.defaultSiteTitle, .english): "Blog Title"
+        case (.siteURL, .italian): "Indirizzo del sito principale"
+        case (.siteURL, .english): "Main website URL"
         case (.savedDreams, .italian): "Sogni salvati"
         case (.savedDreams, .english): "Saved dreams"
         case (.noDreams, .italian): "Salva un sogno per aggiungerlo al blog."
@@ -79,6 +82,8 @@ enum BlogString: Equatable {
         case (.loadFailed, .english): "A selected dream could not be read. Try again."
         case (.invalidTitle, .italian): "Inserisci un titolo di massimo \(BlogRenderer.titleLimit) caratteri."
         case (.invalidTitle, .english): "Enter a title of up to \(BlogRenderer.titleLimit) characters."
+        case (.invalidSiteURL, .italian): "Correggi l’indirizzo HTTPS in Impostazioni → Blog."
+        case (.invalidSiteURL, .english): "Correct the HTTPS address in Settings → Blog."
         case (.noPosts, .italian): "Seleziona almeno un sogno salvato."
         case (.noPosts, .english): "Select at least one saved dream."
         case (.insufficientSpace, .italian): "Spazio su disco insufficiente. Libera spazio o riduci la selezione."

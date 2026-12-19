@@ -6,6 +6,7 @@ struct BlogHTML {
     let language: InterfaceLanguage
     let stylePath: String
     let logoPath: String?
+    let siteURL: URL?
 
     private var italian: Bool { language == .italian }
 
@@ -16,6 +17,7 @@ struct BlogHTML {
           <header class="masthead">
             \(logo)
             <h1>\(escape(title))</h1>
+            \(siteLink)
           </header>
         """
     }
@@ -43,8 +45,9 @@ struct BlogHTML {
         }.joined(separator: "\n")
         return page(title: "\(archiveTitle) · \(title)", root: "", body: """
         <main class="shell article-shell">
-          <nav aria-label="\(italian ? "Navigazione" : "Navigation")">
+          <nav class="page-nav" aria-label="\(italian ? "Navigazione" : "Navigation")">
             <a class="back" href="index.html">\(italian ? "Pagina iniziale" : "Home page")</a>
+            \(siteLink)
           </nav>
           <h1>\(archiveTitle)</h1>
           <p>\(italian ? "Racconti pubblicati in passato e assenti da questa edizione." : "Previously published stories absent from this edition.")</p>
@@ -81,8 +84,9 @@ struct BlogHTML {
         let content = renderer.render(story, pictures: pictures)
         return page(title: "\(post.title) · \(title)", root: "../", body: """
         <main class="shell article-shell">
-          <nav aria-label="\(italian ? "Navigazione" : "Navigation")">
+          <nav class="page-nav" aria-label="\(italian ? "Navigazione" : "Navigation")">
             <a class="back" href="../index.html">\(italian ? "Tutti i racconti" : "All stories")</a>
+            \(siteLink)
           </nav>
           <article>
             <header class="article-header">
@@ -93,6 +97,18 @@ struct BlogHTML {
           </article>
         </main>
         """)
+    }
+
+    private var siteLink: String {
+        guard let siteURL else { return "" }
+        let label = italian ? "Vai al sito principale" : "Go to the main website"
+        return """
+        <a class="site-link" href="\(escape(siteURL.absoluteString))" rel="noreferrer" aria-label="\(label)" title="\(label)">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 11 12 3.5 21 11 M5.5 9.5V20h13V9.5 M9.5 20v-6h5v6"/>
+          </svg>
+        </a>
+        """
     }
 
     private func date(_ date: Date) -> String {
