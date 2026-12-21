@@ -88,13 +88,16 @@ enum JournalSchemaV3: VersionedSchema {
 }
 
 enum JournalMigration: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [JournalSchemaV1.self, JournalSchemaV2.self, JournalSchemaV3.self, JournalSchemaV4.self] }
+    static var schemas: [any VersionedSchema.Type] {
+        [JournalSchemaV1.self, JournalSchemaV2.self, JournalSchemaV3.self, JournalSchemaV4.self, JournalSchemaV5.self]
+    }
 
     static var stages: [MigrationStage] {
         [
             .lightweight(fromVersion: JournalSchemaV1.self, toVersion: JournalSchemaV2.self),
             .lightweight(fromVersion: JournalSchemaV2.self, toVersion: JournalSchemaV3.self),
-            .lightweight(fromVersion: JournalSchemaV3.self, toVersion: JournalSchemaV4.self)
+            .lightweight(fromVersion: JournalSchemaV3.self, toVersion: JournalSchemaV4.self),
+            .lightweight(fromVersion: JournalSchemaV4.self, toVersion: JournalSchemaV5.self)
         ]
     }
 }

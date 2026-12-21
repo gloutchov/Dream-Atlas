@@ -4,15 +4,18 @@ public struct DreamEntry: Equatable, Identifiable, Sendable {
     public let id: UUID
     public let dream: DreamDraft
     public let revision: Int
+    public let isArchived: Bool
 
-    public init(id: UUID, dream: DreamDraft, revision: Int) {
+    public init(id: UUID, dream: DreamDraft, revision: Int, isArchived: Bool = false) {
         self.id = id
         self.dream = dream
         self.revision = revision
+        self.isArchived = isArchived
     }
 
     public var summary: DreamSummary {
-        DreamSummary(id: id, title: dream.title, date: dream.date, body: dream.body, tagEdits: dream.tagEdits)
+        DreamSummary(id: id, title: dream.title, date: dream.date, body: dream.body, tagEdits: dream.tagEdits,
+                     isArchived: isArchived)
     }
 }
 
@@ -21,18 +24,20 @@ public struct DreamSummary: Identifiable, Sendable {
     public let title: String
     public let date: Date
     public let tags: Set<String>
+    public let isArchived: Bool
     private let body: String
 
-    public init(id: UUID, title: String, date: Date, body: String, tagEdits: DreamTagEdits) {
-        self.init(id: id, title: title, date: date, body: body, tags: tagEdits.tags(in: body))
+    public init(id: UUID, title: String, date: Date, body: String, tagEdits: DreamTagEdits, isArchived: Bool = false) {
+        self.init(id: id, title: title, date: date, body: body, tags: tagEdits.tags(in: body), isArchived: isArchived)
     }
 
-    package init(id: UUID, title: String, date: Date, body: String, tags: Set<String>) {
+    package init(id: UUID, title: String, date: Date, body: String, tags: Set<String>, isArchived: Bool = false) {
         self.id = id
         self.title = title
         self.date = date
         self.body = body
         self.tags = tags
+        self.isArchived = isArchived
     }
 
     public func matches(_ query: String, locale: Locale) -> Bool {

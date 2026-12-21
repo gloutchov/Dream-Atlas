@@ -1,7 +1,8 @@
 import DreamAtlasCore
 
 enum InterpretationString {
-    case archive, all, generate, save, openDream, choose, empty, loadFailed, linked(Int), deleteWarning
+    case archive, all, generate, save, openDream, choose, empty(archived: Bool), loadFailed, linked(Int), deleteWarning
+    case delete, deleteTitle, deleteMessage
     case search, map, openInterpretation, filterRelated, noSharedTags, center, returnToOrigin
 
     func text(_ language: InterfaceLanguage) -> String {
@@ -18,14 +19,22 @@ enum InterpretationString {
         case (.openDream, .english): "Open Dream"
         case (.choose, .italian): "Scegli un’interpretazione"
         case (.choose, .english): "Choose an Interpretation"
-        case (.empty, .italian): "Nessuna interpretazione salvata"
-        case (.empty, .english): "No Saved Interpretations"
+        case (.empty(archived: false), .italian): "Nessuna interpretazione attiva"
+        case (.empty(archived: false), .english): "No Active Interpretations"
+        case (.empty(archived: true), .italian): "Nessuna interpretazione archiviata"
+        case (.empty(archived: true), .english): "No Archived Interpretations"
         case (.loadFailed, .italian): "Impossibile leggere l’archivio delle interpretazioni"
         case (.loadFailed, .english): "The interpretation archive could not be read"
         case let (.linked(count), .italian): "Interpretazioni (\(count))"
         case let (.linked(count), .english): "Interpretations (\(count))"
         case (.deleteWarning, .italian): "Verranno eliminate anche le interpretazioni salvate per questo sogno."
         case (.deleteWarning, .english): "Saved interpretations for this dream will also be deleted."
+        case (.delete, .italian): "Elimina interpretazione"
+        case (.delete, .english): "Delete Interpretation"
+        case (.deleteTitle, .italian): "Eliminare questa interpretazione?"
+        case (.deleteTitle, .english): "Delete this interpretation?"
+        case (.deleteMessage, .italian): "L’interpretazione sarà rimossa definitivamente dal diario."
+        case (.deleteMessage, .english): "This interpretation will be permanently removed from the journal."
         case (.search, .italian): "Cerca interpretazioni o #tag"
         case (.search, .english): "Find interpretations or #tag"
         case (.map, .italian): "Mappa delle interpretazioni"

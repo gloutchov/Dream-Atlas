@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.18.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.19.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -16,12 +16,14 @@ The app opens the journal window. In **Dream Atlas → Settings**, choose a **La
 
 ## 3. Writing and searching
 
-The sidebar shows **Journal (N)**, where N is the total number of saved dreams. The total stays visible while searching.
+Under **Journal**, choose **Active** or **Archived**. The sidebar counts all entries in the selected view, including while searching.
 
 1. Choose **New Dream** or press `⌘N`. Enter a title, pick a date if it differs from today, and write in the **Story** field.
 2. Click **Save** or press `⌘S`. For example, save a dream titled “The City on the Water.” You can save the title and finish the story later.
 3. Use **Find text or #tag** to find it by title, a phrase from the story, or its date. Text search ignores case and accents and also accepts dates in `YYYY-MM-DD` format.
-4. Select a saved dream to read it and copy its text. Click **Edit** to make changes. **Save** returns to the reading view. **Cancel Editing** asks for confirmation if there are changes to discard. The app also asks for confirmation if you switch to another dream with an unsaved draft. To delete the selected dream, use the trash button and confirm.
+4. Select a saved dream to read it and copy its text. Click **Edit** to make changes. **Save** returns to the reading view. **Cancel Editing** asks for confirmation if there are changes to discard. The app also asks for confirmation if you switch to another dream with an unsaved draft. In the reading view, click **Archive** to move the dream to **Archived**. Find it there using search and click **Restore** to return it to the active list. To delete it permanently, click **Delete Dream** (the trash button) and confirm. This also deletes its linked interpretations, including archived ones.
+
+Archived dreams are excluded from the Journal map and future blog editions, including the **What you missed…** page. Previously exported or published copies retain the original edition’s contents.
 
 ## 4. Formatting, links and footnotes
 
@@ -109,7 +111,9 @@ Open a saved dream and choose **Generate Interpretation…** from the local prov
 
 Open the **Interpretations** tab beside **Journal**. You can browse, search and open saved results with AI turned off. In the journal, use **Interpretations (N)** to see the readings linked to a dream. In a reading, **Open Dream** returns to the original story. The **Interpretation Map** toolbar button opens the 3D graph of model-suggested tags. Its dream-title nodes open interpretations in the archive.
 
-Editing a dream keeps its saved interpretation history. Confirming deletion of a dream also deletes its linked interpretations. Interpretation text and tags stay in the local archive and are excluded from the blog.
+In **Interpretations**, select an entry and click **Archive**. Find it under **Archived** and click **Restore** to return it to the active list. The map shows active interpretations. Click **Delete Interpretation** (the trash button) and confirm to remove that individual reading.
+
+Dreams and interpretations have independent archive states. **Open Dream** opens the linked story even when it is archived. Interpretation text and tags stay in the local archive and are excluded from the blog.
 
 ### Remote AI
 

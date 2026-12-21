@@ -23,12 +23,15 @@ package struct DreamInterpretation: Identifiable, Equatable, Sendable {
     package let dreamID: UUID
     package let createdAt: Date
     package let content: InterpretationContent
+    package let isArchived: Bool
 
-    package init(id: UUID = UUID(), dreamID: UUID, createdAt: Date = .now, content: InterpretationContent) {
+    package init(id: UUID = UUID(), dreamID: UUID, createdAt: Date = .now, content: InterpretationContent,
+                 isArchived: Bool = false) {
         self.id = id
         self.dreamID = dreamID
         self.createdAt = createdAt
         self.content = content
+        self.isArchived = isArchived
     }
 
     package func graphNode(title: String) -> DreamSummary {
@@ -40,4 +43,6 @@ package struct DreamInterpretation: Identifiable, Equatable, Sendable {
 package protocol DreamInterpretationStore: DreamStore {
     func interpretations() throws -> [DreamInterpretation]
     func saveInterpretation(_ content: InterpretationContent, for source: DreamEntry) throws -> DreamInterpretation
+    func setArchived(_ archived: Bool, for interpretation: DreamInterpretation) throws -> DreamInterpretation
+    func deleteInterpretation(_ interpretation: DreamInterpretation) throws
 }

@@ -87,20 +87,30 @@ import Testing
 }
 
 @MainActor @Test func archiveIncludesOnlyOmittedPriorYearPublicTitles() async throws {
-    let drafts = ["Included", "Local edit", "Current omitted", "Never public"].map { title in
+    let active = ["Included", "Local edit", "Current omitted", "Never public"].map { title in
         DreamEntry(id: UUID(), dream: DreamDraft(title: title, body: "Synthetic body"), revision: 1)
     }
-    let store = BlogTestStore(drafts)
+    let archived = DreamEntry(id: UUID(), dream: DreamDraft(title: "Private archive"),
+                              revision: 2, isArchived: true)
+    let store = BlogTestStore(active + [archived])
     let composer = BlogComposer(journal: try JournalSession(store: store, limits: .defaults))
     let records: [UUID: BlogPublicationHistory.Record] = [
-        drafts[0].id: .init(year: 2024, title: "Included old title", publishedAt: nil),
-        drafts[1].id: .init(year: 2025, title: "<Old public title>", publishedAt: nil),
-        drafts[2].id: .init(year: 2026, title: "Current omitted", publishedAt: nil),
+        active[0].id: .init(year: 2024, title: "Included old title", publishedAt: nil),
+        active[1].id: .init(year: 2025, title: "<Old public title>", publishedAt: nil),
+        active[2].id: .init(year: 2026, title: "Current omitted", publishedAt: nil),
+        archived.id: .init(year: 2024, title: "Archived public title", publishedAt: nil),
         UUID(): .init(year: 2022, title: "Removed from journal", publishedAt: nil),
     ]
-    composer.select(true, dreamID: drafts[0].id)
+    composer.select(true, dreamID: active[0].id)
     let entries = composer.archiveEntries(records: records, before: 2026)
     #expect(entries == [BlogArchiveEntry(year: 2025, title: "<Old public title>")])
+
+    composer.select(true, dreamID: archived.id)
+    composer.generate(title: "Review", language: .italian)
+    #expect(composer.issue == .loadFailed)
+    #expect(composer.site == nil)
+    #expect(store.entryReads == 0)
+    composer.select(false, dreamID: archived.id)
 
     composer.generate(title: "Review", language: .italian)
     try await waitForGeneration(composer)
@@ -116,7 +126,7 @@ import Testing
     #expect(archive.contains("<h2>2025</h2>"))
     #expect(archive.contains("&lt;Old public title&gt;"))
     #expect(!archive.contains("Local edit") && !archive.contains("Synthetic body") && !archive.contains("posts/"))
-    #expect(!archive.contains(drafts[1].id.uuidString))
+    #expect(!archive.contains(active[1].id.uuidString))
     let homeFile = try #require(site.files[BlogSite.homePath])
     #expect(String(decoding: try homeFile.read(), as: UTF8.self).contains("href=\"archive.html\">Cosa ti sei perso…"))
     let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

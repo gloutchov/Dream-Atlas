@@ -135,10 +135,10 @@ import Testing
 @MainActor
 private func attachmentCount(in directory: URL) throws -> Int {
     let database = directory.appendingPathComponent("Dream Atlas/journal.store")
-    let schema = Schema(versionedSchema: JournalSchemaV4.self)
+    let schema = Schema(versionedSchema: JournalSchemaV5.self)
     let configuration = ModelConfiguration(schema: schema, url: database, allowsSave: false, cloudKitDatabase: .none)
     let container = try ModelContainer(for: schema, configurations: [configuration])
-    return try container.mainContext.fetchCount(FetchDescriptor<JournalSchemaV3.Attachment>())
+    return try container.mainContext.fetchCount(FetchDescriptor<JournalSchemaV5.Attachment>())
 }
 
 @MainActor @Test func graphReflectsOnlyCommittedTagChangesAndDreamRemoval() throws {
@@ -269,6 +269,104 @@ private func attachmentCount(in directory: URL) throws -> Int {
         }
         let reopened = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
         #expect(try reopened.interpretations().map(\.dreamID) == [otherID])
+    }
+}
+
+@MainActor @Test func migratesV4DreamsAndInterpretationsAsActive() throws {
+    try withTemporaryDirectory { directory in
+        let legacy: DreamEntry
+        let interpretation: DreamInterpretation
+        do {
+            let archive = try JournalArchive(applicationSupport: directory)
+            let schema = Schema(versionedSchema: JournalSchemaV4.self)
+            let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            let context = ModelContext(container)
+            var image = try sampleImage(in: directory)
+            image.caption = "A bridge"
+            let story = StoryDocument(runs: [.text("Across a #bridge.", StoryStyle()), .image(image.id)])
+            let draft = DreamDraft(title: "Migration sample", body: story.plainText, images: [image], richStory: story)
+            let record = JournalSchemaV3.Record(dream: draft)
+            record.revision = 2
+            context.insert(record)
+            try record.apply(draft, context: context, limits: JournalLimits.defaults.story)
+            legacy = try record.entry()
+            let content = try #require(InterpretationContent(text: "A possible reading", tags: ["change"]))
+            interpretation = DreamInterpretation(dreamID: record.id, content: content)
+            context.insert(try JournalSchemaV4.Interpretation(interpretation))
+            try context.save()
+        }
+
+        let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+        let journal = try JournalSession(store: store, limits: .defaults)
+        #expect(try store.entry(id: legacy.id) == legacy)
+        #expect(journal.dreams(archived: false).map(\.id) == [legacy.id])
+        #expect(journal.dreams(archived: true).isEmpty)
+        #expect(journal.interpretations == [interpretation])
+        #expect(!journal.interpretationLoadFailed)
+    }
+}
+
+@MainActor @Test func archivesRestoresAndDeletesDreamsAndInterpretationsIndependently() throws {
+    try withTemporaryDirectory { directory in
+        let dreamID: UUID
+        let archivedReadingID: UUID
+        let activeReadingID: UUID
+        let content = try #require(InterpretationContent(text: "One reading", tags: ["change"]))
+        do {
+            let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+            let dream = try store.save(DreamDraft(title: "Paper bridge", body: "A #bridge."), replacing: nil)
+            dreamID = dream.id
+            let journal = try JournalSession(store: store, limits: .defaults)
+            journal.open(dreamID)
+            let first = try journal.saveInterpretation(content, for: dream)
+            let second = try journal.saveInterpretation(content, for: dream)
+            archivedReadingID = first.id
+            activeReadingID = second.id
+            journal.setSelectedDreamArchived(true)
+            #expect(journal.issue == nil)
+            #expect(journal.selectedEntry == nil)
+            #expect(journal.dreams(archived: false).isEmpty)
+            #expect(journal.dreams(archived: true).first?.matches("#bridge", locale: .current) == true)
+            #expect(journal.interpretations.allSatisfy { !$0.isArchived })
+            #expect(throws: JournalError.entryChanged) { try store.delete(dream) }
+            try journal.setInterpretationArchived(true, interpretation: first)
+            #expect(journal.interpretations.filter(\.isArchived).map(\.id) == [first.id])
+        }
+
+        do {
+            let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+            let journal = try JournalSession(store: store, limits: .defaults)
+            journal.open(dreamID)
+            let archived = try #require(journal.selectedEntry)
+            #expect(archived.isArchived)
+            #expect(archived.revision == 2)
+            #expect(journal.dreams(archived: true).map(\.id) == [dreamID])
+            let storedReading = try #require(journal.interpretations.first { $0.id == archivedReadingID })
+            #expect(storedReading.isArchived)
+            #expect(storedReading.content == content)
+            try journal.setInterpretationArchived(false, interpretation: storedReading)
+            #expect(journal.interpretations.allSatisfy { !$0.isArchived })
+            #expect(throws: JournalError.deleteInterpretationFailed) { try store.deleteInterpretation(storedReading) }
+            try journal.setInterpretationArchived(true, interpretation: #require(journal.interpretations.first { $0.id == archivedReadingID }))
+            try journal.deleteInterpretation(#require(journal.interpretations.first { $0.id == archivedReadingID }))
+            #expect(journal.interpretations.map(\.id) == [activeReadingID])
+            #expect(try store.entry(id: dreamID) == archived)
+            journal.setSelectedDreamArchived(false)
+            #expect(journal.dreams(archived: false).map(\.id) == [dreamID])
+            journal.open(dreamID)
+            #expect(journal.selectedEntry?.revision == 3)
+            let sibling = try #require(journal.interpretations.first)
+            try journal.setInterpretationArchived(true, interpretation: sibling)
+            journal.setSelectedDreamArchived(true)
+            journal.open(dreamID)
+            journal.deleteSelected()
+            #expect(journal.entries.isEmpty)
+            #expect(journal.interpretations.isEmpty)
+        }
+        let reopened = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
+        #expect(try reopened.summaries().isEmpty)
+        #expect(try reopened.interpretations().isEmpty)
     }
 }
 
