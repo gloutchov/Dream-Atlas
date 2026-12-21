@@ -304,7 +304,12 @@ h1 {
   border-top: 1px solid var(--rule);
 }
 
-.feature-list, .gallery, .privacy {
+.news {
+  padding-block: clamp(26px, 4vw, 54px);
+  border-top: 1px solid var(--rule);
+}
+
+.feature-list, .gallery, .news, .privacy {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(22px, 4.25vw, 64px);
@@ -312,7 +317,7 @@ h1 {
 
 .feature-list { margin-bottom: clamp(32px, 5vw, 70px); }
 
-.features h2 {
+.news h2, .features h2 {
   font-size: clamp(1.5rem, 2.45vw, 2.2rem);
   line-height: 1.15;
   letter-spacing: -.035em;
@@ -323,6 +328,13 @@ h1 {
   margin-top: 9px;
   color: var(--muted);
 }
+
+.news-details {
+  max-width: 60ch;
+  color: var(--muted);
+}
+
+.news-details p + p { margin-top: 9px; }
 
 .map-stage {
   background:
@@ -386,7 +398,7 @@ h1 {
   h1 { font-size: clamp(3.2rem, 9.5vw, 5.15rem); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
   .masthead { grid-template-columns: minmax(0, 1fr); }
   .masthead .brand, .masthead .preferences { justify-self: center; }
 }
@@ -396,8 +408,17 @@ h1 {
   .choice button { min-height: 42px; min-width: 38px; }
   .home { width: 44px; height: 44px; }
   .hero { padding-block: 38px 36px; }
-  .feature-list, .gallery, .privacy { grid-template-columns: minmax(0, 1fr); }
+  .feature-list, .gallery, .news, .privacy { grid-template-columns: minmax(0, 1fr); }
   .gallery { gap: 32px; }
+}
+
+@media (max-width: 450px) {
+  .masthead-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-self: center;
+    justify-items: center;
+  }
 }
 
 @media (max-width: 350px) {
