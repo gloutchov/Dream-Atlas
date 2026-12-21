@@ -5,6 +5,7 @@ public enum JournalError: Error, Equatable {
     case emptyTitle, titleTooLong, bodyTooLong, archiveUnavailable, archiveInUse, saveFailed, deleteFailed, entryChanged
     case openFailed, invalidTag, tooManyTagEdits, imageUnreadable, invalidImage, imageTooLarge, tooManyImages, captionTooLong
     case invalidStory, storyTooLarge, invalidLink, invalidNote, tooManyNotes, exportFailed
+    case archiveChangeFailed, deleteInterpretationFailed
 }
 
 @MainActor
@@ -13,6 +14,11 @@ public protocol DreamStore {
     func entry(id: UUID) throws -> DreamEntry
     func save(_ draft: DreamDraft, replacing entry: DreamEntry?) throws -> DreamEntry
     func delete(_ entry: DreamEntry) throws
+}
+
+@MainActor
+package protocol DreamArchivingStore: DreamStore {
+    func setArchived(_ archived: Bool, for entry: DreamEntry) throws -> DreamEntry
 }
 
 @MainActor @Observable
@@ -46,6 +52,26 @@ public final class JournalSession {
 
     package func savedEntry(id: UUID) throws -> DreamEntry {
         try store.entry(id: id)
+    }
+
+    package func dreams(archived: Bool) -> [DreamSummary] {
+        entries.filter { $0.isArchived == archived }
+    }
+
+    package func setSelectedDreamArchived(_ archived: Bool) {
+        guard !isEditing, let entry = selectedEntry, let store = store as? any DreamArchivingStore else { return }
+        do {
+            let saved = try store.setArchived(archived, for: entry)
+            updateSummary(saved)
+            clearSelection()
+        } catch {
+            issue = (error as? JournalError) ?? .archiveChangeFailed
+        }
+    }
+
+    package func clearSelection() {
+        editorID = UUID()
+        display(nil, editing: false)
     }
 
     public func open(_ id: UUID) {
@@ -92,6 +118,19 @@ public final class JournalSession {
         return saved
     }
 
+    package func setInterpretationArchived(_ archived: Bool, interpretation: DreamInterpretation) throws {
+        guard let index = interpretations.firstIndex(of: interpretation),
+              let store = store as? any DreamInterpretationStore else { throw JournalError.archiveChangeFailed }
+        interpretations[index] = try store.setArchived(archived, for: interpretation)
+    }
+
+    package func deleteInterpretation(_ interpretation: DreamInterpretation) throws {
+        guard let index = interpretations.firstIndex(of: interpretation),
+              let store = store as? any DreamInterpretationStore else { throw JournalError.deleteInterpretationFailed }
+        try store.deleteInterpretation(interpretation)
+        interpretations.remove(at: index)
+    }
+
     public func cancelEditing() {
         guard isEditing else { return }
         editorID = UUID()
@@ -108,9 +147,7 @@ public final class JournalSession {
         guard isEditing, let draft else { return }
         do {
             let saved = try store.save(draft, replacing: selectedEntry)
-            entries.removeAll { $0.id == saved.id }
-            entries.append(saved.summary)
-            entries.sort(by: Self.newestFirst)
+            updateSummary(saved)
             editorID = UUID()
             display(saved, editing: false)
         } catch {
@@ -124,11 +161,16 @@ public final class JournalSession {
             try store.delete(entry)
             entries.removeAll { $0.id == entry.id }
             interpretations.removeAll { $0.dreamID == entry.id }
-            editorID = UUID()
-            display(nil, editing: false)
+            clearSelection()
         } catch {
             issue = (error as? JournalError) ?? .deleteFailed
         }
+    }
+
+    private func updateSummary(_ entry: DreamEntry) {
+        entries.removeAll { $0.id == entry.id }
+        entries.append(entry.summary)
+        entries.sort(by: Self.newestFirst)
     }
 
     private func display(_ entry: DreamEntry?, editing: Bool) {

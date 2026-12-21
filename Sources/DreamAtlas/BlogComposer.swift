@@ -30,7 +30,7 @@ final class BlogComposer {
     }
 
     func archiveEntries(records: [UUID: BlogPublicationHistory.Record], before year: Int) -> [BlogArchiveEntry] {
-        let savedIDs = Set(journal.entries.map(\.id))
+        let savedIDs = Set(journal.dreams(archived: false).map(\.id))
         return records.compactMap { id, record in
             guard savedIDs.contains(id), !selection.contains(id), record.year < year else { return nil }
             return BlogArchiveEntry(year: record.year, title: record.title)
@@ -55,7 +55,7 @@ final class BlogComposer {
             return
         }
         guard !selection.isEmpty else { issue = .noPosts; return }
-        let ordered = journal.entries.compactMap { includes($0.id) ? $0.id : nil }
+        let ordered = journal.dreams(archived: false).compactMap { includes($0.id) ? $0.id : nil }
         guard ordered.count == selection.count else { issue = .loadFailed; return }
         let journal = self.journal
         let limits = journal.limits.blog
@@ -67,6 +67,7 @@ final class BlogComposer {
                 for (index, id) in ordered.enumerated() {
                     try Task.checkCancellation()
                     let entry = try await journal.savedEntry(id: id)
+                    guard !entry.isArchived else { throw JournalError.openFailed }
                     try renderer.append(BlogPost(saved: entry))
                     await self.reportProgress(index + 1, total: ordered.count)
                 }

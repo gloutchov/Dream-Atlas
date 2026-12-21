@@ -126,7 +126,7 @@ struct BlogSheet: View {
 
     private var selection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            BlogSelectionView(dreams: journal.entries, composer: composer, language: language)
+            BlogSelectionView(dreams: journal.dreams(archived: false), composer: composer, language: language)
             Divider()
             Toggle(text(.archive), isOn: $includeArchive)
                 .toggleStyle(.checkbox)

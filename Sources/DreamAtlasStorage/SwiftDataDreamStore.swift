@@ -4,15 +4,15 @@ import SwiftData
 
 @MainActor
 public final class SwiftDataDreamStore: DreamStore {
-    private typealias Record = JournalSchemaV3.Record
-    private typealias Interpretation = JournalSchemaV4.Interpretation
+    private typealias Record = JournalSchemaV5.Record
+    private typealias Interpretation = JournalSchemaV5.Interpretation
     private let archive: JournalArchive
     private let context: ModelContext
     private let limits: JournalLimits
 
     public init(applicationSupport: URL, limits: JournalLimits) throws {
         archive = try JournalArchive(applicationSupport: applicationSupport)
-        let schema = Schema(versionedSchema: JournalSchemaV4.self)
+        let schema = Schema(versionedSchema: JournalSchemaV5.self)
         let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
         do {
             let container = try ModelContainer(for: schema, migrationPlan: JournalMigration.self, configurations: [configuration])
@@ -57,7 +57,7 @@ public final class SwiftDataDreamStore: DreamStore {
                 context.insert(record)
             }
             try record.apply(dream, context: context, limits: limits.story)
-            let saved = DreamEntry(id: record.id, dream: dream, revision: record.revision)
+            let saved = DreamEntry(id: record.id, dream: dream, revision: record.revision, isArchived: record.isArchived)
             try context.save()
             return saved
         } catch {
@@ -94,6 +94,23 @@ public final class SwiftDataDreamStore: DreamStore {
     }
 }
 
+extension SwiftDataDreamStore: DreamArchivingStore {
+    package func setArchived(_ archived: Bool, for entry: DreamEntry) throws -> DreamEntry {
+        do {
+            let record = try currentRecord(for: entry)
+            guard record.isArchived != archived else { return entry }
+            record.isArchived = archived
+            record.revision += 1
+            let updated = DreamEntry(id: record.id, dream: entry.dream, revision: record.revision, isArchived: archived)
+            try context.save()
+            return updated
+        } catch {
+            context.rollback()
+            throw (error as? JournalError) ?? .archiveChangeFailed
+        }
+    }
+}
+
 extension SwiftDataDreamStore: DreamInterpretationStore {
     package func interpretations() throws -> [DreamInterpretation] {
         let request = FetchDescriptor<Interpretation>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
@@ -111,5 +128,38 @@ extension SwiftDataDreamStore: DreamInterpretationStore {
             context.rollback()
             throw (error as? JournalError) ?? .saveFailed
         }
+    }
+
+    package func setArchived(_ archived: Bool, for interpretation: DreamInterpretation) throws -> DreamInterpretation {
+        do {
+            let record = try currentInterpretation(for: interpretation)
+            guard record.isArchived != archived else { return interpretation }
+            record.isArchived = archived
+            let updated = try record.value()
+            try context.save()
+            return updated
+        } catch {
+            context.rollback()
+            throw JournalError.archiveChangeFailed
+        }
+    }
+
+    package func deleteInterpretation(_ interpretation: DreamInterpretation) throws {
+        do {
+            context.delete(try currentInterpretation(for: interpretation))
+            try context.save()
+        } catch {
+            context.rollback()
+            throw JournalError.deleteInterpretationFailed
+        }
+    }
+
+    private func currentInterpretation(for interpretation: DreamInterpretation) throws -> Interpretation {
+        let id = interpretation.id
+        let request = FetchDescriptor<Interpretation>(predicate: #Predicate { $0.id == id })
+        guard let record = try context.fetch(request).first, record.isArchived == interpretation.isArchived else {
+            throw JournalError.entryChanged
+        }
+        return record
     }
 }

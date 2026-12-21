@@ -2,7 +2,7 @@ import DreamAtlasCore
 
 enum InterfaceString {
     case journal, language, appearance, system, light, dark, italian, english
-    case newDream, search, noDreams, noResults, chooseDream, title, date, body, save, delete
+    case newDream, search, noActiveDreams, noArchivedDreams, noResults, chooseDream, title, date, body, save, delete
     case changed, discard, cancel, discardTitle, deleteTitle, deleteMessage, retry, openingArchive
     case emptyTitle, titleTooLong, bodyTooLong, archiveUnavailable, archiveInUse, saveFailed, deleteFailed, entryChanged
     case openFailed, tags, tagName, addTag, removeTag, invalidTag, tooManyTagEdits
@@ -12,6 +12,7 @@ enum InterfaceString {
     case rotateLeft, rotateRight, graphZoom, resetCamera, graphLimited, allGraphTags
     case filterRelatedDreams, connectedThrough, centerOnDream, dreamHasNoTags, noSharedTags
     case invalidStory, storyTooLarge, invalidLink, invalidNote, tooManyNotes, exportFailed
+    case active, archived, archiveScope, archive, restore, archiveChangeFailed, deleteInterpretationFailed
 
     func text(in language: InterfaceLanguage) -> String {
         let pair: (String, String)
@@ -26,7 +27,8 @@ enum InterfaceString {
         case .english: pair = ("English", "English")
         case .newDream: pair = ("Nuovo sogno", "New Dream")
         case .search: pair = ("Cerca testo o #tag", "Find text or #tag")
-        case .noDreams: pair = ("Nessun sogno salvato", "No Saved Dreams")
+        case .noActiveDreams: pair = ("Nessun sogno attivo", "No Active Dreams")
+        case .noArchivedDreams: pair = ("Nessun sogno archiviato", "No Archived Dreams")
         case .noResults: pair = ("Nessun risultato", "No Results")
         case .chooseDream: pair = ("Seleziona un sogno", "Select a Dream")
         case .title: pair = ("Titolo", "Title")
@@ -39,7 +41,7 @@ enum InterfaceString {
         case .cancel: pair = ("Annulla", "Cancel")
         case .discardTitle: pair = ("Scartare le modifiche a questo sogno?", "Discard changes to this dream?")
         case .deleteTitle: pair = ("Eliminare questo sogno?", "Delete this dream?")
-        case .deleteMessage: pair = ("Il sogno e le eventuali modifiche aperte saranno rimossi dal diario.", "The dream and any open edits will be removed from the journal.")
+        case .deleteMessage: pair = ("Il sogno e le eventuali modifiche aperte saranno rimossi definitivamente dal diario.", "The dream and any open edits will be permanently removed from the journal.")
         case .retry: pair = ("Riprova", "Try Again")
         case .openingArchive: pair = ("Apro il diario…", "Opening Journal…")
         case .emptyTitle: pair = ("Inserisci un titolo.", "Enter a title.")
@@ -93,6 +95,13 @@ enum InterfaceString {
         case .invalidNote: pair = ("Inserisci una nota entro il limite di lunghezza.", "Enter a footnote within the length limit.")
         case .tooManyNotes: pair = ("Hai raggiunto il limite di note per questo sogno.", "You’ve reached the footnote limit for this dream.")
         case .exportFailed: pair = ("Non è stato possibile preparare o salvare il documento.", "Couldn’t prepare or save the document.")
+        case .active: pair = ("Attivi", "Active")
+        case .archived: pair = ("Archiviati", "Archived")
+        case .archiveScope: pair = ("Stato delle voci", "Entry status")
+        case .archive: pair = ("Archivia", "Archive")
+        case .restore: pair = ("Ripristina", "Restore")
+        case .archiveChangeFailed: pair = ("Impossibile aggiornare lo stato di archiviazione.", "Couldn’t change the archive status.")
+        case .deleteInterpretationFailed: pair = ("Impossibile eliminare l’interpretazione.", "Couldn’t delete the interpretation.")
         }
         return language == .italian ? pair.0 : pair.1
     }
@@ -121,6 +130,8 @@ enum InterfaceString {
         case .invalidNote: self = .invalidNote
         case .tooManyNotes: self = .tooManyNotes
         case .exportFailed: self = .exportFailed
+        case .archiveChangeFailed: self = .archiveChangeFailed
+        case .deleteInterpretationFailed: self = .deleteInterpretationFailed
         }
     }
 }

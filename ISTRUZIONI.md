@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.18.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.19.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -16,12 +16,14 @@ L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi sc
 
 ## 3. Scrittura e ricerca
 
-La barra laterale mostra **Diario (N)**, dove N è il totale dei sogni salvati. Il totale resta visibile durante la ricerca.
+Sotto **Diario**, scegli **Attivi** o **Archiviati**. Il contatore della barra laterale mostra tutte le voci della vista scelta, anche durante una ricerca.
 
 1. Seleziona **Nuovo sogno** oppure premi `⌘N`. Inserisci il titolo, scegli la data se diversa da oggi e scrivi nel campo **Racconto**.
 2. Premi **Salva** oppure `⌘S`. Per esempio, salva un sogno intitolato «La città sull’acqua». Puoi salvare un titolo e completare il racconto più tardi.
 3. Usa **Cerca testo o #tag** per trovare il sogno con `citta`, con una frase del racconto o con una data. La ricerca di testo ignora maiuscole e accenti e accetta anche il formato `AAAA-MM-GG`.
-4. Seleziona un sogno salvato per leggerlo e copiarne il testo. Premi **Modifica** per apportare cambiamenti. **Salva** torna alla lettura. **Annulla modifica** chiede conferma se ci sono cambiamenti da scartare. L’app chiede la stessa conferma se passi a un’altra voce con una bozza aperta. Per eliminare il sogno selezionato usa il cestino e conferma.
+4. Seleziona un sogno salvato per leggerlo e copiarne il testo. Premi **Modifica** per apportare cambiamenti. **Salva** torna alla lettura. **Annulla modifica** chiede conferma se ci sono cambiamenti da scartare. L’app chiede la stessa conferma se passi a un’altra voce con una bozza aperta. In lettura, usa **Archivia** per spostare il sogno in **Archiviati**. Ritrovalo lì con la ricerca e usa **Ripristina** per riportarlo tra gli attivi. Per eliminarlo definitivamente, usa **Elimina sogno** (il cestino) e conferma. La cancellazione vale anche per le interpretazioni collegate, comprese quelle archiviate.
+
+I sogni archiviati sono esclusi dalla mappa del Diario e dalle nuove edizioni del blog, compresa la pagina **Cosa ti sei perso…**. Le copie già esportate o pubblicate conservano i contenuti dell’edizione originale.
 
 ## 4. Formattazione, link e note
 
@@ -109,7 +111,9 @@ Apri un sogno salvato e scegli **Genera interpretazione…** dal menu del provid
 
 Apri il tab **Interpretazioni** accanto a **Diario**. Puoi visualizzare, cercare e aprire i risultati salvati anche con l’AI disattivata. Dal diario usa **Interpretazioni (N)** per vedere le letture associate al sogno. Da una lettura, **Apri sogno** torna al racconto originale. La barra **Mappa delle interpretazioni** apre il grafo 3D dei tag proposti dal modello. I nodi riaprono le interpretazioni nell’archivio.
 
-Modificare un sogno conserva lo storico delle interpretazioni già salvate. La conferma di eliminazione del sogno elimina anche le interpretazioni collegate. Testo e tag delle interpretazioni restano nell’archivio locale e sono esclusi dal blog.
+Nel tab **Interpretazioni**, seleziona una voce e usa **Archivia**. In **Archiviati** puoi cercarla e premere **Ripristina**. La mappa mostra le interpretazioni attive. Usa **Elimina interpretazione** (il cestino) e conferma per rimuovere la singola lettura.
+
+Sogni e interpretazioni hanno stati di archiviazione indipendenti. **Apri sogno** raggiunge il racconto anche se è archiviato. Testo e tag delle interpretazioni restano nell’archivio locale e sono esclusi dal blog.
 
 ### AI remota
 
