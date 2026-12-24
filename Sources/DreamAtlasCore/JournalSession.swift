@@ -25,6 +25,7 @@ package protocol DreamArchivingStore: DreamStore {
 public final class JournalSession {
     public private(set) var entries: [DreamSummary]
     package private(set) var interpretations: [DreamInterpretation]
+    package private(set) var assistantRevision = UUID()
     package private(set) var interpretationLoadFailed = false
     public private(set) var selectedEntry: DreamEntry?
     public private(set) var draft: DreamDraft?
@@ -115,6 +116,7 @@ public final class JournalSession {
         }
         let saved = try store.saveInterpretation(content, for: source)
         interpretations.insert(saved, at: 0)
+        assistantRevision = UUID()
         return saved
     }
 
@@ -122,6 +124,7 @@ public final class JournalSession {
         guard let index = interpretations.firstIndex(of: interpretation),
               let store = store as? any DreamInterpretationStore else { throw JournalError.archiveChangeFailed }
         interpretations[index] = try store.setArchived(archived, for: interpretation)
+        assistantRevision = UUID()
     }
 
     package func deleteInterpretation(_ interpretation: DreamInterpretation) throws {
@@ -129,6 +132,21 @@ public final class JournalSession {
               let store = store as? any DreamInterpretationStore else { throw JournalError.deleteInterpretationFailed }
         try store.deleteInterpretation(interpretation)
         interpretations.remove(at: index)
+        assistantRevision = UUID()
+    }
+
+    package func applySuggestedTags(_ tags: [String], to source: DreamEntry) throws {
+        guard !isEditing else { throw JournalError.entryChanged }
+        let current = try store.entry(id: source.id)
+        guard current.revision == source.revision else { throw JournalError.entryChanged }
+        var candidate = current.dream
+        for tag in tags {
+            try candidate.tagEdits.add(tag, in: candidate.body, limit: limits.tagEditsPerDream)
+        }
+        guard candidate != current.dream else { return }
+        let saved = try store.save(candidate, replacing: current)
+        updateSummary(saved)
+        if selectedEntry?.id == saved.id { display(saved, editing: false) }
     }
 
     public func cancelEditing() {
@@ -161,6 +179,7 @@ public final class JournalSession {
             try store.delete(entry)
             entries.removeAll { $0.id == entry.id }
             interpretations.removeAll { $0.dreamID == entry.id }
+            assistantRevision = UUID()
             clearSelection()
         } catch {
             issue = (error as? JournalError) ?? .deleteFailed
@@ -171,6 +190,7 @@ public final class JournalSession {
         entries.removeAll { $0.id == entry.id }
         entries.append(entry.summary)
         entries.sort(by: Self.newestFirst)
+        assistantRevision = UUID()
     }
 
     private func display(_ entry: DreamEntry?, editing: Bool) {

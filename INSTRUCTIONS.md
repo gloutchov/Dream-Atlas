@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.20.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.21.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -130,6 +130,17 @@ In **Settings → Remote AI**, **AI text limit (UTF-8 bytes)** has the same allo
 The outgoing text is subject to the selected provider’s policies. The app excludes images, footnotes and journal metadata. Accepted interpretations are saved in the local journal as usual. **Stop** cancels the wait on this Mac. The provider may already have received the text. Turn off **Enable remote AI** to remove the option from the assistance workflows.
 
 For OpenAI, use a [platform API key](https://developers.openai.com/api/docs/guides/api-keys). [API billing](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform) is separate from the ChatGPT subscription. Each other provider uses its own API key.
+
+### Journal chat and wiki
+
+1. Click **Chat and Wiki** in the toolbar to open the panel on the right. Use **Model** to choose the local or remote model configured in Settings.
+2. Select a dream to discuss its saved story and linked interpretations. Selecting an interpretation switches the scope to its source dream. Use **Show the entire journal chat** to clear the selection. In **Entire Journal**, the app searches the Mac for relevant excerpts from saved dreams and interpretations, including archived entries. Use **Journal Sources** to reopen a referenced entry.
+3. For a remote model, **Review and Send…** shows the provider address, model, instructions, selected conversation history, and excerpts. Click **Send** to authorize that message. Turn on **Include Wiki Excerpts** to prepare wiki material, then separately confirm sending the excerpts or any conversation history derived from them.
+4. Conversations are separate for each dream and the entire journal. They stay in memory while the app runs and are cleared when the archive changes. **New Chat** resets the current conversation after confirmation. The context window and configurable AI text limit determine how much text fits into each request.
+
+In the **Wiki** tab, click **Analyze Dream** for the selected dream or **Analyze Next Dream** to process an entry that still lacks a wiki page. An analysis can propose tags even for an untagged dream, suggest synonyms and explain relationships between sources. Pages stay in the local wiki after the app closes. Click **Review Tags…**, choose the tags you want to add, and click **Save Selected Tags**.
+
+The app updates the index, topic pages and log when an analysis completes. If a source is deleted or its text, title or date changes, the app removes wiki pages that reference it. You can then analyze the dream again. Markdown pages live in the archive’s private `wiki/` folder. The `current` file identifies the edition containing `index.md` and `log.md`.
 
 ## 10. Updating, copies and removal
 

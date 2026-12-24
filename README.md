@@ -2,11 +2,11 @@
 
 ## Italiano
 
-Dream Atlas è un diario onirico privato per Mac. La versione `0.20.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La scheda del browser usa l’icona di Dream Atlas. La pagina iniziale mostra il logo dell’app e mette in evidenza il sogno più recente. Il totale dei racconti dell’edizione include quello in evidenza. Puoi scegliere i racconti per anno del sogno e includere un archivio dei titoli omessi degli anni precedenti. Le barre laterali di Diario e Interpretazioni mostrano il totale delle voci in Attivi o Archiviati. In Diario e Interpretazioni puoi archiviare, ripristinare ed eliminare le voci. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa 3D collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
+Dream Atlas è un diario onirico privato per Mac. La versione `0.21.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La scheda del browser usa l’icona di Dream Atlas. La pagina iniziale mostra il logo dell’app e mette in evidenza il sogno più recente. Il totale dei racconti dell’edizione include quello in evidenza. Puoi scegliere i racconti per anno del sogno e includere un archivio dei titoli omessi degli anni precedenti. Le barre laterali di Diario e Interpretazioni mostrano il totale delle voci in Attivi o Archiviati. In Diario e Interpretazioni puoi archiviare, ripristinare ed eliminare le voci. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa 3D collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
 ### Pagina di presentazione
 
-Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. L’intestazione rimane visibile mentre scorri e offre i link Home, Novità, Funzionalità e Privacy First. La sezione **Novità** presenta i limiti AI regolabili e i parametri avanzati dei provider locali. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) richiedono un account GitHub con accesso al progetto.
+Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. L’intestazione rimane visibile mentre scorri e offre i link Home, Novità, Funzionalità e Privacy First. La sezione **Novità** presenta la chat sul diario e la wiki privata. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) richiedono un account GitHub con accesso al progetto.
 
 ### Avvio locale
 
@@ -21,6 +21,8 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 **Impostazioni → AI locale** permette di scegliere tra Ollama, LM Studio, Unsloth Studio, Colibrì e Strata. Puoi generare e salvare interpretazioni con tag tematici, esplorarle nel grafo 3D dedicato, chiedere spunti su un racconto salvato o confrontare una proposta di correzione per l’intero racconto o per il testo selezionato nell’editor. [Configurazione e uso](ISTRUZIONI.md#9-ai-locale)
 
 **Impostazioni → AI remota** supporta OpenAI, Grok, Gemini e Claude con chiavi personali nel Portachiavi. Ogni richiesta mostra il provider, il modello e il testo da inviare. Le schede AI locale e AI remota consentono di regolare i rispettivi limiti di testo. In AI locale → Avanzate puoi regolare i parametri del provider selezionato. [Configurazione e consenso](ISTRUZIONI.md#ai-remota)
+
+Usa **Chat e wiki** nella barra strumenti per parlare del sogno selezionato o cercare estratti in tutto il diario. La wiki locale raccoglie temi, proposte di tag e collegamenti con le fonti. Puoi rivedere e salvare nel diario i tag che scegli. [Chat e wiki del diario](ISTRUZIONI.md#chat-e-wiki-del-diario)
 
 ### Sviluppo e distribuzione
 
@@ -38,11 +40,11 @@ Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale ing
 
 ## English
 
-Dream Atlas is a private dream journal for Mac. Version `0.20.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The browser tab uses the Dream Atlas icon. The home page shows the app logo and features the newest dream. The edition total includes the featured story. You can select stories by dream year and include an archive of omitted titles from earlier years. The Journal and Interpretations sidebars show the total in Active or Archived. In Journal and Interpretations, you can archive, restore and delete entries. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The 3D map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
+Dream Atlas is a private dream journal for Mac. Version `0.21.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The browser tab uses the Dream Atlas icon. The home page shows the app logo and features the newest dream. The edition total includes the featured story. You can select stories by dream year and include an archive of omitted titles from earlier years. The Journal and Interpretations sidebars show the total in Active or Archived. In Journal and Interpretations, you can archive, restore and delete entries. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The 3D map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
 
 ### Product website
 
-Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The header remains visible as you scroll and links to Home, What’s New, Features and Privacy First. The **What’s New** section covers adjustable AI limits and advanced settings for local providers. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) require a GitHub account with project access.
+Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The header remains visible as you scroll and links to Home, What’s New, Features and Privacy First. The **What’s New** section introduces journal chat and the private wiki. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) require a GitHub account with project access.
 
 ### Local launch
 
@@ -57,6 +59,8 @@ Choose **New Dream** to write a story or select a saved one and click **Edit**. 
 Use **Settings → Local AI** to choose Ollama, LM Studio, Unsloth Studio, Colibrì or Strata. Generate and save interpretations with thematic tags, explore them in their own 3D graph, ask for reflection prompts on a saved story, or compare a proofreading suggestion for the whole story or selected text in the editor. [Setup and use](INSTRUCTIONS.md#9-local-ai)
 
 **Settings → Remote AI** supports OpenAI, Grok, Gemini and Claude with personal API keys in Keychain. Each request shows the provider, model and outgoing text. Set separate text limits in Local AI and Remote AI, and adjust the selected local provider’s parameters in Local AI → Advanced. [Setup and consent](INSTRUCTIONS.md#remote-ai)
+
+Use **Chat and Wiki** in the toolbar to discuss the selected dream or search for excerpts across the journal. The private wiki keeps themes, tag suggestions and linked sources. Review the tags and save the ones you choose to the journal. [Journal chat and wiki](INSTRUCTIONS.md#journal-chat-and-wiki)
 
 ### Development and distribution
 

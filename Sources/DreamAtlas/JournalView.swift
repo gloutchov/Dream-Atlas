@@ -2,6 +2,7 @@ import DreamAtlasAI
 import DreamAtlasBranding
 import DreamAtlasCore
 import DreamAtlasDocument
+import DreamAtlasWiki
 import SwiftUI
 
 struct JournalView: View {
@@ -10,11 +11,13 @@ struct JournalView: View {
     private enum Action {
         case newDream, open(UUID), showDreamArchive(Bool), deleteDream(DreamEntry)
         case deleteInterpretation(DreamInterpretation), cancelEditing
+        case clearAssistantScope, openInterpretation(DreamInterpretation)
     }
 
     private enum Pane: Hashable { case journal, interpretations }
 
     let journal: JournalSession
+    let assistant: JournalAssistantWorkspace
     let language: InterfaceLanguage
     @Environment(LocalAIPreferences.self) private var localAI
     @Environment(RemoteAIPreferences.self) private var remoteAI
@@ -29,6 +32,7 @@ struct JournalView: View {
     @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var pendingAction: Action?
+    @State private var showingAssistant = false
     @State private var showingBlog = false
     @State private var showingMap = false
     @State private var mapDestination: UUID?
@@ -39,6 +43,11 @@ struct JournalView: View {
 
     private var selectedInterpretation: DreamInterpretation? {
         journal.interpretations.first { $0.id == interpretationID }
+    }
+
+    private var assistantScope: ConversationScope {
+        let id = pane == .interpretations ? selectedInterpretation?.dreamID : journal.selectedEntry?.id
+        return id.map(ConversationScope.dream) ?? .journal
     }
 
     private var showingArchive: Bool { pane == .journal ? showingArchivedDreams : showingArchivedInterpretations }
@@ -102,6 +111,11 @@ struct JournalView: View {
                     .help(text(.newDream))
             }
             ToolbarItemGroup(placement: .automatic) {
+                Button(JournalAssistantString.assistant.text(language), systemImage: "sidebar.right") {
+                    showingAssistant.toggle()
+                }
+                .help(JournalAssistantString.assistant.text(language))
+                .accessibilityIdentifier("journal-assistant-toggle")
                 Button(BlogString.blog.text(in: language), systemImage: "book.pages") { showingBlog = true }
                     .help(BlogString.blog.text(in: language))
                 Button(mapTitle, systemImage: "point.3.connected.trianglepath.dotted") { showingMap = true }
@@ -146,6 +160,12 @@ struct JournalView: View {
                 }
             }
         }
+        .inspector(isPresented: $showingAssistant) {
+            JournalAssistantPanel(workspace: assistant, scope: assistantScope, language: language,
+                                  showSource: openAssistantSource, showJournal: { request(.clearAssistantScope) })
+                .inspectorColumnWidth(min: 320, ideal: 375, max: 560)
+        }
+        .task(id: journal.assistantRevision) { await assistant.refreshWiki(language: language) }
         .replacingWindowTitle()
         .confirmationDialog(confirmationTitle, isPresented: confirmationPresented,
                             titleVisibility: .visible, presenting: pendingAction) { action in
@@ -496,6 +516,25 @@ struct JournalView: View {
                 interpretationIssue = .deleteInterpretationFailed
             }
         case .cancelEditing: journal.cancelEditing()
+        case .clearAssistantScope:
+            if journal.isEditing { journal.cancelEditing() }
+            journal.clearSelection()
+            interpretationID = nil
+            interpretationDreamFilter = nil
+        case let .openInterpretation(item):
+            if journal.isEditing { journal.cancelEditing() }
+            showInterpretation(item, filterToDream: false)
+        }
+    }
+
+    private func openAssistantSource(_ source: JournalSourceID) {
+        switch source.kind {
+        case .dream:
+            if journal.entries.contains(where: { $0.id == source.uuid }) { request(.open(source.uuid)) }
+        case .interpretation:
+            if let item = journal.interpretations.first(where: { $0.id == source.uuid }) {
+                request(.openInterpretation(item))
+            }
         }
     }
 

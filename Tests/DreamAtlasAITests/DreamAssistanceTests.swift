@@ -142,7 +142,7 @@ func rejectsIncompleteInterpretationResponses(_ response: String) async throws {
         let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
         let expected: LocalAIError = mode == .unknownPolicy ? .cloudStatusUnavailable : .modelUnavailable
         await #expect(throws: expected) {
-            try await client.complete(model: model, instructions: "Fixture", input: "Synthetic", structured: false)
+            try await client.complete(model: model, instructions: "Fixture", input: "Synthetic", output: .text)
         }
         #expect(await mock.snapshot().body == nil)
     }
@@ -150,7 +150,7 @@ func rejectsIncompleteInterpretationResponses(_ response: String) async throws {
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
     #expect(try await client.localModels() == [model])
     await #expect(throws: LocalAIError.modelUnavailable) {
-        try await client.complete(model: "fixture:cloud", instructions: "Fixture", input: "Synthetic", structured: false)
+        try await client.complete(model: "fixture:cloud", instructions: "Fixture", input: "Synthetic", output: .text)
     }
 }
 
@@ -193,7 +193,7 @@ func reportsModelLoadingFailuresWithoutExposingTheServerMessage(message: String,
     let mock = MockOllama(chatError: message)
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
     await #expect(throws: expected) {
-        try await client.complete(model: model, instructions: "Fixture", input: "Synthetic", structured: false)
+        try await client.complete(model: model, instructions: "Fixture", input: "Synthetic", output: .text)
     }
 }
 
@@ -243,4 +243,17 @@ private actor MockOllama {
     }
 
     func snapshot() -> (paths: [String], urls: [URL], body: String?) { (urls.map(\.path), urls, body) }
+}
+
+@Test func ollamaReceivesTheWikiSchemaAsFormat() async throws {
+    let mock = MockOllama(completion: #"{"tags":["bridge"],"topics":[],"aliases":[],"links":[]}"#)
+    let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
+    _ = try await client.complete(model: model, instructions: "Study the fixture", input: "Synthetic only", output: .wiki)
+    let body = try #require(await mock.snapshot().body)
+    let json = try #require(JSONSerialization.jsonObject(with: Data(body.utf8)) as? [String: Any])
+    let schema = try #require(json["format"] as? [String: Any])
+    let fields = try #require(schema["properties"] as? [String: Any])
+    #expect(Set(fields.keys) == ["tags", "topics", "aliases", "links"])
+    let aliases = try #require(fields["aliases"] as? [String: Any])
+    #expect(aliases["type"] as? String == "array")
 }

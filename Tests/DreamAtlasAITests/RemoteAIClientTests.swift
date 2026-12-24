@@ -91,7 +91,7 @@ func mapsRemoteErrorsWithoutUsingProviderResponse(status: Int, expected: RemoteA
         (status, Data("Synthetic private provider response".utf8))
     }
     await #expect(throws: expected) {
-        try await client.complete(model: "test-model", instructions: "test", input: "test", structured: false)
+        try await client.complete(model: "test-model", instructions: "test", input: "test", output: .text)
     }
 }
 
@@ -101,7 +101,7 @@ func rejectsUnsafeModelIdentifiersBeforeSending(_ model: String) async {
         Issue.record("A rejected request reached the transport")
         return (200, Data())
     }
-    await #expect(throws: RemoteAIError.model) { try await client.complete(model: model, instructions: "test", input: "test", structured: false) }
+    await #expect(throws: RemoteAIError.model) { try await client.complete(model: model, instructions: "test", input: "test", output: .text) }
 }
 
 @Test func rejectsMalformedCredentialsBeforeSending() async {
@@ -119,7 +119,7 @@ func rejectsUnsafeModelIdentifiersBeforeSending(_ model: String) async {
 func rejectsIncompleteOrActionResponses(provider: RemoteAIProvider, response: String) async {
     let client = RemoteAIClient(provider: provider, key: "fixture-key", limits: .defaults) { _ in (200, Data(response.utf8)) }
     await #expect(throws: RemoteAIError.invalidResponse) {
-        try await client.complete(model: "test-model", instructions: "test", input: "test", structured: true)
+        try await client.complete(model: "test-model", instructions: "test", input: "test", output: .corrections)
     }
 }
 
@@ -128,7 +128,7 @@ func rejectsIncompleteOrActionResponses(provider: RemoteAIProvider, response: St
         (200, Data(repeating: 65, count: LocalAILimits.defaults.responseBytes + 1))
     }
     await #expect(throws: RemoteAIError.invalidResponse) {
-        try await client.complete(model: "test-model", instructions: "test", input: "test", structured: true)
+        try await client.complete(model: "test-model", instructions: "test", input: "test", output: .corrections)
     }
 }
 
@@ -181,14 +181,14 @@ func appliesRemoteCorrectionAndDecodesInterpretation(provider: RemoteAIProvider)
         (400, Data(#"{"error":{"code":"context_length_exceeded","message":"Provider fixture details"}}"#.utf8))
     }
     await #expect(throws: RemoteAIError.contextExceeded) {
-        try await client.complete(model: "test-model", instructions: "Fixture", input: "Synthetic", structured: false)
+        try await client.complete(model: "test-model", instructions: "Fixture", input: "Synthetic", output: .text)
     }
 }
 
 @Test func propagatesRemoteCancellation() async {
     let client = RemoteAIClient(provider: .claude, key: "fixture-key", limits: .defaults) { _ in throw CancellationError() }
     await #expect(throws: CancellationError.self) {
-        try await client.complete(model: "test-model", instructions: "test", input: "test", structured: false)
+        try await client.complete(model: "test-model", instructions: "test", input: "test", output: .text)
     }
 }
 

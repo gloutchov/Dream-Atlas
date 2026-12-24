@@ -24,6 +24,10 @@ public final class SwiftDataDreamStore: DreamStore {
         self.limits = limits
     }
 
+    package var wikiFolder: URL {
+        archive.database.deletingLastPathComponent().appendingPathComponent("wiki", isDirectory: true)
+    }
+
     package var publicationHistoryFile: URL {
         archive.database.deletingLastPathComponent().appendingPathComponent("blog-publications.json")
     }

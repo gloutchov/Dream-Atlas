@@ -29,12 +29,13 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
     public let journalLimits: JournalLimits
     public let pagesRequestTimeoutSeconds: Int
     package let localAI: LocalAILimits
+    package let assistant: AssistantLimits
 
     public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults,
-                                      pagesRequestTimeoutSeconds: 20, localAI: .defaults)
+                                      pagesRequestTimeoutSeconds: 20, localAI: .defaults, assistant: .defaults)
 
     private enum CodingKeys: String, CodingKey {
-        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, localAI, ollama
+        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, localAI, ollama, assistant
     }
 
     public init(from decoder: any Decoder) throws {
@@ -51,15 +52,17 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
         pagesRequestTimeoutSeconds = timeout
         localAI = try fields.decodeIfPresent(LocalAILimits.self, forKey: .localAI)
             ?? fields.decodeIfPresent(LocalAILimits.self, forKey: .ollama) ?? .defaults
+        assistant = try fields.decodeIfPresent(AssistantLimits.self, forKey: .assistant) ?? .defaults
     }
 
     private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits,
-                 pagesRequestTimeoutSeconds: Int, localAI: LocalAILimits) {
+                 pagesRequestTimeoutSeconds: Int, localAI: LocalAILimits, assistant: AssistantLimits) {
         self.language = language
         self.appearance = appearance
         self.journalLimits = journalLimits
         self.pagesRequestTimeoutSeconds = pagesRequestTimeoutSeconds
         self.localAI = localAI
+        self.assistant = assistant
     }
 
     public static func load(from url: URL) throws -> Self {

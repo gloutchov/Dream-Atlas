@@ -63,7 +63,7 @@ func modelIsRecheckedBeforeSendingStory(_ provider: LocalAIProvider) async throw
                                     send: { try await mock.send($0) })
     #expect(try await client.localModels().isEmpty)
     await #expect(throws: LocalAIError.modelUnavailable) {
-        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", output: .text)
     }
     #expect(await mock.requests.allSatisfy { $0.httpBody == nil })
 }
@@ -74,7 +74,7 @@ func modelIsRecheckedBeforeSendingStory(_ provider: LocalAIProvider) async throw
         let client = CompatibleAIClient(provider: .unsloth, port: 8888, limits: .defaults, credential: fixtureKey,
                                         send: { try await mock.send($0) })
         await #expect(throws: LocalAIError.inferenceKeyRequired) {
-            try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+            try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", output: .text)
         }
         #expect(await mock.requests.allSatisfy { $0.httpBody == nil })
     }
@@ -100,7 +100,7 @@ private func rejectsUnexpectedCompatibleResults(_ mode: CompatibleServer.Mode) a
     let client = CompatibleAIClient(provider: .colibri, port: 8000, limits: .defaults, credential: nil,
                                     send: { try await mock.send($0) })
     await #expect(throws: LocalAIError.invalidResponse) {
-        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", output: .text)
     }
     #expect(await mock.requests.allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == nil })
 }
@@ -113,7 +113,7 @@ private func strataRequiresCanonicalLoadedTextModel(_ mode: CompatibleServer.Mod
     let client = CompatibleAIClient(provider: .strata, port: 8791, limits: .defaults, credential: nil,
                                     send: { try await mock.send($0) })
     await #expect(throws: LocalAIError.modelUnavailable) {
-        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", output: .text)
     }
     #expect(await mock.requests.map { $0.url?.path } == ["/v1/models"])
 }
@@ -128,7 +128,7 @@ private func strataReportsUnavailableOrTimedOut(_ code: URLError.Code) async thr
     })
     let expected: LocalAIError = code == .timedOut ? .timedOut : .unavailable
     await #expect(throws: expected) {
-        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", output: .text)
     }
 }
 
@@ -140,7 +140,7 @@ private func strataReportsUnavailableOrTimedOut(_ code: URLError.Code) async thr
         return try await mock.send(request)
     })
     await #expect(throws: CancellationError.self) {
-        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", structured: false)
+        try await client.complete(model: fixtureModel, instructions: "Test", input: "Synthetic only", output: .text)
     }
 }
 
@@ -214,4 +214,20 @@ private actor CompatibleServer {
     private func response(_ value: Any, code: Int = 200) throws -> LocalAIResponse {
         LocalAIResponse(code: code, data: try JSONSerialization.data(withJSONObject: value))
     }
+}
+
+@Test func lmStudioWikiUsesTheWikiSchemaInsteadOfTheProofreadingSchema() async throws {
+    let mock = CompatibleServer(provider: .lmStudio)
+    let client = CompatibleAIClient(provider: .lmStudio, port: 1234, limits: .defaults, credential: nil,
+                                    send: { try await mock.send($0) })
+    _ = try await client.complete(model: fixtureModel, instructions: "Study the fixture", input: "Synthetic only",
+                                  output: .wiki)
+    let body = try #require(await mock.requests.last?.httpBody)
+    let json = try #require(JSONSerialization.jsonObject(with: body) as? [String: Any])
+    let format = try #require(json["response_format"] as? [String: Any])
+    let definition = try #require(format["json_schema"] as? [String: Any])
+    let schema = try #require(definition["schema"] as? [String: Any])
+    let properties = try #require(schema["properties"] as? [String: Any])
+    #expect(Set(properties.keys) == ["tags", "topics", "aliases", "links"])
+    #expect(definition["name"] as? String == "wiki_analysis")
 }
