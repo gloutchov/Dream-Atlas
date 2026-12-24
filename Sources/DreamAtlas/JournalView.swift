@@ -277,14 +277,18 @@ struct JournalView: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            Text(verbatim: "\(text(showingArchivedDreams ? .archived : .journal)) (\(entries.count.formatted(.number.locale(locale))))")
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+            sidebarHeading(text(showingArchivedDreams ? .archived : .journal), count: entries.count)
         }
         .navigationSplitViewColumnWidth(min: 200, ideal: 256)
+    }
+
+    private func sidebarHeading(_ title: String, count: Int) -> some View {
+        Text(verbatim: "\(title) (\(count.formatted(.number.locale(locale))))")
+            .font(.headline)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
     }
 
     private var panePicker: some View {
@@ -353,6 +357,12 @@ struct JournalView: View {
                         systemImage: journal.interpretationLoadFailed ? "exclamationmark.circle" : "text.bubble"
                     )
                 }
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if !journal.interpretationLoadFailed {
+                let title = showingArchivedInterpretations ? text(.archived) : InterpretationString.archive.text(language)
+                sidebarHeading(title, count: items.count)
             }
         }
         .navigationSplitViewColumnWidth(min: 200, ideal: 256)

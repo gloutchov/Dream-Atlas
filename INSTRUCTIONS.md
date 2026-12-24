@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.19.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.20.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -56,9 +56,9 @@ Open the saved dream in the reading view and choose **Export or Print**. Use **E
 
 ## 8. Static blog
 
-1. Set the **Site title** in **Dream Atlas → Settings → Blog**, or edit it in the **Blog** window. The title is saved on this Mac. Leave the field blank to use **Blog Title**. Enter an HTTPS URL in **Main website URL** to show a house icon in the top-right corner of the home page, stories and archive. Leave the address blank to hide the icon. Select stories under **Saved dreams**. The blog uses the latest saved version of each dream.
+1. Set the **Site title** in **Dream Atlas → Settings → Blog**, or edit it in the **Blog** window. The title is saved on this Mac. Leave the field blank to use **Blog Title**. Enter an HTTPS URL in **Main website URL** to show the house icon on the right of the same header as the logo and title. The header appears on the home page, stories and archive. Leave the address blank to hide the icon. Select stories under **Saved dreams**. The blog uses the latest saved version of each dream.
 2. All boxes start unchecked. Use **Select all** to check every story or clear all checkboxes. A dash means some stories are selected. Activating the checkbox in this state selects every story. Each selected story includes all its images and captions. Clearing the story’s checkbox excludes them from the edition. The site preserves story formatting and links to footnotes at the bottom of the story page. On wide screens, text wraps around images according to the saved layout. On narrow screens, images appear on separate lines.
-3. Click **Generate preview**. On the home page, the logo sits to the left of the title and the dream with the latest date has a larger card. The other cards are the same size, including stories without a photo. The total below the list includes the featured story. Open each story to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. The browser shows the Dream Atlas icon in tabs for the home page and posts, both in local exports and after publishing. External links, including the house icon, open in the browser from the exported or published site. The preview stays offline. If you change the title, main website URL or selection, generate a fresh preview. If the preview reports a loading error, click **Home page** to reload it. During generation or export, **Stop** cancels the operation and keeps the selection.
+3. Click **Generate preview**. The logo and title sit on the left of the header. On the home page, the dream with the latest date has a larger card. The other cards are the same size, including stories without a photo. The total below the list includes the featured story. Open each story to review titles, dates, text, footnotes, links and captions. Use **All stories** or **Home page** to return to the home page. The browser shows the Dream Atlas icon in tabs for the home page and posts, both in local exports and after publishing. External links, including the house icon, open in the browser from the exported or published site. The preview stays offline. If you change the title, main website URL or selection, generate a fresh preview. If the preview reports a loading error, click **Home page** to reload it. During generation or export, **Stop** cancels the operation and keeps the selection.
 4. Click **Export site…**, choose a folder, and confirm with **Export here**. The app creates a new subfolder and adds a suffix if the name is taken. Use **Show in Finder** and open `index.html` in a browser. Keep the site files and folders together. The design follows the system or browser theme and adapts to small screens.
 
 Recognized hashtags appear as words in blog stories and excerpts. For example, `#sea` appears as `sea`. The journal text keeps the `#`. To update an existing edition, generate a fresh preview and export or publish it again.
@@ -103,7 +103,11 @@ AI is optional and starts disabled. Run the provider’s server on the same Mac 
 
 To proofread a sentence in the editor, select it and click **Proofread selection…**. Select text only, leaving out images and footnote markers. Click **Run locally**, compare versions and choose **Apply to selection**. Use `⌘Z` to undo the replacement. Click **Save** to keep it in the journal.
 
-The default text limit is 6,000 UTF-8 bytes, with up to 60 formatted fragments for proofreading. If verification fails, check the service, port, key, model and local-only setup. If the model cannot fit in memory, choose a smaller one. Use trusted local servers.
+In **Settings → Local AI**, change **AI text limit (UTF-8 bytes)** and click **Save**. The initial value is 6,000 and the allowed range is 128 to 24,000 bytes. For example, a story of 8,420 bytes can be processed with a 12,000-byte limit if it fits the model’s context window. The review dialog shows the size of the text when it exceeds the limit. Proofreading also has a default limit of 60 formatted fragments.
+
+Use **Advanced** to set temperature (0–1), maximum response tokens (64–8,192), and timeout (10–300 seconds) for the selected local provider. For Ollama you can also set the context window (512–131,072 tokens) or leave the field blank to use the server configuration. For other local providers, use the model options on the server. A larger window can require more memory. **Restore Defaults** resets the section in which you click it.
+
+If verification fails, check the service, port, key, model and local-only setup. If the model cannot fit in memory, choose a smaller one. Use trusted local servers.
 
 ### Saved interpretations
 
@@ -111,11 +115,13 @@ Open a saved dream and choose **Generate Interpretation…** from the local prov
 
 Open the **Interpretations** tab beside **Journal**. You can browse, search and open saved results with AI turned off. In the journal, use **Interpretations (N)** to see the readings linked to a dream. In a reading, **Open Dream** returns to the original story. The **Interpretation Map** toolbar button opens the 3D graph of model-suggested tags. Its dream-title nodes open interpretations in the archive.
 
-In **Interpretations**, select an entry and click **Archive**. Find it under **Archived** and click **Restore** to return it to the active list. The map shows active interpretations. Click **Delete Interpretation** (the trash button) and confirm to remove that individual reading.
+The **Interpretations** sidebar shows the total number of interpretations in **Active** or **Archived**. Search filters the list while keeping the view total visible. Select an entry and click **Archive**. Find it under **Archived** and click **Restore** to return it to the active list. The map shows active interpretations. Click **Delete Interpretation** (the trash button) and confirm to remove that individual reading.
 
 Dreams and interpretations have independent archive states. **Open Dream** opens the linked story even when it is archived. Interpretation text and tags stay in the local archive and are excluded from the blog.
 
 ### Remote AI
+
+In **Settings → Remote AI**, **AI text limit (UTF-8 bytes)** has the same allowed range as the local tab and is saved independently. If the model reports insufficient context, choose a model with a larger context window or a shorter text.
 
 1. Open **Dream Atlas → Settings → Remote AI**. Choose OpenAI, Grok, Gemini or Claude. Enter that provider’s API key and click **Save key**. Each key is stored separately in Keychain on this Mac. **Remove key** deletes it from this Mac after confirmation.
 2. For Claude, enter the **workspace ID** if your key requires one. Click **Check access and load models**. If you have just pasted the key, **Save key and load models** does both. The check uses your key to read the provider’s catalog. Select an entry under **Remote model**. The choice is saved immediately and the list reflects the access granted by your key. Turn on **Enable remote AI**. You can use it with local AI turned off.

@@ -10,7 +10,13 @@ final class LocalAIPreferences {
         var model: String?
     }
 
-    let limits: LocalAILimits
+    let storyLimit: AIStoryLimitPreference
+    private let configuredLimits: LocalAILimits
+    private var generationOverrides: [LocalAIProvider: LocalAIGenerationOptions] = [:]
+    var generation: LocalAIGenerationOptions {
+        (generationOverrides[provider] ?? configuredLimits.generation).forProvider(provider)
+    }
+    var limits: LocalAILimits { configuredLimits.applying(storyBytes: storyLimit.bytes, generation: generation) }
     private let defaults: UserDefaults
     private var profiles: [LocalAIProvider: Profile]
     var enabled: Bool {
@@ -30,10 +36,11 @@ final class LocalAIPreferences {
         }
     }
 
-    private var profile: Profile { profiles[provider] ?? Profile(port: limits.port(for: provider)) }
+    private var profile: Profile { profiles[provider] ?? Profile(port: configuredLimits.port(for: provider)) }
 
     init(limits: LocalAILimits, defaults: UserDefaults = .standard) {
-        self.limits = limits
+        configuredLimits = limits
+        storyLimit = AIStoryLimitPreference(route: "localAI", defaultBytes: limits.storyBytes, defaults: defaults)
         self.defaults = defaults
         enabled = (defaults.object(forKey: "localAI.enabled") as? Bool) ?? defaults.bool(forKey: "ollama.enabled")
         provider = defaults.string(forKey: "localAI.provider").flatMap(LocalAIProvider.init(rawValue:)) ?? .ollama
@@ -44,6 +51,28 @@ final class LocalAIPreferences {
             let model = saved.flatMap { provider.acceptsModelID($0) ? $0 : nil }
             return (provider, Profile(port: port, model: model))
         })
+        generationOverrides = Dictionary(uniqueKeysWithValues: LocalAIProvider.allCases.compactMap { provider in
+            guard let data = defaults.data(forKey: Self.generationKey(for: provider)),
+                  let options = try? JSONDecoder().decode(LocalAIGenerationOptions.self, from: data),
+                  options.isValid else { return nil }
+            return (provider, options.forProvider(provider))
+        })
+    }
+
+    func saveGeneration(_ options: LocalAIGenerationOptions) {
+        let options = options.forProvider(provider)
+        guard options.isValid, let encoded = try? JSONEncoder().encode(options) else { return }
+        generationOverrides[provider] = options
+        defaults.set(encoded, forKey: Self.generationKey(for: provider))
+    }
+
+    func resetGeneration() {
+        generationOverrides.removeValue(forKey: provider)
+        defaults.removeObject(forKey: Self.generationKey(for: provider))
+    }
+
+    private static func generationKey(for provider: LocalAIProvider) -> String {
+        "localAI.\(provider.rawValue).generation"
     }
 
     func savePort(_ value: Int, availableModels: [String]) {

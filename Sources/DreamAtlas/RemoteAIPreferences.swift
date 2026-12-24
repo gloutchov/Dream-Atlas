@@ -33,7 +33,9 @@ final class RemoteAIPreferences {
         var provider: RemoteAIProvider { connection.provider }
     }
 
-    let limits: LocalAILimits
+    let storyLimit: AIStoryLimitPreference
+    private let configuredLimits: LocalAILimits
+    var limits: LocalAILimits { configuredLimits.applying(storyBytes: storyLimit.bytes) }
     private let defaults: UserDefaults
     private let keys: KeyStore
     private let makeClient: ClientFactory
@@ -52,7 +54,8 @@ final class RemoteAIPreferences {
          makeClient: @escaping ClientFactory = { connection, key, limits in
              RemoteAIClient(provider: connection.provider, key: key, workspace: connection.workspace, limits: limits)
          }) {
-        self.limits = limits
+        configuredLimits = limits
+        storyLimit = AIStoryLimitPreference(route: "remoteAI", defaultBytes: limits.storyBytes, defaults: defaults)
         self.defaults = defaults
         self.keys = keys
         self.makeClient = makeClient

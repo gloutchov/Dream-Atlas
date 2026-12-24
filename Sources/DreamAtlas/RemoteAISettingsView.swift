@@ -52,6 +52,7 @@ struct RemoteAISettingsView: View {
             .disabled(probe != nil)
             if probe != nil { ProgressView(text(.verifying)) }
             if let feedback { Text(text(feedback)).fixedSize(horizontal: false, vertical: true) }
+            AIStoryLimitSettings(language: language, preference: preferences.storyLimit)
         }
         .formStyle(.grouped)
         .onAppear(perform: reset)

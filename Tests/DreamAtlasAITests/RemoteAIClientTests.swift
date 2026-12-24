@@ -145,9 +145,14 @@ private func expectedHost(_ provider: RemoteAIProvider) -> String {
 func appliesRemoteCorrectionAndDecodesInterpretation(provider: RemoteAIProvider) async throws {
     let style = StoryStyle()
     let original = StoryDocument(runs: [.text("A synthetik dream", style)])
-    let client = RemoteAIClient(provider: provider, key: "fixture-key", limits: .defaults) { request in
+    let longText = String(repeating: "Synthetic journal text. ", count: 300)
+    let longStory = StoryDocument(runs: [.text(longText, style)])
+    let limits = LocalAILimits.defaults.applying(storyBytes: 12_000)
+    let client = RemoteAIClient(provider: provider, key: "fixture-key", limits: limits) { request in
         let body = try #require(request.httpBody)
-        let correction = String(decoding: body, as: UTF8.self).contains("fragments")
+        let requestText = String(decoding: body, as: UTF8.self)
+        let correction = requestText.contains("fragments")
+        if !correction { #expect(requestText.contains(longText)) }
         let text = correction ? #"{"fragments":["A synthetic dream"]}"#
                               : #"{"interpretation":"The setting may suggest a transition.","tags":["change"]}"#
         let envelope: [String: Any]
@@ -166,9 +171,18 @@ func appliesRemoteCorrectionAndDecodesInterpretation(provider: RemoteAIProvider)
     let correction = try await assistance.run(.correction, story: original, model: "test-model", language: .english)
     guard case let .correction(revised) = correction else { Issue.record("Expected correction"); return }
     #expect(revised.runs == [.text("A synthetic dream", style)])
-    let interpretation = try await assistance.run(.interpretation, story: original, model: "test-model", language: .english)
+    let interpretation = try await assistance.run(.interpretation, story: longStory, model: "test-model", language: .english)
     guard case let .interpretation(content) = interpretation else { Issue.record("Expected interpretation"); return }
     #expect(content.tags == ["change"])
+}
+
+@Test func reportsRemoteContextFailureWithoutExposingTheProviderMessage() async {
+    let client = RemoteAIClient(provider: .openAI, key: "fixture-key", limits: .defaults) { _ in
+        (400, Data(#"{"error":{"code":"context_length_exceeded","message":"Provider fixture details"}}"#.utf8))
+    }
+    await #expect(throws: RemoteAIError.contextExceeded) {
+        try await client.complete(model: "test-model", instructions: "Fixture", input: "Synthetic", structured: false)
+    }
 }
 
 @Test func propagatesRemoteCancellation() async {

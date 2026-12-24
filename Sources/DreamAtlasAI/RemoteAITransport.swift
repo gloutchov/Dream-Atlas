@@ -18,7 +18,8 @@ struct RemoteAITransport: Sendable {
         defer { session.finishTasksAndInvalidate() }
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw RemoteAIError.invalidResponse }
-        guard (200...299).contains(http.statusCode) else { return (http.statusCode, Data()) }
+        let contextError = request.httpMethod == "POST" && AIContextFailure.canReportContext(http.statusCode)
+        guard (200...299).contains(http.statusCode) || contextError else { return (http.statusCode, Data()) }
         guard http.expectedContentLength <= responseBytes else { throw RemoteAIError.invalidResponse }
         var data = Data()
         for try await byte in bytes {

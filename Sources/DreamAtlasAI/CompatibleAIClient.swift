@@ -51,6 +51,7 @@ struct CompatibleAIClient: LocalAIModelClient {
             model: model,
             messages: [.init(role: "system", content: instructions), .init(role: "user", content: input)],
             max_tokens: limits.outputTokens,
+            temperature: limits.generation.temperature,
             response_format: structured && provider == .lmStudio ? .init() : nil,
             enable_tools: provider == .unsloth ? false : nil,
             strata_mcp: provider == .strata ? false : nil
@@ -77,6 +78,9 @@ struct CompatibleAIClient: LocalAIModelClient {
 
     private func request<T: Decodable>(_ route: LocalAIRoute, body: Data? = nil) async throws -> T {
         let response = try await http.request(route, body: body, credential: credential)
+        if route == .chat, AIContextFailure.canReportContext(response.code), AIContextFailure.matches(response.data) {
+            throw LocalAIError.contextExceeded
+        }
         switch response.code {
         case 401, 403: throw LocalAIError.credential
         case 404 where route == .chat: throw LocalAIError.modelUnavailable
@@ -199,11 +203,11 @@ struct CompatibleAIClient: LocalAIModelClient {
         let model: String
         let messages: [Message]
         let max_tokens: Int
+        let temperature: Double
         let response_format: JSONFormat?
         let enable_tools: Bool?
         let strata_mcp: Bool?
         let stream = false
-        let temperature = 0
     }
 
     private struct ChatResponse: Decodable {

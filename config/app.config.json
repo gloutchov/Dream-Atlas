@@ -13,7 +13,8 @@
     "storyBytes": 6000,
     "fragmentCount": 60,
     "responseBytes": 262144,
-    "outputTokens": 2048
+    "outputTokens": 2048,
+    "temperature": 0
   },
   "journalLimits": {
     "titleCharacters": 160,

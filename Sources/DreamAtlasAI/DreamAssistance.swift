@@ -32,13 +32,16 @@ package struct DreamAssistance: Sendable {
                                 language: InterfaceLanguage) throws -> Request {
         let text = story.plainText
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw LocalAIError.emptyStory }
-        guard text.utf8.count <= limits.storyBytes else { throw LocalAIError.storyTooLong }
+        let bytes = text.utf8.count
+        guard bytes <= limits.storyBytes else { throw LocalAIError.inputTooLong(bytes: bytes, limit: limits.storyBytes) }
         if action == .correction {
             let fragments = story.runs.enumerated().compactMap { index, run -> Fragment? in
                 guard case let .text(text, style) = run, text.contains(where: { !$0.isWhitespace }) else { return nil }
                 return Fragment(index: index, text: text, style: style)
             }
-            guard fragments.count <= limits.fragmentCount else { throw LocalAIError.storyTooLong }
+            guard fragments.count <= limits.fragmentCount else {
+                throw LocalAIError.tooManyFragments(count: fragments.count, limit: limits.fragmentCount)
+            }
             let excerpts = fragments.map(\.text)
             let input = try JSONEncoder().encode(Corrections(fragments: excerpts))
             return Request(action: action, story: story, fragments: fragments,

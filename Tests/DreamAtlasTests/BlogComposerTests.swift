@@ -159,12 +159,21 @@ func previewsAndExportsTheMainWebsiteLinkOnEveryPage(language: InterfaceLanguage
     defer { try? FileManager.default.removeItem(at: parent) }
     let exported = try BlogExporter.write(site, inside: parent)
 
+    let logoPath = try #require(site.files.keys.first { $0.hasPrefix("assets/dream-atlas-logo-") })
     for path in [BlogSite.homePath, "posts/synthetic-story.html", BlogSite.archivePath] {
         let url = try #require(URL(string: "\(BlogSite.previewScheme)://\(BlogSite.previewHost)/\(path)"))
         let file = try #require(site.previewFile(at: url))
         let html = try file.read()
         let text = String(decoding: html, as: UTF8.self)
-        #expect(text.contains("class=\"site-link\" href=\"https://example.test/site?a=1&amp;b=2\" rel=\"noreferrer\" aria-label=\"\(label)\""))
+        let start = try #require(text.range(of: "<header class=\"masthead"))
+        let end = try #require(text.range(of: "</header>", range: start.upperBound..<text.endIndex))
+        let header = text[start.lowerBound..<end.upperBound]
+        let logoRoot = path.hasPrefix("posts/") ? "../" : ""
+        let logo = try #require(header.range(of: "class=\"masthead-logo\" src=\"\(logoRoot)\(logoPath)\""))
+        let title = try #require(header.range(of: ">Review<"))
+        let link = try #require(header.range(of: "class=\"site-link\" href=\"https://example.test/site?a=1&amp;b=2\" rel=\"noreferrer\" aria-label=\"\(label)\""))
+        #expect(logo.upperBound < title.lowerBound && title.upperBound < link.lowerBound)
+        #expect(text.components(separatedBy: "class=\"site-link\"").count == 2)
         #expect(text.contains("<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\""))
         #expect(text.contains("<meta name=\"referrer\" content=\"no-referrer\">"))
         #expect(try Data(contentsOf: exported.appendingPathComponent(path)) == html)

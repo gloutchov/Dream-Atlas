@@ -32,7 +32,6 @@ body {
 }
 .shell { width: min(100% - 2.5rem, 67rem); margin: 0 auto; padding: 2rem 0 4rem; }
 .masthead {
-  position: relative;
   display: flex;
   align-items: center;
   gap: clamp(.85rem, 3vw, 2rem);
@@ -45,10 +44,10 @@ body {
   height: auto;
   border-radius: 20%;
 }
-.masthead h1 { min-width: 0; }
-.masthead:has(.site-link) { padding-top: clamp(3.5rem, 9vw, 8rem); }
-.masthead .site-link { position: absolute; inset-block-start: 0; inset-inline-end: 0; }
-.page-nav:has(.site-link) { display: flex; align-items: center; gap: .75rem; }
+.masthead h1, .masthead-title { min-width: 0; }
+.masthead-compact { padding: 0 0 .9rem; margin-bottom: 1rem; gap: .85rem; }
+.masthead-compact .masthead-logo { width: clamp(2.4rem, 6vw, 3.2rem); }
+.masthead-title { margin: 0; font-size: clamp(1.2rem, 3vw, 1.65rem); line-height: 1.15; }
 .site-link {
   display: grid;
   place-items: center;
@@ -140,6 +139,7 @@ figcaption { margin-top: .5rem; text-align: center; color: var(--muted); font: .
   .featured .card-media { aspect-ratio: 4/3; }
 }
 @media (max-width: 34rem) {
+  .masthead h1 { font-size: clamp(2rem, 8vw, 2.65rem); }
   .figure-left, .figure-right { float: none; width: auto; margin: 1.15rem 0; }
   .shell { padding-top: 1.3rem; padding-bottom: 2.5rem; }
   .card-text { padding: 1.1rem; }

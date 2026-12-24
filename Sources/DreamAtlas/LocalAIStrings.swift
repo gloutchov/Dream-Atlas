@@ -103,6 +103,16 @@ enum LocalAIString {
         case (.issue(.inferenceKeyRequired), .english): "Use an Unsloth inference-only key. The server must support checking its scope."
         case (.issue(.emptyStory), .italian): "Il racconto salvato non contiene testo."
         case (.issue(.emptyStory), .english): "The saved story has no text."
+        case let (.issue(.inputTooLong(bytes, limit)), _):
+            AISettingsString.overLimit(bytes, limit, remote: false).text(language)
+        case let (.issue(.tooManyFragments(count, limit)), .italian):
+            "La correzione ha \(count) frammenti di testo. Il limite è \(limit). Seleziona un passaggio più breve."
+        case let (.issue(.tooManyFragments(count, limit)), .english):
+            "Proofreading has \(count) text fragments. The limit is \(limit). Select a shorter passage."
+        case (.issue(.contextExceeded), .italian):
+            "Il modello ha segnalato un contesto insufficiente. Aumenta la finestra di contesto o prova un testo più breve."
+        case (.issue(.contextExceeded), .english):
+            "The model reported insufficient context. Increase the context window or try a shorter text."
         case (.issue(.storyTooLong), .italian): "Il testo supera il limite impostato per l’elaborazione AI."
         case (.issue(.storyTooLong), .english): "The text exceeds the configured AI processing limit."
         case (.issue(.interpretationSaveFailed), .italian): "Non è stato possibile salvare l’interpretazione."
