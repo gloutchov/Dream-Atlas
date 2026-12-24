@@ -43,10 +43,10 @@ package struct RemoteAIClient: DreamAIClient {
         throw RemoteAIError.invalidResponse
     }
 
-    package func complete(model: String, instructions: String, input: String, structured: Bool) async throws -> String {
+    package func complete(model: String, instructions: String, input: String, output: DreamAIOutput) async throws -> String {
         guard provider.acceptsModelID(model), let url = provider.generationURL(model: model) else { throw RemoteAIError.model }
         let body = try provider.generationBody(model: model, instructions: instructions, input: input,
-                                               maxTokens: limits.outputTokens, structured: structured)
+                                               maxTokens: limits.outputTokens, structured: output != .text)
         let data = try await request(url, body: body)
         return try provider.generatedText(from: data)
     }

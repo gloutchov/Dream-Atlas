@@ -25,7 +25,7 @@ public struct DreamSummary: Identifiable, Sendable {
     public let date: Date
     public let tags: Set<String>
     public let isArchived: Bool
-    private let body: String
+    package let body: String
 
     public init(id: UUID, title: String, date: Date, body: String, tagEdits: DreamTagEdits, isArchived: Bool = false) {
         self.init(id: id, title: title, date: date, body: body, tags: tagEdits.tags(in: body), isArchived: isArchived)

@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.20.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.21.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -130,6 +130,17 @@ In **Impostazioni → AI remota**, il campo **Limite testo AI (byte UTF-8)** ha 
 Il testo inviato segue le regole del provider scelto. L’app esclude immagini, note e metadati del diario. Le interpretazioni accettate si salvano nel diario locale con la procedura abituale. **Interrompi** ferma l’attesa su questo Mac. Il provider potrebbe aver già ricevuto il testo. Disattiva **Attiva l’AI remota** per togliere l’opzione dai flussi di assistenza.
 
 Per OpenAI usa una [chiave della piattaforma API](https://developers.openai.com/api/docs/guides/api-keys). La [fatturazione API](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform) è separata dall’abbonamento ChatGPT. Ogni altro provider usa la propria chiave API.
+
+### Chat e wiki del diario
+
+1. Premi **Chat e wiki** nella barra strumenti per mostrare il pannello a destra. Nel menu **Modello** scegli il modello locale o remoto configurato in Impostazioni.
+2. Seleziona un sogno per parlare del racconto salvato e delle interpretazioni collegate. Selezionando un’interpretazione passi all’ambito del sogno a cui appartiene. Usa il pulsante **Mostra la chat di tutto il diario** per togliere la selezione. Nell’ambito **Tutto il diario** l’app cerca sul Mac fra sogni e interpretazioni, inclusi quelli archiviati, e prepara gli estratti pertinenti. **Fonti del diario** permette di riaprire le voci citate.
+3. Per un modello remoto, **Rivedi invio…** mostra l’indirizzo del provider, il modello, le istruzioni, la cronologia selezionata e gli estratti. Premi **Invia** per autorizzare quel messaggio. Attiva **Includi estratti della wiki** per autorizzarne la preparazione e conferma separatamente l’invio degli estratti o della cronologia che ne deriva.
+4. Le conversazioni sono distinte per sogno e intero diario. Restano in memoria durante l’uso e vengono azzerate quando cambia l’archivio. **Nuova chat** consente di azzerare la conversazione corrente dopo conferma. La finestra di contesto e il limite AI regolabile determinano quanto testo entra in ogni richiesta.
+
+Nella scheda **Wiki**, premi **Analizza il sogno** per generare una pagina relativa alla selezione oppure **Analizza il prossimo sogno** per elaborare una voce ancora priva di pagina. Ogni analisi può proporre tag anche partendo da un sogno senza tag, indicare sinonimi e motivare collegamenti tra fonti. Le pagine restano nella wiki locale dopo la chiusura dell’app. **Rivedi tag…** apre la proposta. Seleziona i tag che vuoi aggiungere e premi **Salva i tag selezionati**.
+
+L’app aggiorna indice, pagine tematiche e registro quando completa un’analisi. Se il testo, il titolo o la data di una fonte cambiano, o la fonte viene eliminata, l’app ritira le pagine che la citano. Puoi poi analizzare di nuovo il sogno. Le pagine Markdown sono nella sottocartella privata `wiki/` dell’archivio. Il file `current` identifica l’edizione che contiene `index.md` e `log.md`.
 
 ## 10. Aggiornamento, copie e rimozione
 

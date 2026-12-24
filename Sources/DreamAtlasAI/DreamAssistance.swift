@@ -57,7 +57,7 @@ package struct DreamAssistance: Sendable {
 
     package func run(_ request: Request, model: String) async throws -> DreamAssistanceResult {
         let output = try await client.complete(model: model, instructions: request.instructions, input: request.input,
-                                               structured: request.action == .correction)
+                                               output: request.action == .correction ? .corrections : .text)
         switch request.action {
         case .correction:
             guard let corrections = try? JSONDecoder().decode(Corrections.self, from: Data(output.utf8)),
@@ -71,15 +71,7 @@ package struct DreamAssistance: Sendable {
     }
 
     private func interpret(_ output: String) throws -> InterpretationContent {
-        let response = output.trimmingCharacters(in: .whitespacesAndNewlines)
-        let lines = response.split(separator: "\n", omittingEmptySubsequences: false)
-        let payload: String
-        if let first = lines.first, ["```json", "```"].contains(first.lowercased()), lines.last == "```" {
-            payload = lines.dropFirst().dropLast().joined(separator: "\n")
-        } else {
-            payload = response
-        }
-        guard let decoded = try? JSONDecoder().decode(InterpretationResponse.self, from: Data(payload.utf8)),
+        guard let decoded = try? JSONDecoder().decode(InterpretationResponse.self, from: AIJSON.payload(output)),
               let content = InterpretationContent(text: decoded.interpretation, tags: decoded.tags) else {
             throw LocalAIError.invalidResponse
         }

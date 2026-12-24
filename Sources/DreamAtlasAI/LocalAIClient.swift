@@ -9,9 +9,11 @@ package enum LocalAIError: Error, Equatable {
     case tooManyFragments(count: Int, limit: Int)
 }
 
+package enum DreamAIOutput: Sendable { case text, corrections, wiki }
+
 package protocol DreamAIClient: Sendable {
     var limits: LocalAILimits { get }
-    func complete(model: String, instructions: String, input: String, structured: Bool) async throws -> String
+    func complete(model: String, instructions: String, input: String, output: DreamAIOutput) async throws -> String
 }
 
 package protocol LocalAIModelClient: DreamAIClient {

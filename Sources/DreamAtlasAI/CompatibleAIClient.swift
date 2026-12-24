@@ -43,7 +43,7 @@ struct CompatibleAIClient: LocalAIModelClient {
         return usable.sorted()
     }
 
-    func complete(model: String, instructions: String, input: String, structured: Bool) async throws -> String {
+    func complete(model: String, instructions: String, input: String, output: DreamAIOutput) async throws -> String {
         guard provider.acceptsModelID(model), try await localModels().contains(model) else {
             throw LocalAIError.modelUnavailable
         }
@@ -52,7 +52,7 @@ struct CompatibleAIClient: LocalAIModelClient {
             messages: [.init(role: "system", content: instructions), .init(role: "user", content: input)],
             max_tokens: limits.outputTokens,
             temperature: limits.generation.temperature,
-            response_format: structured && provider == .lmStudio ? .init() : nil,
+            response_format: provider == .lmStudio ? .init(output) : nil,
             enable_tools: provider == .unsloth ? false : nil,
             strata_mcp: provider == .strata ? false : nil
         )
@@ -180,24 +180,23 @@ struct CompatibleAIClient: LocalAIModelClient {
 
         struct JSONFormat: Encodable {
             struct Definition: Encodable {
-                struct Schema: Encodable {
-                    struct TextArray: Encodable {
-                        struct Item: Encodable { let type = "string" }
-                        let type = "array"
-                        let items = Item()
-                    }
-                    let type = "object"
-                    let properties = ["fragments": TextArray()]
-                    let required = ["fragments"]
-                    let additionalProperties = false
-                }
-                let name = "corrections"
+                let name: String
                 let strict = true
-                let schema = Schema()
+                let schema: AIResponseSchema
             }
 
             let type = "json_schema"
-            let json_schema = Definition()
+            let json_schema: Definition
+
+            init?(_ output: DreamAIOutput) {
+                switch output {
+                case .text: return nil
+                case .corrections:
+                    json_schema = Definition(name: "corrections", schema: .corrections)
+                case .wiki:
+                    json_schema = Definition(name: "wiki_analysis", schema: .wiki)
+                }
+            }
         }
 
         let model: String

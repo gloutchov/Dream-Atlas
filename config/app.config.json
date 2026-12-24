@@ -16,6 +16,15 @@
     "outputTokens": 2048,
     "temperature": 0
   },
+  "assistant": {
+    "sources": 8,
+    "excerptBytes": 1500,
+    "historyTurns": 8,
+    "replyBytes": 12000,
+    "conversations": 16,
+    "wikiNotes": 2000,
+    "wikiStateBytes": 33554432
+  },
   "journalLimits": {
     "titleCharacters": 160,
     "bodyBytes": 262144,

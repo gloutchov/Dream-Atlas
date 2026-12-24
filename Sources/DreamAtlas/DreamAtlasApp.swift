@@ -9,9 +9,11 @@ struct DreamAtlasApp: App {
     @AppStorage private var language: LanguagePreference
     @AppStorage private var appearance: AppearancePreference
     @State private var journal: JournalSession?
+    @State private var assistantWorkspace: JournalAssistantWorkspace?
     @State private var blogPublicationHistory: BlogPublicationHistory?
     @State private var archiveIssue: JournalError?
     private let limits: JournalLimits
+    private let assistantLimits: AssistantLimits
     @State private var pagesPreferences: PagesPreferences
     @State private var aiPreferences: LocalAIPreferences
     @State private var remoteAIPreferences: RemoteAIPreferences
@@ -29,6 +31,7 @@ struct DreamAtlasApp: App {
         _language = AppStorage(wrappedValue: configuration.language, "language")
         _appearance = AppStorage(wrappedValue: configuration.appearance, "appearance")
         limits = configuration.journalLimits
+        assistantLimits = configuration.assistant
         _pagesPreferences = State(initialValue: PagesPreferences(timeout: configuration.pagesRequestTimeoutSeconds))
         _aiPreferences = State(initialValue: LocalAIPreferences(limits: configuration.localAI))
         _remoteAIPreferences = State(initialValue: RemoteAIPreferences(limits: configuration.localAI))
@@ -66,8 +69,8 @@ struct DreamAtlasApp: App {
 
     @ViewBuilder
     private func journalContent(_ language: InterfaceLanguage) -> some View {
-        if let journal, let blogPublicationHistory {
-            JournalView(journal: journal, language: language)
+        if let journal, let blogPublicationHistory, let assistantWorkspace {
+            JournalView(journal: journal, assistant: assistantWorkspace, language: language)
                 .environment(blogPublicationHistory)
         } else if let archiveIssue {
             ContentUnavailableView {
@@ -85,7 +88,10 @@ struct DreamAtlasApp: App {
             let applicationSupport = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                                  appropriateFor: nil, create: true)
             let store = try SwiftDataDreamStore(applicationSupport: applicationSupport, limits: limits)
-            journal = try JournalSession(store: store, limits: limits)
+            let session = try JournalSession(store: store, limits: limits)
+            assistantWorkspace = JournalAssistantWorkspace(journal: session, wikiFolder: store.wikiFolder,
+                                                          limits: assistantLimits)
+            journal = session
             blogPublicationHistory = BlogPublicationHistory(file: store.publicationHistoryFile)
             archiveIssue = nil
         } catch {

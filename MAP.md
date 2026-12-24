@@ -8,6 +8,8 @@ Dream-Atlas/
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa 3D
 |   |   |-- JournalView.swift # Viste Attivi e Archiviati, contatori, ripristino e conferme di cancellazione
+|   |   |-- JournalAssistant*.swift # Chat, selezione del provider, stato della sessione e consensi
+|   |   |-- JournalWikiPanel.swift # Pagine e revisione dei tag suggeriti
 |   |   |-- InterpretationArchiveView.swift # Consultazione delle interpretazioni salvate
 |   |   |-- CorrelationMapView.swift # Grafi di sogni e interpretazioni, filtri e navigazione
 |   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
@@ -16,7 +18,8 @@ Dream-Atlas/
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   |-- AIStoryLimit*.swift # Limiti di testo separati e controlli condivisi
 |   |   `-- LocalAI*.swift   # Preferenze e parametri per provider locale
-|   |-- DreamAtlasAI/  # Provider locali e remoti, cataloghi, trasporti e diagnosi del contesto
+|   |-- DreamAtlasAI/  # Provider locali e remoti, assistenza, payload limitati della chat e della wiki
+|   |-- DreamAtlasWiki/ # Ricerca locale, provenienza, stato della wiki e pagine Markdown
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, intestazione comune con link al sito principale, copie delle immagini ed esportazione atomica
 |   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
 |   |   |-- BlogWorkspace.swift   # File provvisori privati, limiti disco e pulizia
@@ -30,7 +33,8 @@ Dream-Atlas/
 |-- ThirdParty/libwebp/      # Sorgenti ufficiali libwebp, interfaccia C e avvisi di licenza
 |-- Tests/
 |   |-- DreamAtlasTests/     # Selezione, anteprima, export e capacità del blog, preferenze AI
-|   |-- DreamAtlasAITests/ # Test sintetici per richieste, risposte e sicurezza dei provider AI
+|   |-- DreamAtlasAITests/ # Test sintetici per provider, budget, ricerca e cronologia della chat
+|   |-- DreamAtlasWikiTests/ # Ingest, provenienza, invalidazione e sicurezza dei file wiki
 |   |-- DreamAtlasBlogTests/ # Selezione, conteggio, hashtag, HTML, validazione link, metadati ed export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
@@ -73,6 +77,8 @@ Dream-Atlas/
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and 3D map
 |   |   |-- JournalView.swift # Active and Archived views, counts, restoration and deletion confirmations
+|   |   |-- JournalAssistant*.swift # Chat, provider selection, session state and consent
+|   |   |-- JournalWikiPanel.swift # Wiki pages and suggested tag review
 |   |   |-- InterpretationArchiveView.swift # Reading saved interpretations
 |   |   |-- CorrelationMapView.swift # Dream and interpretation graphs, filters and navigation
 |   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
@@ -81,7 +87,8 @@ Dream-Atlas/
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   |-- AIStoryLimit*.swift # Independent text limits and shared controls
 |   |   `-- LocalAI*.swift   # Preferences and per-provider local parameters
-|   |-- DreamAtlasAI/  # Local and remote providers, catalogs, transports and context diagnostics
+|   |-- DreamAtlasAI/  # Local and remote providers, assistance, bounded chat and wiki payloads
+|   |-- DreamAtlasWiki/ # Local search, provenance, wiki state and Markdown pages
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, shared header with main website link, image derivatives and atomic export
 |   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG
 |   |   |-- BlogWorkspace.swift   # Private working files, free-space checks and cleanup
@@ -95,7 +102,8 @@ Dream-Atlas/
 |-- ThirdParty/libwebp/      # Upstream libwebp sources, C interface and license notices
 |-- Tests/
 |   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks, AI preferences
-|   |-- DreamAtlasAITests/ # Synthetic tests for AI requests, responses and provider security
+|   |-- DreamAtlasAITests/ # Synthetic tests for providers, chat budget, retrieval and history
+|   |-- DreamAtlasWikiTests/ # Ingest, provenance, invalidation and wiki file safety
 |   |-- DreamAtlasBlogTests/ # Selection, story counts, hashtags, HTML, link validation, metadata and export
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF

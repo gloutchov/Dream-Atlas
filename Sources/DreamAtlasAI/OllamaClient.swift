@@ -19,7 +19,7 @@ package struct OllamaClient: LocalAIModelClient {
         return Set(response.models.filter(\.isLocal).map(\.name).filter(LocalAIProvider.ollama.acceptsModelID)).sorted()
     }
 
-    package func complete(model: String, instructions: String, input: String, structured: Bool) async throws -> String {
+    package func complete(model: String, instructions: String, input: String, output: DreamAIOutput) async throws -> String {
         guard LocalAIProvider.ollama.acceptsModelID(model) else { throw LocalAIError.modelUnavailable }
         guard try await localModels().contains(model) else { throw LocalAIError.modelUnavailable }
         let info: ModelInfo = try await request(.ollamaShow, body: JSONEncoder().encode(ModelQuery(model: model)))
@@ -28,7 +28,7 @@ package struct OllamaClient: LocalAIModelClient {
         let requestBody = ChatRequest(model: model, messages: [
             .init(role: "system", content: instructions),
             .init(role: "user", content: input)
-        ], format: structured ? "json" : nil,
+        ], format: ChatRequest.Format(output),
         options: .init(num_predict: limits.outputTokens, temperature: limits.generation.temperature,
                        num_ctx: limits.generation.contextTokens))
         let body = try JSONEncoder().encode(requestBody)
@@ -117,9 +117,30 @@ package struct OllamaClient: LocalAIModelClient {
             let temperature: Double
             let num_ctx: Int?
         }
+        enum Format: Encodable {
+            case json
+            case schema(AIResponseSchema)
+
+            init?(_ output: DreamAIOutput) {
+                switch output {
+                case .text: return nil
+                case .corrections: self = .json
+                case .wiki: self = .schema(.wiki)
+                }
+            }
+
+            func encode(to encoder: any Encoder) throws {
+                var value = encoder.singleValueContainer()
+                switch self {
+                case .json: try value.encode("json")
+                case let .schema(schema): try value.encode(schema)
+                }
+            }
+        }
+
         let model: String
         let messages: [Message]
-        let format: String?
+        let format: Format?
         let options: Options
         let stream = false
     }

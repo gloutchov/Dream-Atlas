@@ -15,17 +15,21 @@ let package = Package(
                 cSettings: [.headerSearchPath(".")]),
         .target(name: "DreamAtlasBlog", dependencies: ["DreamAtlasCore", "DreamAtlasBranding", "DreamAtlasWebP"]),
         .target(name: "DreamAtlasPages", dependencies: ["DreamAtlasCore", "DreamAtlasBlog"]),
-        .target(name: "DreamAtlasAI", dependencies: ["DreamAtlasCore"]),
+        .target(name: "DreamAtlasWiki", dependencies: ["DreamAtlasCore"]),
+        .target(name: "DreamAtlasAI", dependencies: ["DreamAtlasCore", "DreamAtlasWiki"]),
         .executableTarget(name: "DreamAtlas", dependencies: [
             "DreamAtlasCore", "DreamAtlasStorage", "DreamAtlasDocument", "DreamAtlasBlog", "DreamAtlasBranding",
-            "DreamAtlasPages", "DreamAtlasAI"
+            "DreamAtlasPages", "DreamAtlasAI", "DreamAtlasWiki"
         ]),
-        .testTarget(name: "DreamAtlasTests", dependencies: ["DreamAtlas", "DreamAtlasBlog", "DreamAtlasCore"]),
+        .testTarget(name: "DreamAtlasTests", dependencies: [
+            "DreamAtlas", "DreamAtlasBlog", "DreamAtlasCore", "DreamAtlasAI", "DreamAtlasWiki"
+        ]),
         .testTarget(name: "DreamAtlasCoreTests", dependencies: ["DreamAtlasCore"]),
         .testTarget(name: "DreamAtlasStorageTests", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"]),
         .testTarget(name: "DreamAtlasDocumentTests", dependencies: ["DreamAtlasCore", "DreamAtlasDocument"]),
         .testTarget(name: "DreamAtlasBlogTests", dependencies: ["DreamAtlasCore", "DreamAtlasBlog"]),
-        .testTarget(name: "DreamAtlasAITests", dependencies: ["DreamAtlasCore", "DreamAtlasAI"]),
+        .testTarget(name: "DreamAtlasAITests", dependencies: ["DreamAtlasCore", "DreamAtlasAI", "DreamAtlasWiki"]),
+        .testTarget(name: "DreamAtlasWikiTests", dependencies: ["DreamAtlasCore", "DreamAtlasWiki"]),
         .testTarget(name: "DreamAtlasPagesTests", dependencies: ["DreamAtlasCore", "DreamAtlasBlog", "DreamAtlasPages"])
     ]
 )
