@@ -2,7 +2,7 @@ import DreamAtlasCore
 import Foundation
 
 package enum RemoteAIError: Error, Equatable {
-    case credential, keychain, model, workspace, unavailable, timedOut, rateLimited, rejected, invalidResponse
+    case credential, keychain, model, workspace, unavailable, timedOut, rateLimited, rejected, invalidResponse, contextExceeded
 }
 
 package struct RemoteAIClient: DreamAIClient {
@@ -86,6 +86,10 @@ package struct RemoteAIClient: DreamAIClient {
             throw RemoteAIError.unavailable
         }
         try Task.checkCancellation()
+        if body != nil, AIContextFailure.canReportContext(status), data.count <= limits.responseBytes,
+           AIContextFailure.matches(data) {
+            throw RemoteAIError.contextExceeded
+        }
         switch status {
         case 200...299:
             guard data.count <= limits.responseBytes else { throw RemoteAIError.invalidResponse }

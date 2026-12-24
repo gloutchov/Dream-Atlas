@@ -95,6 +95,35 @@ func rejectsIncompleteInterpretationResponses(_ response: String) async throws {
     }
 }
 
+@Test func interpretsLongUTF8TextWithTheConfiguredOllamaOptions() async throws {
+    let text = String(repeating: "è", count: 4_000)
+    let story = StoryDocument(runs: [.text(text, StoryStyle())])
+    let mock = MockOllama(completion: #"{"interpretation":"An invented interpretation.","tags":["fixture"]}"#)
+    let options = LocalAIGenerationOptions(temperature: 0.4, contextTokens: 8_192,
+                                          outputTokens: 3_000, timeoutSeconds: 180)
+    let limits = LocalAILimits.defaults.applying(storyBytes: 8_000, generation: options)
+    let client = OllamaClient(port: 11434, limits: limits) { request in
+        if request.url?.path == "/api/chat" { #expect(request.timeoutInterval == 180) }
+        return try await mock.send(request)
+    }
+    guard case let .interpretation(content) = try await DreamAssistance(client: client)
+        .run(.interpretation, story: story, model: model, language: .italian) else {
+        Issue.record("Expected an interpretation")
+        return
+    }
+    #expect(content.tags == ["fixture"])
+    let body = try #require(await mock.snapshot().body)
+    let request = try #require(JSONSerialization.jsonObject(with: Data(body.utf8)) as? [String: Any])
+    let settings = try #require(request["options"] as? [String: Any])
+    #expect(settings["num_ctx"] as? Int == 8_192)
+    #expect(settings["num_predict"] as? Int == 3_000)
+    #expect(settings["temperature"] as? Double == 0.4)
+    let messages = try #require(request["messages"] as? [[String: String]])
+    let user = try #require(messages.last?["content"])
+    let payload = try JSONDecoder().decode([String: String].self, from: Data(user.utf8))
+    #expect(payload["story"] == text)
+}
+
 @Test func rejectsCloudAtTheLastCheckBeforeSendingStoryText() async throws {
     let mock = MockOllama(mode: .cloudReenabled)
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
@@ -129,8 +158,9 @@ func rejectsIncompleteInterpretationResponses(_ response: String) async throws {
     let mock = MockOllama(completion: #"{"fragments":[]}"#)
     let client = OllamaClient(port: 11434, limits: .defaults, send: { try await mock.send($0) })
     let assistant = DreamAssistance(client: client)
-    await #expect(throws: LocalAIError.storyTooLong) {
-        let huge = StoryDocument(runs: [.text(String(repeating: "a", count: LocalAILimits.defaults.storyBytes + 1), StoryStyle())])
+    let size = LocalAILimits.defaults.storyBytes + 1
+    await #expect(throws: LocalAIError.inputTooLong(bytes: size, limit: 6_000)) {
+        let huge = StoryDocument(runs: [.text(String(repeating: "a", count: size), StoryStyle())])
         return try await assistant.run(.correction, story: huge, model: model, language: .english)
     }
     #expect(await mock.snapshot().paths.isEmpty)
@@ -156,7 +186,8 @@ func rejectsIncompleteInterpretationResponses(_ response: String) async throws {
 @Test(arguments: [
     ("model requires 12.0 GiB but only 7.5 GiB are available (after 256.0 MiB overhead)", LocalAIError.insufficientMemory),
     ("model requires more system memory (9 GiB) than is available (4 GiB)", LocalAIError.insufficientMemory),
-    ("fixture: runner stopped", LocalAIError.serverFailure)
+    ("fixture: runner stopped", LocalAIError.serverFailure),
+    ("input exceeds the model context window", LocalAIError.contextExceeded)
 ])
 func reportsModelLoadingFailuresWithoutExposingTheServerMessage(message: String, expected: LocalAIError) async {
     let mock = MockOllama(chatError: message)

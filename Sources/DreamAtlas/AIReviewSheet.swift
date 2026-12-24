@@ -41,7 +41,8 @@ struct AIReviewSheet: View {
     }
 
     var body: some View {
-        let prepared = Result { try DreamAssistance.prepare(action, story: original, limits: preferences.limits, language: language) }
+        let limits = route == .remote ? remote.limits : preferences.limits
+        let prepared = Result { try DreamAssistance.prepare(action, story: original, limits: limits, language: language) }
         VStack(alignment: .leading, spacing: 16) {
             Text(heading)
                 .font(.title2.bold())
@@ -126,8 +127,15 @@ struct AIReviewSheet: View {
             }
         }
         if case let .failure(error) = prepared {
-            Label(text(.issue((error as? LocalAIError) ?? .invalidResponse)), systemImage: "exclamationmark.circle")
-                .foregroundStyle(.red)
+            if case let .inputTooLong(bytes, limit) = error as? LocalAIError {
+                Label(AISettingsString.overLimit(bytes, limit, remote: route == .remote).text(language),
+                      systemImage: "exclamationmark.circle")
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Label(text(.issue((error as? LocalAIError) ?? .invalidResponse)), systemImage: "exclamationmark.circle")
+                    .foregroundStyle(.red)
+            }
         }
     }
 

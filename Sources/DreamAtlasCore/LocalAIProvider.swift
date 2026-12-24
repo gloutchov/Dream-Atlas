@@ -12,6 +12,7 @@ package enum LocalAIProvider: String, CaseIterable, Sendable {
     }
 
     package var supportsCredentials: Bool { self != .ollama }
+    package var supportsRequestContext: Bool { self == .ollama }
 
     package func acceptsModelID(_ id: String) -> Bool {
         let lower = id.lowercased()

@@ -67,6 +67,10 @@ enum RemoteAIString {
         case (.issue(.unavailable), .english): "The remote provider is unavailable. Try again later."
         case (.issue(.timedOut), .italian): "Il provider remoto non ha risposto entro il tempo previsto."
         case (.issue(.timedOut), .english): "The remote provider did not respond in time."
+        case (.issue(.contextExceeded), .italian):
+            "Il modello ha segnalato un contesto insufficiente. Scegli un modello con un contesto più ampio o prova un testo più breve."
+        case (.issue(.contextExceeded), .english):
+            "The model reported insufficient context. Choose a model with a larger context window or try a shorter text."
         case (.issue(.rateLimited), .italian): "Il provider ha segnalato un limite di utilizzo. Verifica quota e fatturazione."
         case (.issue(.rateLimited), .english): "The provider reported a usage limit. Check your quota and billing."
         case (.issue(.rejected), .italian): "Il provider ha rifiutato la richiesta. Verifica modello e configurazione."

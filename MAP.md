@@ -7,20 +7,21 @@ Dream-Atlas/
 |-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa 3D
-|   |   |-- JournalView.swift # Viste Attivi e Archiviati, ripristino e conferme di cancellazione
+|   |   |-- JournalView.swift # Viste Attivi e Archiviati, contatori, ripristino e conferme di cancellazione
 |   |   |-- InterpretationArchiveView.swift # Consultazione delle interpretazioni salvate
 |   |   |-- CorrelationMapView.swift # Grafi di sogni e interpretazioni, filtri e navigazione
 |   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
 |   |   |-- CorrelationCanvas.swift # Disegno, rotazione, zoom e selezione dei nodi
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
-|   |   `-- LocalAI*.swift   # Impostazioni, Portachiavi e revisione dei risultati
-|   |-- DreamAtlasAI/  # Provider locali e remoti, cataloghi modelli, trasporti e flussi di assistenza
-|   |-- DreamAtlasBlog/      # Resa HTML/CSS, link al sito principale, copie delle immagini ed esportazione atomica
+|   |   |-- AIStoryLimit*.swift # Limiti di testo separati e controlli condivisi
+|   |   `-- LocalAI*.swift   # Preferenze e parametri per provider locale
+|   |-- DreamAtlasAI/  # Provider locali e remoti, cataloghi, trasporti e diagnosi del contesto
+|   |-- DreamAtlasBlog/      # Resa HTML/CSS, intestazione comune con link al sito principale, copie delle immagini ed esportazione atomica
 |   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
 |   |   |-- BlogWorkspace.swift   # File provvisori privati, limiti disco e pulizia
 |   |   `-- BlogStoryText.swift # Resa degli hashtag del racconto senza il prefisso
-|   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag e grafo
+|   |-- DreamAtlasCore/      # Documento (StoryDocument), bozze, immagini, hashtag, grafo e validazione dei parametri AI
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
 |   |-- DreamAtlasPages/     # Client GitHub, conteggio dati inviati, Portachiavi, stato Pages e importazione da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3 → V4 → V5
@@ -28,7 +29,7 @@ Dream-Atlas/
 |       `-- JournalSchemaV5.swift # Stato di archiviazione di sogni e interpretazioni
 |-- ThirdParty/libwebp/      # Sorgenti ufficiali libwebp, interfaccia C e avvisi di licenza
 |-- Tests/
-|   |-- DreamAtlasTests/     # Selezione, anteprima, export e verifica di capacità del blog
+|   |-- DreamAtlasTests/     # Selezione, anteprima, export e capacità del blog, preferenze AI
 |   |-- DreamAtlasAITests/ # Test sintetici per richieste, risposte e sicurezza dei provider AI
 |   |-- DreamAtlasBlogTests/ # Selezione, conteggio, hashtag, HTML, validazione link, metadati ed export
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
@@ -71,20 +72,21 @@ Dream-Atlas/
 |-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and 3D map
-|   |   |-- JournalView.swift # Active and Archived views, restoration and deletion confirmations
+|   |   |-- JournalView.swift # Active and Archived views, counts, restoration and deletion confirmations
 |   |   |-- InterpretationArchiveView.swift # Reading saved interpretations
 |   |   |-- CorrelationMapView.swift # Dream and interpretation graphs, filters and navigation
 |   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
 |   |   |-- CorrelationCanvas.swift # Drawing, rotation, zoom and node selection
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
 |   |   |-- Pages*.swift    # GitHub setup form
-|   |   `-- LocalAI*.swift   # Settings, Keychain and result review
-|   |-- DreamAtlasAI/  # Local and remote providers, model catalogs, transports and assistance flows
-|   |-- DreamAtlasBlog/      # HTML/CSS rendering, main website link, image derivatives and atomic export
+|   |   |-- AIStoryLimit*.swift # Independent text limits and shared controls
+|   |   `-- LocalAI*.swift   # Preferences and per-provider local parameters
+|   |-- DreamAtlasAI/  # Local and remote providers, catalogs, transports and context diagnostics
+|   |-- DreamAtlasBlog/      # HTML/CSS rendering, shared header with main website link, image derivatives and atomic export
 |   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG
 |   |   |-- BlogWorkspace.swift   # Private working files, free-space checks and cleanup
 |   |   `-- BlogStoryText.swift # Blog rendering of story hashtags without the prefix
-|   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags and graph
+|   |-- DreamAtlasCore/      # Document (StoryDocument), drafts, images, hashtags, graph and AI parameter validation
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
 |   |-- DreamAtlasPages/     # GitHub client, upload byte counts, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 → V4 → V5 migrations
@@ -92,7 +94,7 @@ Dream-Atlas/
 |       `-- JournalSchemaV5.swift # Dream and interpretation archive state
 |-- ThirdParty/libwebp/      # Upstream libwebp sources, C interface and license notices
 |-- Tests/
-|   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks
+|   |-- DreamAtlasTests/     # Blog selection, preview, export and capacity checks, AI preferences
 |   |-- DreamAtlasAITests/ # Synthetic tests for AI requests, responses and provider security
 |   |-- DreamAtlasBlogTests/ # Selection, story counts, hashtags, HTML, link validation, metadata and export
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph

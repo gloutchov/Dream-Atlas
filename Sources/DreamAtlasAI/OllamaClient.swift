@@ -29,7 +29,8 @@ package struct OllamaClient: LocalAIModelClient {
             .init(role: "system", content: instructions),
             .init(role: "user", content: input)
         ], format: structured ? "json" : nil,
-        options: .init(num_predict: limits.outputTokens, temperature: 0))
+        options: .init(num_predict: limits.outputTokens, temperature: limits.generation.temperature,
+                       num_ctx: limits.generation.contextTokens))
         let body = try JSONEncoder().encode(requestBody)
         try await requireCloudDisabled()
         let result: ChatResponse = try await request(.ollamaChat, body: body)
@@ -53,6 +54,9 @@ package struct OllamaClient: LocalAIModelClient {
 
     private func request<T: Decodable>(_ route: LocalAIRoute, body: Data? = nil) async throws -> T {
         let response = try await http.request(route, body: body)
+        if route == .ollamaChat, AIContextFailure.canReportContext(response.code), AIContextFailure.matches(response.data) {
+            throw LocalAIError.contextExceeded
+        }
         if response.code == 404 && (route == .ollamaShow || route == .ollamaChat) { throw LocalAIError.modelUnavailable }
         if (500...599).contains(response.code) {
             if route == .ollamaChat,
@@ -108,7 +112,11 @@ package struct OllamaClient: LocalAIModelClient {
 
     private struct ChatRequest: Encodable {
         struct Message: Encodable { let role: String; let content: String }
-        struct Options: Encodable { let num_predict: Int; let temperature: Double }
+        struct Options: Encodable {
+            let num_predict: Int
+            let temperature: Double
+            let num_ctx: Int?
+        }
         let model: String
         let messages: [Message]
         let format: String?

@@ -11,14 +11,19 @@ struct BlogHTML {
     private var italian: Bool { language == .italian }
 
     func homeStart() -> String {
-        let logo = logoPath.map { "<img class=\"masthead-logo\" src=\"\($0)\" alt=\"\">" } ?? ""
-        return pageStart(title: title, root: "") + """
-        <main class="shell">
-          <header class="masthead">
-            \(logo)
-            <h1>\(escape(title))</h1>
-            \(siteLink)
-          </header>
+        pageStart(title: title, root: "") + "<main class=\"shell\">\n" + masthead(root: "", home: true)
+    }
+
+    private func masthead(root: String, home: Bool = false) -> String {
+        let logo = logoPath.map { "<img class=\"masthead-logo\" src=\"\(root)\($0)\" alt=\"\">" } ?? ""
+        let heading = home ? "<h1>\(escape(title))</h1>" : "<p class=\"masthead-title\">\(escape(title))</p>"
+        let style = home ? "masthead" : "masthead masthead-compact"
+        return """
+        <header class="\(style)">
+          \(logo)
+          \(heading)
+          \(siteLink)
+        </header>
         """
     }
 
@@ -45,9 +50,9 @@ struct BlogHTML {
         }.joined(separator: "\n")
         return page(title: "\(archiveTitle) · \(title)", root: "", body: """
         <main class="shell article-shell">
+          \(masthead(root: ""))
           <nav class="page-nav" aria-label="\(italian ? "Navigazione" : "Navigation")">
             <a class="back" href="index.html">\(italian ? "Pagina iniziale" : "Home page")</a>
-            \(siteLink)
           </nav>
           <h1>\(archiveTitle)</h1>
           <p>\(italian ? "Racconti pubblicati in passato e assenti da questa edizione." : "Previously published stories absent from this edition.")</p>
@@ -84,9 +89,9 @@ struct BlogHTML {
         let content = renderer.render(story, pictures: pictures)
         return page(title: "\(post.title) · \(title)", root: "../", body: """
         <main class="shell article-shell">
+          \(masthead(root: "../"))
           <nav class="page-nav" aria-label="\(italian ? "Navigazione" : "Navigation")">
             <a class="back" href="../index.html">\(italian ? "Tutti i racconti" : "All stories")</a>
-            \(siteLink)
           </nav>
           <article>
             <header class="article-header">

@@ -30,8 +30,9 @@ struct LocalAITransport: Sendable {
             let (bytes, response) = try await connection.session.bytes(for: request)
             guard let http = response as? HTTPURLResponse else { throw LocalAIError.invalidResponse }
             // The scope probe needs only the denial. A successful response may list credentials.
+            let contextError = route?.generatesText == true && AIContextFailure.canReportContext(http.statusCode)
             let keepBody = route == .unslothKeyScope ? http.statusCode == 403
-                : (200...299).contains(http.statusCode) || (500...599).contains(http.statusCode)
+                : (200...299).contains(http.statusCode) || (500...599).contains(http.statusCode) || contextError
             guard keepBody else {
                 return LocalAIResponse(code: http.statusCode, data: Data())
             }

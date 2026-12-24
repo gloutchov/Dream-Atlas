@@ -41,6 +41,8 @@ struct LocalAISettingsView: View {
             }
             .disabled(models.isEmpty || probe != nil)
             if let feedback { Text(text(feedback)).fixedSize(horizontal: false, vertical: true) }
+            AIStoryLimitSettings(language: language, preference: preferences.storyLimit)
+            LocalAIAdvancedSettings(language: language, preferences: preferences)
         }
         .formStyle(.grouped)
         .onAppear(perform: reset)
