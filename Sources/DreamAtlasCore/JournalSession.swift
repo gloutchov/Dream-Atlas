@@ -55,6 +55,28 @@ public final class JournalSession {
         try store.entry(id: id)
     }
 
+    package func imageAttachmentSource(id: UUID, revision: Int? = nil) throws -> DreamEntry {
+        let entry = try store.entry(id: id)
+        guard !entry.isArchived, revision == nil || entry.revision == revision,
+              !(isEditing && selectedEntry?.id == id) else { throw JournalError.entryChanged }
+        guard entry.dream.images.count < limits.images.count else { throw JournalError.tooManyImages }
+        return entry
+    }
+
+    package func appendImage(_ image: DreamImage, to source: DreamEntry) throws {
+        let entry = try imageAttachmentSource(id: source.id, revision: source.revision)
+        var dream = entry.dream
+        let story = dream.story
+        dream.images.append(image)
+        dream.richStory = story.replacingRuns(story.runs + [.image(image.id)])
+        let saved = try store.save(dream, replacing: entry)
+        updateSummary(saved)
+        if selectedEntry?.id == saved.id {
+            editorID = UUID()
+            display(saved, editing: false)
+        }
+    }
+
     package func dreams(archived: Bool) -> [DreamSummary] {
         entries.filter { $0.isArchived == archived }
     }

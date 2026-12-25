@@ -61,6 +61,11 @@ struct BlogSheet: View {
             .disabled(composer.busy != nil)
 
             Divider()
+            BlogImageActions(journal: journal, composer: composer, language: language)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .disabled(composer.busy != nil || checkHistory != nil)
+            Divider()
             HStack(spacing: 0) {
                 selection
                     .frame(minWidth: 250, idealWidth: 300, maxWidth: 320)

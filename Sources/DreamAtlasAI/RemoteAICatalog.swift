@@ -53,7 +53,7 @@ extension RemoteAIProvider {
     }
 }
 
-private struct OpenAIModelList: Decodable {
+struct OpenAIModelList: Decodable {
     struct Model: Decodable { let id: String }
     let data: [Model]
 }

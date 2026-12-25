@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.21.1` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.22.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -66,6 +66,13 @@ Recognized hashtags appear as words in blog stories and excerpts. For example, `
 When you click **Generate preview**, the app prepares images from all selected stories, including older ones. The copies have a maximum edge of 1,600 pixels for desktop and 720 pixels for narrow screens by default. Both values are configurable. The blog uses WebP when it produces a smaller file and otherwise uses JPEG or PNG. It preserves aspect ratio, transparency, orientation and captions. The journal keeps the attachments used by the editor and PDFs. To update the images on an already published site, generate and publish a fresh edition.
 
 Preview and export depend on available disk space. If space runs out, free up space or reduce the selection and try again. If the edition exceeds GitHub Pages limits, you can still use **Export site…**. Anyone with a copy of the exported folder can read the selected content, including text, URLs and image pixels.
+
+### Illustrating a story in Blog
+
+1. Under **Settings → Remote AI**, select **OpenAI** and save the API key in Keychain. Under **Image Generation**, click **Load image models**, choose an available model, and turn on **Enable OpenAI image generation**. Your choice is saved on the Mac. Image generation has its own opt-in and model. The app reads the configured key’s catalog on request. Access may depend on project permissions and organization verification. [OpenAI image generation](https://developers.openai.com/api/docs/guides/image-generation) · [API billing](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)
+2. In **Blog**, choose the **Story to illustrate**. **Upload from Mac…** opens a JPEG or PNG from your files and shows a preview. With **Generate Image…**, edit the prompt based on the saved story text. You can use an excerpt, rewrite it or enter a prompt of your own. **Add Photos…** accepts optional JPEG or PNG references. Each thumbnail has a **Comment** field to describe what it shows, such as “My car.” The default configuration allows up to four photos totaling 8 MiB after local conversion.
+3. Click **Review Request…** to inspect the model, destination, prompt and photos with their comments. **Send to OpenAI** authorizes that single API request, which may incur charges. **Stop** cancels the wait on this Mac. OpenAI may already have received the request. Byte limits and the timeout are configurable in `config/app.config.json`.
+4. Review the result, add a **Caption** if you want, and click **Save to Story**. The image goes at the end of the saved story. If the story changed while waiting, reopen it from Blog and start from the updated version. After saving, click **Generate preview** again to include attachments from checked stories. Before publishing, also review any personal details recognizable in the illustration. The prompt, reference photos and their comments stay out of blog files.
 
 ### Selecting by dream year
 

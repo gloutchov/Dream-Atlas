@@ -15,7 +15,7 @@ struct RemoteAITransport: Sendable {
         configuration.httpShouldSetCookies = false
         configuration.timeoutIntervalForResource = request.timeoutInterval
         let session = URLSession(configuration: configuration, delegate: RejectRedirects(), delegateQueue: nil)
-        defer { session.finishTasksAndInvalidate() }
+        defer { session.invalidateAndCancel() }
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw RemoteAIError.invalidResponse }
         let contextError = request.httpMethod == "POST" && AIContextFailure.canReportContext(http.statusCode)

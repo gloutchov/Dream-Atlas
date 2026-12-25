@@ -30,12 +30,13 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
     public let pagesRequestTimeoutSeconds: Int
     package let localAI: LocalAILimits
     package let assistant: AssistantLimits
+    package let openAIImages: OpenAIImageLimits
 
     public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults,
-                                      pagesRequestTimeoutSeconds: 20, localAI: .defaults, assistant: .defaults)
+                                      pagesRequestTimeoutSeconds: 20, localAI: .defaults, assistant: .defaults, openAIImages: .defaults)
 
     private enum CodingKeys: String, CodingKey {
-        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, localAI, ollama, assistant
+        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, localAI, ollama, assistant, openAIImages
     }
 
     public init(from decoder: any Decoder) throws {
@@ -53,16 +54,19 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
         localAI = try fields.decodeIfPresent(LocalAILimits.self, forKey: .localAI)
             ?? fields.decodeIfPresent(LocalAILimits.self, forKey: .ollama) ?? .defaults
         assistant = try fields.decodeIfPresent(AssistantLimits.self, forKey: .assistant) ?? .defaults
+        openAIImages = try fields.decodeIfPresent(OpenAIImageLimits.self, forKey: .openAIImages) ?? .defaults
     }
 
     private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits,
-                 pagesRequestTimeoutSeconds: Int, localAI: LocalAILimits, assistant: AssistantLimits) {
+                 pagesRequestTimeoutSeconds: Int, localAI: LocalAILimits, assistant: AssistantLimits,
+                 openAIImages: OpenAIImageLimits) {
         self.language = language
         self.appearance = appearance
         self.journalLimits = journalLimits
         self.pagesRequestTimeoutSeconds = pagesRequestTimeoutSeconds
         self.localAI = localAI
         self.assistant = assistant
+        self.openAIImages = openAIImages
     }
 
     public static func load(from url: URL) throws -> Self {
