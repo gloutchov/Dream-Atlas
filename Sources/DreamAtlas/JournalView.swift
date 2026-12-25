@@ -106,16 +106,16 @@ struct JournalView: View {
             } else {
                 ToolbarItem(placement: .navigation) { windowTitle }
             }
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
                 Button(text(.newDream), systemImage: "square.and.pencil") { request(.newDream) }
                     .help(text(.newDream))
+                if pane == .journal, journal.selectedEntry != nil, !journal.isEditing {
+                    let label = StoryString.edit.text(in: language)
+                    Button(label, systemImage: "pencil", action: journal.beginEditing)
+                        .help(label)
+                }
             }
             ToolbarItemGroup(placement: .automatic) {
-                Button(JournalAssistantString.assistant.text(language), systemImage: "sidebar.right") {
-                    showingAssistant.toggle()
-                }
-                .help(JournalAssistantString.assistant.text(language))
-                .accessibilityIdentifier("journal-assistant-toggle")
                 Button(BlogString.blog.text(in: language), systemImage: "book.pages") { showingBlog = true }
                     .help(BlogString.blog.text(in: language))
                 Button(mapTitle, systemImage: "point.3.connected.trianglepath.dotted") { showingMap = true }
@@ -147,7 +147,6 @@ struct JournalView: View {
                             Label(StoryString.output.text(in: language), systemImage: "square.and.arrow.up")
                         }
                         .help(StoryString.output.text(in: language))
-                        Button(StoryString.edit.text(in: language), systemImage: "pencil", action: journal.beginEditing)
                     }
                 }
             }
@@ -158,6 +157,12 @@ struct JournalView: View {
                     Button(label, systemImage: "trash") { request(.deleteInterpretation(item)) }
                         .help(label)
                 }
+            }
+            ToolbarItem(placement: .automatic) {
+                let label = JournalAssistantString.assistant.text(language)
+                Button(label, systemImage: "sidebar.right") { showingAssistant.toggle() }
+                    .help(label)
+                    .accessibilityIdentifier("journal-assistant-toggle")
             }
         }
         .inspector(isPresented: $showingAssistant) {

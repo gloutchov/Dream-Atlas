@@ -7,7 +7,7 @@ Dream-Atlas/
 |-- assets/                  # Logo originale, icona macOS .icns e accesso alla risorsa condivisa
 |-- Sources/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa 3D
-|   |   |-- JournalView.swift # Viste Attivi e Archiviati, contatori, ripristino e conferme di cancellazione
+|   |   |-- JournalView.swift # Toolbar, pannelli del diario e della chat, viste Attivi e Archiviati e conferme
 |   |   |-- JournalAssistant*.swift # Chat, selezione del provider, stato della sessione e consensi
 |   |   |-- JournalWikiPanel.swift # Pagine e revisione dei tag suggeriti
 |   |   |-- InterpretationArchiveView.swift # Consultazione delle interpretazioni salvate
@@ -76,7 +76,7 @@ Dream-Atlas/
 |-- assets/                  # Original logo, macOS .icns icon and shared resource lookup
 |-- Sources/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and 3D map
-|   |   |-- JournalView.swift # Active and Archived views, counts, restoration and deletion confirmations
+|   |   |-- JournalView.swift # Toolbar, journal and chat panels, Active and Archived views, and confirmations
 |   |   |-- JournalAssistant*.swift # Chat, provider selection, session state and consent
 |   |   |-- JournalWikiPanel.swift # Wiki pages and suggested tag review
 |   |   |-- InterpretationArchiveView.swift # Reading saved interpretations
