@@ -12,6 +12,7 @@ struct StoryToolbar: View {
     let canInsertNote: Bool
     let language: InterfaceLanguage
     let addImage: () -> Void
+    let generateImage: () -> Void
     let editCaption: (DreamImage) -> Void
     let addNote: () -> Void
     let editLink: () -> Void
@@ -77,6 +78,7 @@ struct StoryToolbar: View {
                     .disabled(!selection.hasText)
                 Menu {
                     Button(text(.addImage), action: addImage).disabled(!canInsertImage)
+                    Button(ImageGenerationString.generate.text(language), action: generateImage).disabled(!canInsertImage)
                     if !images.isEmpty { Divider() }
                     ForEach(Array(images.enumerated()), id: \.element.id) { index, image in
                         Menu(image.caption.isEmpty ? text(.image) + " " + (index + 1).formatted() : image.caption) {

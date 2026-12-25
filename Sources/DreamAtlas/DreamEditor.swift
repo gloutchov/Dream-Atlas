@@ -1,3 +1,4 @@
+import DreamAtlasAI
 import DreamAtlasCore
 import DreamAtlasDocument
 import SwiftUI
@@ -9,11 +10,19 @@ struct DreamEditor: View {
         let location: Int
     }
 
+    private struct ImageGenerationTarget: Identifiable {
+        let id = UUID()
+        let draft: DreamDraft
+        let location: Int
+        let selection: OpenAIImagePreferences.Selection
+    }
+
     @Binding var draft: DreamDraft
     let language: InterfaceLanguage
     let limits: JournalLimits
     let hasChanges: Bool
     let issue: JournalError?
+    let isCurrentDraft: () -> Bool
 
     @Environment(LocalAIPreferences.self) private var localAI
     @Environment(RemoteAIPreferences.self) private var remoteAI
@@ -25,14 +34,19 @@ struct DreamEditor: View {
     @State private var imageLocation = 0
     @State private var imageRequest: ImageRequest?
     @State private var importIssue: JournalError?
+    @State private var generationTarget: ImageGenerationTarget?
+    @State private var generationIssue: ImageGenerationString?
+
+    private var canInsertImage: Bool { draft.images.count < limits.images.count && imageRequest == nil }
 
     init(draft: Binding<DreamDraft>, language: InterfaceLanguage, limits: JournalLimits,
-         hasChanges: Bool, issue: JournalError?) {
+         hasChanges: Bool, issue: JournalError?, isCurrentDraft: @escaping () -> Bool) {
         _draft = draft
         self.language = language
         self.limits = limits
         self.hasChanges = hasChanges
         self.issue = issue
+        self.isCurrentDraft = isCurrentDraft
         _controller = State(initialValue: StoryTextController(limits: limits.story))
     }
 
@@ -51,6 +65,9 @@ struct DreamEditor: View {
                 .environment(\.calendar, DreamDay.calendar)
                 .environment(\.timeZone, .gmt)
             toolbar
+            if let generationIssue {
+                Label(generationIssue.text(language), systemImage: "info.circle").foregroundStyle(.secondary)
+            }
             VSplitView {
                 StoryTextPane(controller: controller, draft: draft, editable: imageRequest == nil, label: text(.body))
                     .background(.background, in: RoundedRectangle(cornerRadius: 6))
@@ -91,6 +108,13 @@ struct DreamEditor: View {
                 try apply(input, to: request)
             }
         }
+        .sheet(item: $generationTarget) { target in
+            ImageGenerationSheet(draft: target.draft, imageLimits: limits.images, language: language,
+                                 images: remoteAI.images, selection: target.selection,
+                                 validateTarget: { try validateGenerationTarget(target) }) { image in
+                guard controller.insertImage(image, at: target.location) else { throw JournalError.entryChanged }
+            }
+        }
         .sheet(item: $selectedExcerpt) { excerpt in
             AIReviewSheet(original: excerpt.story, action: .correction, scope: .selection, language: language) { corrected in
                 try controller.applyProofreading(corrected, to: excerpt, bodyLimit: limits.bodyBytes)
@@ -102,12 +126,13 @@ struct DreamEditor: View {
         StoryToolbar(
             controller: controller, selection: selection, size: limits.story.defaultFontSize,
             images: draft.images, story: draft.story,
-            canInsertImage: draft.images.count < limits.images.count && imageRequest == nil,
+            canInsertImage: canInsertImage,
             canInsertNote: draft.story.notes.count < limits.story.noteCount, language: language,
             addImage: {
                 imageLocation = controller.selection.range.location
                 choosingImage = true
             },
+            generateImage: startImageGeneration,
             editCaption: { dialog = .caption($0) },
             addNote: { dialog = .note(nil, controller.selection.range.location) },
             editLink: {
@@ -137,6 +162,24 @@ struct DreamEditor: View {
             .padding(.vertical, 8)
             .padding(.trailing, 8)
         }
+    }
+
+    private func startImageGeneration() {
+        generationIssue = nil
+        guard canInsertImage else { return }
+        guard let selection = remoteAI.images.selection else { generationIssue = .setup; return }
+        do {
+            guard try remoteAI.images.hasKey() else { generationIssue = .setup; return }
+            generationTarget = ImageGenerationTarget(draft: draft, location: controller.selection.range.location,
+                                                     selection: selection)
+        } catch {
+            generationIssue = .remote((error as? RemoteAIError) ?? .keychain)
+        }
+    }
+
+    private func validateGenerationTarget(_ target: ImageGenerationTarget) throws {
+        guard isCurrentDraft(), draft == target.draft else { throw JournalError.entryChanged }
+        guard canInsertImage else { throw JournalError.tooManyImages }
     }
 
     private func importImage(_ request: ImageRequest) async {

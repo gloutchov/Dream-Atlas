@@ -14,7 +14,7 @@ public struct DreamImage: Equatable, Identifiable, Sendable {
         self.caption = caption
     }
 
-    func validate(limits: ImageLimits) throws {
+    package func validate(limits: ImageLimits) throws {
         guard caption.unicodeScalars.count <= limits.captionCharacters else { throw JournalError.captionTooLong }
         guard data.count <= limits.bytes else { throw JournalError.imageTooLarge }
     }
@@ -54,7 +54,7 @@ public enum DreamImageImporter {
         return try convert(data, limits: limits)
     }
 
-    static func convert(_ data: Data, limits: ImageLimits) throws -> DreamImage {
+    package static func convert(_ data: Data, limits: ImageLimits) throws -> DreamImage {
         let (source, type) = try validatedSource(data, limits: limits)
         let thumbnail = try thumbnail(source, longestEdge: limits.longestEdge)
         let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)

@@ -25,6 +25,16 @@
     "wikiNotes": 2000,
     "wikiStateBytes": 33554432
   },
+  "openAIImages": {
+    "referenceCount": 4,
+    "referenceBytes": 8388608,
+    "promptBytes": 24000,
+    "commentBytes": 1024,
+    "responseBytes": 16777216,
+    "timeoutSeconds": 180,
+    "size": "1536x1024",
+    "quality": "medium"
+  },
   "journalLimits": {
     "titleCharacters": 160,
     "bodyBytes": 262144,

@@ -34,7 +34,7 @@ struct DreamAtlasApp: App {
         assistantLimits = configuration.assistant
         _pagesPreferences = State(initialValue: PagesPreferences(timeout: configuration.pagesRequestTimeoutSeconds))
         _aiPreferences = State(initialValue: LocalAIPreferences(limits: configuration.localAI))
-        _remoteAIPreferences = State(initialValue: RemoteAIPreferences(limits: configuration.localAI))
+        _remoteAIPreferences = State(initialValue: RemoteAIPreferences(limits: configuration.localAI, imageLimits: configuration.openAIImages))
     }
 
     private var colorScheme: ColorScheme? {

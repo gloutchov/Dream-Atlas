@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.21.1` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.22.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -40,6 +40,13 @@ The **Story** area follows the window’s width and height. Footnotes and tags s
 - Enter a single hashtag such as `#casa` in **Find text or #tag** to filter the journal by that exact tag. Tags use up to 48 characters made of Unicode letters, numbers and underscores. `#CASA` and `#casa` are equivalent. `#città` and `#citta` are distinct.
 - Put the cursor where the image belongs and use **Image → Insert Image…** to choose a static JPEG or PNG. Under the image’s name, choose **Edit Caption** or **Move to Cursor**.
 - Open **Image → image name → Layout**. Choose **Image on the Left** or **Image on the Right** to wrap text beside the photo and resume full width below it. Use **On a Separate Line** for a block layout. To remove it, select the image in the story and press Delete. Click **Save** to keep your changes. Images from earlier versions appear at the end of the story in their original order. The journal stores a resized copy.
+
+### Generating an image in the editor
+
+1. Under **Settings → Remote AI**, select **OpenAI** and save the API key in Keychain. Under **Image Generation**, click **Load image models**, choose an available model, and turn on **Enable OpenAI image generation**. Your choice is saved on the Mac. Image generation has its own opt-in and model. The app reads the configured key’s catalog on request. Access may depend on project permissions and organization verification. [OpenAI image generation](https://developers.openai.com/api/docs/guides/image-generation) · [API billing](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)
+2. Open **Edit** or **New Dream**, place the cursor in the story, and choose **Image → Generate Image…**. The editable prompt starts from the current editor text, including draft changes. **Add Photos…** accepts optional JPEG or PNG references with a **Comment** per photo. The default configuration allows up to four photos totaling 8 MiB after local conversion.
+3. Click **Review Request…** to inspect the model, destination, prompt and photos with their comments. **Send to OpenAI** authorizes that single API request, which may incur charges. **Stop** cancels the wait on this Mac. OpenAI may already have received the request. Byte limits and the timeout are configurable in `config/app.config.json`.
+4. Review the result, add a **Caption** if you want, and click **Insert into Text**. The image goes into the draft at the cursor. Move it or change its **Layout** from the **Image** menu, then click **Save** in the editor to keep it. If the draft changed during generation, reopen **Generate Image…** from the updated draft. The blog uses the image saved with the story. Before publishing, also review any personal details recognizable in the illustration. The prompt, reference photos and their comments stay out of blog files.
 
 ## 6. Correlation map
 

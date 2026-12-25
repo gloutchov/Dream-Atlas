@@ -90,3 +90,14 @@ import Testing
     let invalid = Data(#"{"language":"system","appearance":"system","localAI":{"colibriPort":65536}}"#.utf8)
     #expect(throws: DecodingError.self) { try JSONDecoder().decode(AppConfiguration.self, from: invalid) }
 }
+
+@Test func validatesOptionalOpenAIImageConfiguration() throws {
+    let decoder = JSONDecoder()
+    let baseline = Data(#"{"language":"system","appearance":"system"}"#.utf8)
+    #expect(try decoder.decode(AppConfiguration.self, from: baseline).openAIImages == .defaults)
+    let options = #"{"referenceCount":2,"referenceBytes":1024,"promptBytes":1000,"commentBytes":200,"responseBytes":4096,"timeoutSeconds":60,"size":"1024x1024","quality":"low"}"#
+    let limits = try decoder.decode(OpenAIImageLimits.self, from: Data(options.utf8))
+    #expect(limits.referenceCount == 2 && limits.referenceBytes == 1024 && limits.quality == "low")
+    let invalid = options.replacingOccurrences(of: "\"promptBytes\":1000", with: "\"promptBytes\":0")
+    #expect(throws: DecodingError.self) { try decoder.decode(OpenAIImageLimits.self, from: Data(invalid.utf8)) }
+}

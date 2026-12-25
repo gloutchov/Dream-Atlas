@@ -157,11 +157,12 @@ package final class StoryTextController: NSObject, NSTextViewDelegate {
         changeStyle(in: range) { $0.link = url?.absoluteString }
     }
 
-    package func insertImage(_ image: DreamImage, at location: Int) {
-        guard let view, let storage = view.textStorage else { return }
+    @discardableResult
+    package func insertImage(_ image: DreamImage, at location: Int) -> Bool {
+        guard let view, let storage = view.textStorage else { return false }
         let offset = min(max(0, location), storage.length)
         let imageRun = imageInsertion(image, at: offset, in: storage)
-        replace(NSRange(location: offset, length: 0), with: imageRun, caret: offset + imageRun.length)
+        return replace(NSRange(location: offset, length: 0), with: imageRun, caret: offset + imageRun.length)
     }
 
     package func setPlacement(_ placement: StoryImagePlacement, of image: DreamImage) {

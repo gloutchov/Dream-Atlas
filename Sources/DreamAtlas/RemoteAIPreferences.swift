@@ -33,6 +33,7 @@ final class RemoteAIPreferences {
         var provider: RemoteAIProvider { connection.provider }
     }
 
+    let images: OpenAIImagePreferences
     let storyLimit: AIStoryLimitPreference
     private let configuredLimits: LocalAILimits
     var limits: LocalAILimits { configuredLimits.applying(storyBytes: storyLimit.bytes) }
@@ -50,10 +51,13 @@ final class RemoteAIPreferences {
         didSet { defaults.set(provider.rawValue, forKey: "remoteAI.provider") }
     }
 
-    init(limits: LocalAILimits, defaults: UserDefaults = .standard, keys: KeyStore = .keychain,
+    init(limits: LocalAILimits, imageLimits: OpenAIImageLimits = .defaults, defaults: UserDefaults = .standard, keys: KeyStore = .keychain,
          makeClient: @escaping ClientFactory = { connection, key, limits in
              RemoteAIClient(provider: connection.provider, key: key, workspace: connection.workspace, limits: limits)
          }) {
+        images = OpenAIImagePreferences(limits: imageLimits, defaults: defaults, keys: keys) { key in
+            OpenAIImageClient(key: key, limits: imageLimits, probeSeconds: limits.probeSeconds)
+        }
         configuredLimits = limits
         storyLimit = AIStoryLimitPreference(route: "remoteAI", defaultBytes: limits.storyBytes, defaults: defaults)
         self.defaults = defaults
@@ -142,6 +146,7 @@ final class RemoteAIPreferences {
     private func invalidateCatalog() {
         catalogs[provider] = nil
         credentialsRevision = UUID()
+        if provider == .openAI { images.credentialsChanged() }
     }
 
     private static func modelKey(for provider: RemoteAIProvider) -> String { "remoteAI.\(provider.rawValue).model" }

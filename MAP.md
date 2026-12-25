@@ -15,10 +15,12 @@ Dream-Atlas/
 |   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
 |   |   |-- CorrelationCanvas.swift # Disegno, rotazione, zoom e selezione dei nodi
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
+|   |   |-- ImageGeneration*.swift # Riferimenti, conferma OpenAI, anteprima e inserimento nell’editor
+|   |   |-- OpenAIImage*.swift # Attivazione, catalogo e modello delle immagini
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   |-- AIStoryLimit*.swift # Limiti di testo separati e controlli condivisi
 |   |   `-- LocalAI*.swift   # Preferenze e parametri per provider locale
-|   |-- DreamAtlasAI/  # Provider locali e remoti, assistenza, payload limitati della chat e della wiki
+|   |-- DreamAtlasAI/  # Provider locali e remoti, assistenza, payload limitati di chat, wiki e generazione immagini OpenAI
 |   |-- DreamAtlasWiki/ # Ricerca locale, provenienza, stato della wiki e pagine Markdown
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, intestazione comune con link al sito principale, copie delle immagini ed esportazione atomica
 |   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
@@ -84,10 +86,12 @@ Dream-Atlas/
 |   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
 |   |   |-- CorrelationCanvas.swift # Drawing, rotation, zoom and node selection
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
+|   |   |-- ImageGeneration*.swift # References, OpenAI consent, preview and insertion in the editor
+|   |   |-- OpenAIImage*.swift # Image generation opt-in, catalog and model selection
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   |-- AIStoryLimit*.swift # Independent text limits and shared controls
 |   |   `-- LocalAI*.swift   # Preferences and per-provider local parameters
-|   |-- DreamAtlasAI/  # Local and remote providers, assistance, bounded chat and wiki payloads
+|   |-- DreamAtlasAI/  # Local and remote providers, assistance, bounded chat, wiki and OpenAI image payloads
 |   |-- DreamAtlasWiki/ # Local search, provenance, wiki state and Markdown pages
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, shared header with main website link, image derivatives and atomic export
 |   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG

@@ -53,6 +53,9 @@ struct RemoteAISettingsView: View {
             if probe != nil { ProgressView(text(.verifying)) }
             if let feedback { Text(text(feedback)).fixedSize(horizontal: false, vertical: true) }
             AIStoryLimitSettings(language: language, preference: preferences.storyLimit)
+            if preferences.provider == .openAI {
+                OpenAIImageSettingsView(preferences: preferences.images, keySaved: keySaved, language: language)
+            }
         }
         .formStyle(.grouped)
         .onAppear(perform: reset)
