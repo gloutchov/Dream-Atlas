@@ -22,7 +22,8 @@ let package = Package(
             "DreamAtlasPages", "DreamAtlasAI", "DreamAtlasWiki"
         ]),
         .testTarget(name: "DreamAtlasTests", dependencies: [
-            "DreamAtlas", "DreamAtlasBlog", "DreamAtlasCore", "DreamAtlasAI", "DreamAtlasWiki"
+            "DreamAtlas", "DreamAtlasBlog", "DreamAtlasCore", "DreamAtlasAI", "DreamAtlasWiki",
+            "DreamAtlasDocument", "DreamAtlasStorage"
         ]),
         .testTarget(name: "DreamAtlasCoreTests", dependencies: ["DreamAtlasCore"]),
         .testTarget(name: "DreamAtlasStorageTests", dependencies: ["DreamAtlasCore", "DreamAtlasStorage"]),

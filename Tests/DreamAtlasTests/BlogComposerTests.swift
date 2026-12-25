@@ -1,5 +1,4 @@
 @testable import DreamAtlas
-@testable import DreamAtlasAI
 import DreamAtlasBlog
 import DreamAtlasCore
 import Foundation
@@ -213,7 +212,7 @@ private func waitForGeneration(_ composer: BlogComposer) async throws {
 }
 
 private final class BlogTestStore: DreamStore {
-    private var entries: [UUID: DreamEntry]
+    private let entries: [UUID: DreamEntry]
     private(set) var entryReads = 0
 
     init(_ entries: [DreamEntry]) {
@@ -228,123 +227,6 @@ private final class BlogTestStore: DreamStore {
         return entry
     }
 
-    func save(_ draft: DreamDraft, replacing entry: DreamEntry?) throws -> DreamEntry {
-        guard let entry, entries[entry.id]?.revision == entry.revision else { throw JournalError.entryChanged }
-        let saved = DreamEntry(id: entry.id, dream: try draft.validated(limits: .defaults), revision: entry.revision + 1)
-        entries[entry.id] = saved
-        return saved
-    }
+    func save(_ draft: DreamDraft, replacing entry: DreamEntry?) throws -> DreamEntry { throw JournalError.saveFailed }
     func delete(_ entry: DreamEntry) throws { throw JournalError.deleteFailed }
-}
-
-@MainActor @Test func reviewsConsentAndSavesOnlyTheAcceptedImageIntoTheSelectedPost() async throws {
-    let source = DreamEntry(id: UUID(), dream: DreamDraft(title: "The paper lake", body: "A paper lake in winter."), revision: 1)
-    let other = DreamEntry(id: UUID(), dream: DreamDraft(title: "Other post"), revision: 1)
-    let store = BlogTestStore([source, other])
-    let journal = try JournalSession(store: store, limits: .defaults)
-    journal.open(other.id)
-    journal.beginEditing()
-    journal.update(DreamDraft(title: "Unsaved other post"))
-    let response = try imageResponse()
-    let probe = ImageSendProbe()
-    let preferences = try await imagePreferences { request in
-        if request.httpMethod == "GET" { return (200, imageCatalog) }
-        await probe.recordSend()
-        let body = try #require(request.httpBody)
-        #expect(body.range(of: Data("paper lake in winter".utf8)) != nil)
-        #expect(body.range(of: Data("Unsaved other post".utf8)) == nil)
-        return (200, response)
-    }
-    let selection = try #require(preferences.selection)
-    let session = BlogImageSession(journal: journal, source: source, language: .english, images: preferences,
-                                   selection: selection)
-    await session.send()
-    session.review()
-    session.back()
-    await session.send()
-    #expect(await probe.sends == 0)
-    session.review()
-    await session.send()
-    #expect(await probe.sends == 1)
-    guard case .preview = session.phase else { Issue.record("Expected image preview"); return }
-    #expect(try store.entry(id: source.id).dream.images.isEmpty)
-    session.caption = "Accepted winter illustration"
-    #expect(session.save())
-    #expect(!session.save())
-    let updated = try store.entry(id: source.id)
-    #expect(updated.dream.images.count == 1)
-    #expect(updated.dream.images.first?.caption == "Accepted winter illustration")
-    #expect(updated.dream.body == source.dream.body)
-    #expect(journal.draft?.title == "Unsaved other post")
-    #expect(try store.entry(id: other.id).dream.images.isEmpty)
-
-    let composer = BlogComposer(journal: journal)
-    composer.select(true, dreamID: source.id)
-    composer.generate(title: "Synthetic blog", language: .english)
-    try await waitForGeneration(composer)
-    let site = try #require(composer.site)
-    let html = try #require(site.files["posts/the-paper-lake.html"]).read()
-    #expect(String(decoding: html, as: UTF8.self).contains("Accepted winter illustration"))
-    #expect(site.files.keys.filter { $0.hasPrefix("assets/the-paper-lake-") }.count == 1)
-}
-
-@MainActor @Test func rejectsAnImageWhenItsSourceOrAccountChanges() async throws {
-    let source = DreamEntry(id: UUID(), dream: DreamDraft(title: "Synthetic"), revision: 1)
-    let store = BlogTestStore([source])
-    let journal = try JournalSession(store: store, limits: .defaults)
-    let response = try imageResponse()
-    let probe = ImageSendProbe()
-    let preferences = try await imagePreferences { request in
-        if request.httpMethod == "GET" { return (200, imageCatalog) }
-        await probe.recordSend()
-        _ = try await store.save(DreamDraft(title: "Edited during generation"), replacing: source)
-        return (200, response)
-    }
-    let initial = try #require(preferences.selection)
-    let invalidated = BlogImageSession(journal: journal, source: source, language: .english, images: preferences,
-                                       selection: initial)
-    invalidated.review()
-    preferences.credentialsChanged()
-    await invalidated.send()
-    #expect(await probe.sends == 0)
-    #expect(!invalidated.save())
-
-    let session = BlogImageSession(journal: journal, source: source, language: .english, images: preferences,
-                                   selection: try #require(preferences.selection))
-    session.review()
-    await session.send()
-    #expect(await probe.sends == 1)
-    #expect(!session.save())
-    #expect(try store.entry(id: source.id).dream.images.isEmpty)
-    #expect(try store.entry(id: source.id).dream.title == "Edited during generation")
-}
-
-private let imageCatalog = Data(#"{"data":[{"id":"gpt-image-2.6-flare"}]}"#.utf8)
-
-@MainActor
-private func imagePreferences(send: @escaping OpenAIImageClient.Sender) async throws -> OpenAIImagePreferences {
-    let suite = UUID().uuidString
-    let defaults = try #require(UserDefaults(suiteName: suite))
-    defaults.removePersistentDomain(forName: suite)
-    let keys = RemoteAIPreferences.KeyStore(exists: { $0 == .openAI }, read: { $0 == .openAI ? "fixture-key" : nil },
-                                            save: { _, _ in }, remove: { _ in })
-    let preferences = OpenAIImagePreferences(limits: .defaults, defaults: defaults, keys: keys) { key in
-        OpenAIImageClient(key: key, limits: .defaults, probeSeconds: 5, send: send)
-    }
-    #expect(preferences.selection == nil)
-    #expect(try await preferences.refreshCatalog() == ["gpt-image-2.6-flare"])
-    preferences.model = "gpt-image-2.6-flare"
-    #expect(preferences.selection == nil)
-    preferences.enabled = true
-    return preferences
-}
-
-private func imageResponse() throws -> Data {
-    let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwaPgPAALDAcBv0mA2AAAAAElFTkSuQmCC"
-    return try JSONSerialization.data(withJSONObject: ["data": [["b64_json": png]]])
-}
-
-private actor ImageSendProbe {
-    private(set) var sends = 0
-    func recordSend() { sends += 1 }
 }

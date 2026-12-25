@@ -75,7 +75,8 @@ struct JournalView: View {
                 let editorID = journal.editorID
                 DreamEditor(draft: Binding(get: { journal.editorID == editorID ? journal.draft ?? draft : draft }, set: {
                     if journal.editorID == editorID { journal.update($0) }
-                }), language: language, limits: journal.limits, hasChanges: journal.hasUnsavedChanges, issue: journal.issue)
+                }), language: language, limits: journal.limits, hasChanges: journal.hasUnsavedChanges, issue: journal.issue,
+                isCurrentDraft: { journal.editorID == editorID && journal.isEditing && pane == .journal })
                 .id(editorID)
             } else if let entry = journal.selectedEntry {
                 VStack(spacing: 0) {

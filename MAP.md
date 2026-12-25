@@ -15,7 +15,7 @@ Dream-Atlas/
 |   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
 |   |   |-- CorrelationCanvas.swift # Disegno, rotazione, zoom e selezione dei nodi
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
-|   |   |-- BlogImage*.swift # Scelta del racconto, riferimenti, conferma OpenAI, anteprima e salvataggio
+|   |   |-- ImageGeneration*.swift # Riferimenti, conferma OpenAI, anteprima e inserimento nell’editor
 |   |   |-- OpenAIImage*.swift # Attivazione, catalogo e modello delle immagini
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   |-- AIStoryLimit*.swift # Limiti di testo separati e controlli condivisi
@@ -86,7 +86,7 @@ Dream-Atlas/
 |   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
 |   |   |-- CorrelationCanvas.swift # Drawing, rotation, zoom and node selection
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
-|   |   |-- BlogImage*.swift # Story choice, references, OpenAI consent, preview and save
+|   |   |-- ImageGeneration*.swift # References, OpenAI consent, preview and insertion in the editor
 |   |   |-- OpenAIImage*.swift # Image generation opt-in, catalog and model selection
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   |-- AIStoryLimit*.swift # Independent text limits and shared controls

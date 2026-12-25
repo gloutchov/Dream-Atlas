@@ -4,17 +4,17 @@ import Foundation
 import Observation
 
 @MainActor @Observable
-final class BlogImageSession {
+final class ImageGenerationSession {
     enum Phase {
-        case editing, reviewing(OpenAIImageRequest), generating, importing, preview(DreamImage)
+        case editing, reviewing(OpenAIImageRequest), generating, preview(DreamImage)
     }
 
-    private let journal: JournalSession
-    private let source: DreamEntry
+    private let imageLimits: ImageLimits
+    private let validateTarget: () throws -> Void
     private let language: InterfaceLanguage
-    private let selection: OpenAIImagePreferences.Selection?
+    private let selection: OpenAIImagePreferences.Selection
     private let images: OpenAIImagePreferences
-    private(set) var phase: Phase
+    private(set) var phase: Phase = .editing
     private(set) var issue: ImageGenerationString?
     private(set) var isAddingReferences = false
     var prompt: String
@@ -22,35 +22,32 @@ final class BlogImageSession {
     var caption = ""
 
     var limits: OpenAIImageLimits { images.limits }
-    var storyTitle: String { source.dream.title }
-    var model: String? { selection?.model }
     var isBusy: Bool {
         switch phase {
-        case .importing, .generating: true
+        case .generating: true
         default: isAddingReferences
         }
     }
 
-    init(journal: JournalSession, source: DreamEntry, language: InterfaceLanguage, images: OpenAIImagePreferences,
-         selection: OpenAIImagePreferences.Selection?) {
-        self.journal = journal
-        self.source = source
+    init(draft: DreamDraft, imageLimits: ImageLimits, language: InterfaceLanguage, images: OpenAIImagePreferences,
+         selection: OpenAIImagePreferences.Selection, validateTarget: @escaping () throws -> Void) {
+        self.imageLimits = imageLimits
+        self.validateTarget = validateTarget
         self.language = language
         self.images = images
         self.selection = selection
-        phase = selection == nil ? .importing : .editing
         let instruction = language == .italian ? "Illustra la scena di questo sogno." : "Illustrate the scene in this dream."
-        let sourceText = source.dream.body.isEmpty ? source.dream.title : source.dream.body
+        let sourceText = draft.body.isEmpty ? draft.title : draft.body
         let prefix = "\(instruction)\n\n"
         let budget = max(0, images.limits.promptBytes - prefix.utf8.count - 2)
         prompt = prefix + String(decoding: sourceText.utf8.prefix(budget), as: UTF8.self)
     }
 
     func review() {
-        guard case .editing = phase, !isAddingReferences, let selection else { return }
+        guard case .editing = phase, !isAddingReferences else { return }
         issue = nil
         do {
-            try validateSource()
+            try validateTarget()
             guard images.selection == selection else { throw RemoteAIError.model }
             phase = .reviewing(try OpenAIImageRequest(model: selection.model, prompt: prompt, references: references,
                                                       limits: limits, language: language))
@@ -62,15 +59,15 @@ final class BlogImageSession {
     }
 
     func send() async {
-        guard case let .reviewing(request) = phase, let selection else { return }
+        guard case let .reviewing(request) = phase else { return }
         issue = nil
         phase = .generating
         do {
-            try validateSource()
+            try validateTarget()
             let client = try images.client(for: selection)
-            let result = try await client.generate(request, imageLimits: journal.limits.images)
+            let result = try await client.generate(request, imageLimits: imageLimits)
             try Task.checkCancellation()
-            try validateSource()
+            try validateTarget()
             guard selection == images.selection else { throw RemoteAIError.model }
             references.removeAll()
             prompt = ""
@@ -92,7 +89,7 @@ final class BlogImageSession {
         }
         isAddingReferences = true
         defer { isAddingReferences = false }
-        let imageLimits = journal.limits.images
+        let imageLimits = self.imageLimits
         let remainingBytes = limits.referenceBytes - references.reduce(0) { $0 + $1.data.count }
         do {
             let added = try await Self.background {
@@ -112,27 +109,14 @@ final class BlogImageSession {
         } catch is CancellationError {} catch { report(error) }
     }
 
-    func importImage(_ url: URL) async {
-        guard case .importing = phase else { return }
-        let imageLimits = journal.limits.images
-        do {
-            let image = try await Self.background { try DreamImageImporter.load(from: url, limits: imageLimits) }
-            try Task.checkCancellation()
-            try validateSource()
-            phase = .preview(image)
-        } catch is CancellationError {
-            phase = .editing
-        } catch {
-            phase = .editing
-            report(error)
-        }
-    }
-
-    func save() -> Bool {
+    func accept(using insert: (DreamImage) throws -> Void) -> Bool {
         guard case var .preview(image) = phase else { return false }
         image.caption = caption.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            try journal.appendImage(image, to: source)
+            try validateTarget()
+            try image.validate(limits: imageLimits)
+            try insert(image)
+            phase = .editing
             return true
         } catch {
             report(error)
@@ -141,10 +125,6 @@ final class BlogImageSession {
     }
 
     func reportPickerError() { issue = .journal(.imageUnreadable) }
-
-    private func validateSource() throws {
-        _ = try journal.imageAttachmentSource(id: source.id, revision: source.revision)
-    }
 
     private func report(_ error: any Error) {
         switch error {

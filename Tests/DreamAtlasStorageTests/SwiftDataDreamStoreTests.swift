@@ -384,34 +384,3 @@ private func withTemporaryDirectory(_ body: (URL) throws -> Void) throws {
     defer { try? FileManager.default.removeItem(at: directory) }
     try body(directory)
 }
-
-@MainActor @Test func appendsAnIllustrationWithoutChangingExistingStoryContentAndReopensIt() throws {
-    try withTemporaryDirectory { directory in
-        let originalID: UUID
-        let first = try sampleImage(in: directory)
-        var illustration = try sampleImage(in: directory)
-        illustration.caption = "Paper moon"
-        let note = StoryNote(text: "Synthetic note")
-        let story = StoryDocument(runs: [.text("Dream text", StoryStyle()), .image(first.id), .note(note)],
-                                  imagePlacements: [first.id: .right])
-        do {
-            let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
-            let source = try store.save(DreamDraft(title: "Synthetic", images: [first], richStory: story), replacing: nil)
-            originalID = source.id
-            let journal = try JournalSession(store: store, limits: .defaults)
-            journal.open(source.id)
-            journal.beginEditing()
-            #expect(throws: JournalError.entryChanged) { try journal.appendImage(illustration, to: source) }
-            journal.cancelEditing()
-            try journal.appendImage(illustration, to: source)
-            #expect(journal.selectedEntry?.revision == source.revision + 1)
-            #expect(throws: JournalError.entryChanged) { try journal.appendImage(illustration, to: source) }
-        }
-        let reopened = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
-        let saved = try reopened.entry(id: originalID)
-        #expect(saved.dream.images == [first, illustration])
-        #expect(saved.dream.story.runs == story.runs + [.image(illustration.id)])
-        #expect(saved.dream.story.placement(of: first.id) == .right)
-        #expect(saved.dream.body == story.plainText)
-    }
-}

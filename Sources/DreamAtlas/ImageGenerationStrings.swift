@@ -3,9 +3,9 @@ import DreamAtlasCore
 
 enum ImageGenerationString {
     case settings, enable, loadModels, model, modelsLoaded, noModels, setup
-    case story, chooseStory, generate, upload, addReferences, references, reference(Int), comment, remove, noReferences
+    case generate, addReferences, references, reference(Int), comment, remove, noReferences
     case prompt, review, reviewTitle, consent, consentWithPhotos, send, waiting, stop, interruption, back, close, cancel
-    case result, caption, save, saved, importing, input(OpenAIImageInputError), remote(RemoteAIError), journal(JournalError)
+    case result, caption, insert, importing, input(OpenAIImageInputError), remote(RemoteAIError), journal(JournalError)
 
     func text(_ language: InterfaceLanguage) -> String {
         let pair: (String, String)
@@ -17,12 +17,9 @@ enum ImageGenerationString {
         case .modelsLoaded: return RemoteAIString.verified.text(language)
         case .noModels: pair = ("Il catalogo di questa chiave non contiene modelli di immagine compatibili.",
                                 "The catalog for this key has no compatible image models.")
-        case .setup: pair = ("In Impostazioni → AI remota → OpenAI, salva la chiave e scegli un modello di immagine.",
-                             "In Settings → Remote AI → OpenAI, save the key and choose an image model.")
-        case .story: pair = ("Racconto da illustrare", "Story to illustrate")
-        case .chooseStory: pair = ("Scegli un racconto", "Choose a story")
+        case .setup: pair = ("In Impostazioni → AI remota → OpenAI, salva la chiave, attiva Generazione immagini e scegli il modello.",
+                             "In Settings → Remote AI → OpenAI, save the key, enable Image Generation, and choose a model.")
         case .generate: pair = ("Genera immagine…", "Generate Image…")
-        case .upload: pair = ("Carica dal Mac…", "Upload from Mac…")
         case .addReferences: pair = ("Aggiungi foto…", "Add Photos…")
         case .references: pair = ("Foto di riferimento", "Reference photos")
         case let .reference(number): pair = ("Foto \(number)", "Photo \(number)")
@@ -46,8 +43,7 @@ enum ImageGenerationString {
         case .cancel: pair = ("Annulla", "Cancel")
         case .result: pair = ("Anteprima immagine", "Image preview")
         case .caption: pair = ("Didascalia (facoltativa)", "Caption (optional)")
-        case .save: pair = ("Salva nel racconto", "Save to Story")
-        case .saved: pair = ("Immagine salvata nel racconto.", "Image saved to the story.")
+        case .insert: pair = ("Inserisci nel testo", "Insert into Text")
         case .importing: pair = ("Importazione immagine…", "Importing image…")
         case .input(.emptyPrompt): pair = ("Scrivi un prompt per generare l’immagine.", "Enter a prompt to generate an image.")
         case .input(.promptLimit): pair = ("Il prompt con i commenti è troppo lungo.", "The prompt and comments are too long.")

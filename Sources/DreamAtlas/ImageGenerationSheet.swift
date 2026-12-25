@@ -3,35 +3,38 @@ import DreamAtlasCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct BlogImageSheet: View {
+struct ImageGenerationSheet: View {
     private struct ReferenceImport: Identifiable {
         let id = UUID()
         let urls: [URL]
     }
 
     let language: InterfaceLanguage
-    let file: URL?
-    let saved: () -> Void
+    let storyTitle: String
+    let insert: (DreamImage) throws -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var session: BlogImageSession
+    @State private var session: ImageGenerationSession
     @State private var choosingReferences = false
     @State private var sending: UUID?
     @State private var referenceImport: ReferenceImport?
 
-    init(journal: JournalSession, source: DreamEntry, language: InterfaceLanguage, images: OpenAIImagePreferences,
-         selection: OpenAIImagePreferences.Selection?, file: URL?, saved: @escaping () -> Void) {
+    init(draft: DreamDraft, imageLimits: ImageLimits, language: InterfaceLanguage, images: OpenAIImagePreferences,
+         selection: OpenAIImagePreferences.Selection, validateTarget: @escaping () throws -> Void,
+         insert: @escaping (DreamImage) throws -> Void) {
         self.language = language
-        self.file = file
-        self.saved = saved
-        _session = State(initialValue: BlogImageSession(journal: journal, source: source, language: language,
-                                                       images: images, selection: selection))
+        storyTitle = draft.title
+        self.insert = insert
+        _session = State(initialValue: ImageGenerationSession(draft: draft, imageLimits: imageLimits, language: language,
+                                                              images: images, selection: selection, validateTarget: validateTarget))
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(text(heading)).font(.title2.bold())
-                Text(session.storyTitle).foregroundStyle(.secondary).lineLimit(2)
+                if !storyTitle.isEmpty {
+                    Text(storyTitle).foregroundStyle(.secondary).lineLimit(2)
+                }
             }
             .padding(18)
             Divider()
@@ -58,7 +61,6 @@ struct BlogImageSheet: View {
             case .failure: session.reportPickerError()
             }
         }
-        .task { if let file { await session.importImage(file) } }
         .task(id: referenceImport?.id) { if let referenceImport { await session.addReferences(referenceImport.urls) } }
         .task(id: sending) { if sending != nil { await session.send() } }
     }
@@ -67,16 +69,14 @@ struct BlogImageSheet: View {
         switch session.phase {
         case .reviewing: .reviewTitle
         case .preview: .result
-        default: file == nil ? .settings : .upload
+        default: .settings
         }
     }
 
     @ViewBuilder private var content: some View {
         switch session.phase {
-        case .importing:
-            ProgressView(text(.importing))
         case .editing:
-            if file == nil { editor }
+            editor
         case let .reviewing(request):
             Text("OpenAI · \(OpenAIImageClient.host) · \(request.model)").font(.headline).textSelection(.enabled)
             Text(text(request.references.isEmpty ? .consent : .consentWithPhotos))
@@ -111,7 +111,7 @@ struct BlogImageSheet: View {
             TextEditor(text: $session.prompt)
                 .frame(minHeight: 145)
                 .accessibilityLabel(text(.prompt))
-                .accessibilityIdentifier("blog-image-prompt")
+                .accessibilityIdentifier("image-generation-prompt")
             HStack {
                 Text(text(.references)).font(.headline)
                 Spacer()
@@ -155,35 +155,29 @@ struct BlogImageSheet: View {
         return HStack {
             if case .preview = session.phase {
                 TextField(text(.caption), text: $session.caption)
-                    .accessibilityIdentifier("blog-image-caption")
+                    .accessibilityIdentifier("image-generation-caption")
             }
             Spacer(minLength: 8)
             switch session.phase {
-            case .importing:
-                Button(text(.cancel)) { dismiss() }.keyboardShortcut(.cancelAction)
             case .editing:
                 Button(text(.close)) { dismiss() }.keyboardShortcut(.cancelAction)
-                if file == nil {
-                    Button(text(.review), action: session.review)
-                        .disabled(session.isAddingReferences)
-                        .accessibilityIdentifier("blog-image-review")
-                }
+                Button(text(.review), action: session.review)
+                    .disabled(session.isAddingReferences)
+                    .accessibilityIdentifier("image-generation-review")
             case .reviewing:
                 Button(text(.back), action: session.back).keyboardShortcut(.cancelAction)
                 Button(text(.send)) { sending = UUID() }
                     .buttonStyle(.borderedProminent)
-                    .accessibilityIdentifier("blog-image-send")
+                    .accessibilityIdentifier("image-generation-send")
             case .generating:
                 Button(text(.stop)) { sending = nil }.keyboardShortcut(.cancelAction)
             case .preview:
                 Button(text(.cancel)) { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(text(.save)) {
-                    guard session.save() else { return }
-                    saved()
-                    dismiss()
+                Button(text(.insert)) {
+                    if session.accept(using: insert) { dismiss() }
                 }
                 .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("blog-image-save")
+                .accessibilityIdentifier("image-generation-insert")
             }
         }
     }

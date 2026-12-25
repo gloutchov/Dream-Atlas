@@ -6,7 +6,7 @@ Dream Atlas è un diario onirico privato per Mac. La versione `0.22.0` permette 
 
 ### Pagina di presentazione
 
-Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. L’intestazione rimane visibile mentre scorri e offre i link Home, Novità, Funzionalità e Privacy First. La sezione **Novità** presenta la generazione di illustrazioni per il blog. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) richiedono un account GitHub con accesso al progetto.
+Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. L’intestazione rimane visibile mentre scorri e offre i link Home, Novità, Funzionalità e Privacy First. La sezione **Novità** presenta la generazione di illustrazioni nell’editor. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) richiedono un account GitHub con accesso al progetto.
 
 ### Avvio locale
 
@@ -24,7 +24,7 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 
 Usa **Chat e wiki**, accanto al comando della barra laterale sinistra, per parlare del sogno selezionato o cercare estratti in tutto il diario. La wiki locale raccoglie temi, proposte di tag e collegamenti con le fonti. Puoi rivedere e salvare nel diario i tag che scegli. [Chat e wiki del diario](ISTRUZIONI.md#chat-e-wiki-del-diario)
 
-In **Blog** puoi caricare una foto dal Mac o generare un’illustrazione con un modello OpenAI. Il prompt è modificabile e può includere foto di riferimento con un commento per ciascuna. Rivedi ogni invio e salva l’illustrazione scelta nel racconto. [Illustrare un racconto](ISTRUZIONI.md#illustrare-un-racconto-nel-blog)
+Nell’editor, **Immagine → Genera immagine…** usa OpenAI per illustrare la bozza. Puoi modificare il prompt e aggiungere foto di riferimento con commenti. Rivedi l’invio, inserisci l’illustrazione al cursore e salva il racconto. [Generare un’immagine nell’editor](ISTRUZIONI.md#generare-unimmagine-nelleditor)
 
 ### Sviluppo e distribuzione
 
@@ -46,7 +46,7 @@ Dream Atlas is a private dream journal for Mac. Version `0.22.0` lets you write 
 
 ### Product website
 
-Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The header remains visible as you scroll and links to Home, What’s New, Features and Privacy First. The **What’s New** section introduces illustration generation for the blog. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) require a GitHub account with project access.
+Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The header remains visible as you scroll and links to Home, What’s New, Features and Privacy First. The **What’s New** section introduces illustration generation in the editor. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) require a GitHub account with project access.
 
 ### Local launch
 
@@ -64,7 +64,7 @@ Use **Settings → Local AI** to choose Ollama, LM Studio, Unsloth Studio, Colib
 
 Use **Chat and Wiki**, beside the left sidebar toggle, to discuss the selected dream or search for excerpts across the journal. The private wiki keeps themes, tag suggestions and linked sources. Review the tags and save the ones you choose to the journal. [Journal chat and wiki](INSTRUCTIONS.md#journal-chat-and-wiki)
 
-In **Blog**, upload a photo from your Mac or generate an illustration with an OpenAI model. Edit the prompt and optionally attach reference photos with a comment on each. Review each request and save your chosen illustration to the story. [Illustrating a story](INSTRUCTIONS.md#illustrating-a-story-in-blog)
+In the editor, **Image → Generate Image…** uses OpenAI to illustrate the draft. Edit the prompt and optionally attach reference photos with comments. Review the request, insert the illustration at the cursor, and save the story. [Generating an image in the editor](INSTRUCTIONS.md#generating-an-image-in-the-editor)
 
 ### Development and distribution
 
