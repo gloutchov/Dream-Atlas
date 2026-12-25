@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.21.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.21.1` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -21,7 +21,7 @@ Sotto **Diario**, scegli **Attivi** o **Archiviati**. Il contatore della barra l
 1. Seleziona **Nuovo sogno** oppure premi `⌘N`. Inserisci il titolo, scegli la data se diversa da oggi e scrivi nel campo **Racconto**.
 2. Premi **Salva** oppure `⌘S`. Per esempio, salva un sogno intitolato «La città sull’acqua». Puoi salvare un titolo e completare il racconto più tardi.
 3. Usa **Cerca testo o #tag** per trovare il sogno con `citta`, con una frase del racconto o con una data. La ricerca di testo ignora maiuscole e accenti e accetta anche il formato `AAAA-MM-GG`.
-4. Seleziona un sogno salvato per leggerlo e copiarne il testo. Premi **Modifica** per apportare cambiamenti. **Salva** torna alla lettura. **Annulla modifica** chiede conferma se ci sono cambiamenti da scartare. L’app chiede la stessa conferma se passi a un’altra voce con una bozza aperta. In lettura, usa **Archivia** per spostare il sogno in **Archiviati**. Ritrovalo lì con la ricerca e usa **Ripristina** per riportarlo tra gli attivi. Per eliminarlo definitivamente, usa **Elimina sogno** (il cestino) e conferma. La cancellazione vale anche per le interpretazioni collegate, comprese quelle archiviate.
+4. Seleziona un sogno salvato per leggerlo e copiarne il testo. Premi **Modifica**, subito a destra di **Nuovo sogno**. **Salva** torna alla lettura. **Annulla modifica** chiede conferma se ci sono cambiamenti da scartare. L’app chiede la stessa conferma se passi a un’altra voce con una bozza aperta. In lettura, usa **Archivia** per spostare il sogno in **Archiviati**. Ritrovalo lì con la ricerca e usa **Ripristina** per riportarlo tra gli attivi. Per eliminarlo definitivamente, usa **Elimina sogno** (il cestino) e conferma. La cancellazione vale anche per le interpretazioni collegate, comprese quelle archiviate.
 
 I sogni archiviati sono esclusi dalla mappa del Diario e dalle nuove edizioni del blog, compresa la pagina **Cosa ti sei perso…**. Le copie già esportate o pubblicate conservano i contenuti dell’edizione originale.
 
@@ -133,7 +133,7 @@ Per OpenAI usa una [chiave della piattaforma API](https://developers.openai.com/
 
 ### Chat e wiki del diario
 
-1. Premi **Chat e wiki** nella barra strumenti per mostrare il pannello a destra. Nel menu **Modello** scegli il modello locale o remoto configurato in Impostazioni.
+1. Premi **Chat e wiki**, accanto al comando della barra laterale sinistra, per aprire o chiudere il pannello a destra. I due pannelli si comandano separatamente. Quando la barra strumenti è compatta, i due comandi compaiono nel menu `»`. Puoi anche premere `⌥⌘S` per mostrare o nascondere la barra laterale sinistra. Nel menu **Modello** scegli il modello locale o remoto configurato in Impostazioni.
 2. Seleziona un sogno per parlare del racconto salvato e delle interpretazioni collegate. Selezionando un’interpretazione passi all’ambito del sogno a cui appartiene. Usa il pulsante **Mostra la chat di tutto il diario** per togliere la selezione. Nell’ambito **Tutto il diario** l’app cerca sul Mac fra sogni e interpretazioni, inclusi quelli archiviati, e prepara gli estratti pertinenti. **Fonti del diario** permette di riaprire le voci citate.
 3. Per un modello remoto, **Rivedi invio…** mostra l’indirizzo del provider, il modello, le istruzioni, la cronologia selezionata e gli estratti. Premi **Invia** per autorizzare quel messaggio. Attiva **Includi estratti della wiki** per autorizzarne la preparazione e conferma separatamente l’invio degli estratti o della cronologia che ne deriva.
 4. Le conversazioni sono distinte per sogno e intero diario. Restano in memoria durante l’uso e vengono azzerate quando cambia l’archivio. **Nuova chat** consente di azzerare la conversazione corrente dopo conferma. La finestra di contesto e il limite AI regolabile determinano quanto testo entra in ogni richiesta.

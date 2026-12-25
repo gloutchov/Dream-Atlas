@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.21.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.21.1` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -21,7 +21,7 @@ Under **Journal**, choose **Active** or **Archived**. The sidebar counts all ent
 1. Choose **New Dream** or press `⌘N`. Enter a title, pick a date if it differs from today, and write in the **Story** field.
 2. Click **Save** or press `⌘S`. For example, save a dream titled “The City on the Water.” You can save the title and finish the story later.
 3. Use **Find text or #tag** to find it by title, a phrase from the story, or its date. Text search ignores case and accents and also accepts dates in `YYYY-MM-DD` format.
-4. Select a saved dream to read it and copy its text. Click **Edit** to make changes. **Save** returns to the reading view. **Cancel Editing** asks for confirmation if there are changes to discard. The app also asks for confirmation if you switch to another dream with an unsaved draft. In the reading view, click **Archive** to move the dream to **Archived**. Find it there using search and click **Restore** to return it to the active list. To delete it permanently, click **Delete Dream** (the trash button) and confirm. This also deletes its linked interpretations, including archived ones.
+4. Select a saved dream to read it and copy its text. Click **Edit**, immediately to the right of **New Dream**. **Save** returns to the reading view. **Cancel Editing** asks for confirmation if there are changes to discard. The app also asks for confirmation if you switch to another dream with an unsaved draft. In the reading view, click **Archive** to move the dream to **Archived**. Find it there using search and click **Restore** to return it to the active list. To delete it permanently, click **Delete Dream** (the trash button) and confirm. This also deletes its linked interpretations, including archived ones.
 
 Archived dreams are excluded from the Journal map and future blog editions, including the **What you missed…** page. Previously exported or published copies retain the original edition’s contents.
 
@@ -133,7 +133,7 @@ For OpenAI, use a [platform API key](https://developers.openai.com/api/docs/guid
 
 ### Journal chat and wiki
 
-1. Click **Chat and Wiki** in the toolbar to open the panel on the right. Use **Model** to choose the local or remote model configured in Settings.
+1. Click **Chat and Wiki**, beside the left sidebar toggle, to show or hide the right panel. The two panels have independent controls. In a compact toolbar, both controls appear in the `»` menu. You can also press `⌥⌘S` to show or hide the left sidebar. Use **Model** to choose the local or remote model configured in Settings.
 2. Select a dream to discuss its saved story and linked interpretations. Selecting an interpretation switches the scope to its source dream. Use **Show the entire journal chat** to clear the selection. In **Entire Journal**, the app searches the Mac for relevant excerpts from saved dreams and interpretations, including archived entries. Use **Journal Sources** to reopen a referenced entry.
 3. For a remote model, **Review and Send…** shows the provider address, model, instructions, selected conversation history, and excerpts. Click **Send** to authorize that message. Turn on **Include Wiki Excerpts** to prepare wiki material, then separately confirm sending the excerpts or any conversation history derived from them.
 4. Conversations are separate for each dream and the entire journal. They stay in memory while the app runs and are cleared when the archive changes. **New Chat** resets the current conversation after confirmation. The context window and configurable AI text limit determine how much text fits into each request.
