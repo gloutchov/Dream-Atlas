@@ -35,6 +35,11 @@
     "size": "1536x1024",
     "quality": "medium"
   },
+  "referencePhotos": {
+    "count": 24,
+    "bytes": 50331648,
+    "nameCharacters": 80
+  },
   "journalLimits": {
     "titleCharacters": 160,
     "bodyBytes": 262144,

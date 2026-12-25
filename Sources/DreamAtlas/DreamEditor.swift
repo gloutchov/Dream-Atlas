@@ -1,6 +1,7 @@
 import DreamAtlasAI
 import DreamAtlasCore
 import DreamAtlasDocument
+import DreamAtlasStorage
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -26,6 +27,7 @@ struct DreamEditor: View {
 
     @Environment(LocalAIPreferences.self) private var localAI
     @Environment(RemoteAIPreferences.self) private var remoteAI
+    @Environment(\.referencePhotoLibrary) private var referencePhotos
     @State private var selectedExcerpt: StoryTextExcerpt?
     @State private var controller: StoryTextController
     @State private var selection = StorySelection()
@@ -110,7 +112,7 @@ struct DreamEditor: View {
         }
         .sheet(item: $generationTarget) { target in
             ImageGenerationSheet(draft: target.draft, imageLimits: limits.images, language: language,
-                                 images: remoteAI.images, selection: target.selection,
+                                 images: remoteAI.images, selection: target.selection, library: referencePhotos,
                                  validateTarget: { try validateGenerationTarget(target) }) { image in
                 guard controller.insertImage(image, at: target.location) else { throw JournalError.entryChanged }
             }

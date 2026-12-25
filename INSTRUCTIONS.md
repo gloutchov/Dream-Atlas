@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.22.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.23.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -73,6 +73,12 @@ Recognized hashtags appear as words in blog stories and excerpts. For example, `
 When you click **Generate preview**, the app prepares images from all selected stories, including older ones. The copies have a maximum edge of 1,600 pixels for desktop and 720 pixels for narrow screens by default. Both values are configurable. The blog uses WebP when it produces a smaller file and otherwise uses JPEG or PNG. It preserves aspect ratio, transparency, orientation and captions. The journal keeps the attachments used by the editor and PDFs. To update the images on an already published site, generate and publish a fresh edition.
 
 Preview and export depend on available disk space. If space runs out, free up space or reduce the selection and try again. If the edition exceeds GitHub Pages limits, you can still use **Export site…**. Anyone with a copy of the exported folder can read the selected content, including text, URLs and image pixels.
+
+#### Reusing reference photos
+
+Under **Settings → Reference Photos**, click **Add Photo…**, choose a JPEG or PNG, enter a **Name** and optional **Comment**, then click **Save**. Use **Edit Photo…** to update the name and comment or click **Replace Photo…**. The trash button asks for confirmation before removing the copy from the library. Illustrations already saved to stories stay in the journal. The default library limit is 24 photos and 48 MiB in total, including library data.
+
+From **Generate Image…**, open **Choose from Library** and click **Attach** on the photos you want. The selection starts empty. Use **Add Photos…** to add files from your Mac for the current request. Both sources share the request limit. When you edit a comment in the editor, the change applies to the current request. The library name helps you recognize the photo on your Mac. If an attached library photo changes or is removed, the app drops it from the selection and asks you to review the request again.
 
 ### Selecting by dream year
 

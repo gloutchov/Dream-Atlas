@@ -13,6 +13,7 @@ import Testing
     defer { try? FileManager.default.removeItem(at: directory) }
     let sourceID: UUID
     let caption = "Accepted winter illustration"
+    let archivedComment = "Private reference descriptor"
     do {
         let store = try SwiftDataDreamStore(applicationSupport: directory, limits: .defaults)
         let source = try store.save(DreamDraft(title: "The paper lake", body: "Previously saved wording."), replacing: nil)
@@ -45,13 +46,19 @@ import Testing
             let body = try #require(request.httpBody)
             #expect(body.range(of: Data("paper lake in winter".utf8)) != nil)
             #expect(body.range(of: Data("Previously saved wording".utf8)) == nil)
+            #expect(body.range(of: Data(archivedComment.utf8)) != nil)
             return (200, response)
         }
+        let library = store.referencePhotos(limits: .defaults, request: .defaults)
+        let fixture = try imageLibraryFixture(at: directory)
+        let input = try DreamImageImporter.load(from: fixture, limits: .defaults)
+        let archived = try library.save(name: "Private reference name", comment: archivedComment, image: input, replacing: nil)
         let editorID = journal.editorID
         let session = ImageGenerationSession(draft: draft, imageLimits: .defaults, language: .english, images: preferences,
-                                             selection: try #require(preferences.selection)) {
+                                             selection: try #require(preferences.selection), library: library) {
             guard journal.editorID == editorID, journal.draft == draft else { throw JournalError.entryChanged }
         }
+        session.addLibraryPhoto(archived)
         await session.send()
         session.review()
         session.back()
@@ -90,7 +97,11 @@ import Testing
     let site = try #require(composer.site)
     let exported = try BlogExporter.write(site, inside: directory)
     let html = try #require(site.files["posts/the-paper-lake.html"]).read()
-    #expect(String(decoding: html, as: UTF8.self).contains(caption))
+    let post = String(decoding: html, as: UTF8.self)
+    #expect(post.contains(caption))
+    #expect(!post.contains(archivedComment))
+    #expect(!post.contains("Private reference name"))
+    #expect(!site.files.keys.contains { $0.contains("reference-photos") })
     #expect(try Data(contentsOf: exported.appendingPathComponent("posts/the-paper-lake.html")) == html)
 }
 
@@ -156,4 +167,101 @@ private final class DraftTarget {
     private var valid = true
     func invalidate() { valid = false }
     func validate() throws { if !valid { throw JournalError.entryChanged } }
+}
+
+@MainActor @Test func attachesOnlySelectedLibraryPhotosAlongsideOneOffPhotos() async throws {
+    let directory = try imageLibraryFixtureDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let library = ReferencePhotoLibrary(journalDirectory: directory, limits: .defaults, images: .defaults, request: .defaults)
+    let pixel = try imageLibraryFixture(at: directory)
+    let image = try DreamImageImporter.load(from: pixel, limits: .defaults)
+    let selected = try library.save(name: "Private label", comment: "Selected reference", image: image, replacing: nil)
+    _ = try library.save(name: "Unused title", comment: "Unused reference", image: image, replacing: nil)
+
+    let probe = ImageSendProbe()
+    let response = try imageResponse()
+    let preferences = try await imagePreferences { request in
+        if request.httpMethod == "GET" { return (200, imageCatalog) }
+        await probe.recordSend()
+        let requestBody = try #require(request.httpBody)
+        let body = try #require(JSONSerialization.jsonObject(with: requestBody) as? [String: Any])
+        let prompt = try #require(body["prompt"] as? String)
+        #expect(prompt.contains("1. Selected reference"))
+        #expect(prompt.contains("2. Single request comment"))
+        #expect(!prompt.contains("Unused reference"))
+        #expect(!prompt.contains("Private label"))
+        #expect(!prompt.contains("Unused title"))
+        #expect((body["images"] as? [[String: String]])?.count == 2)
+        return (200, response)
+    }
+    let session = ImageGenerationSession(draft: DreamDraft(title: "Synthetic"), imageLimits: .defaults, language: .english,
+                                         images: preferences, selection: try #require(preferences.selection), library: library) {}
+    #expect(session.references.isEmpty)
+    session.addLibraryPhoto(selected)
+    session.addLibraryPhoto(selected)
+    await session.addReferences([pixel])
+    #expect(session.references.count == 2)
+    session.references[1].comment = "Single request comment"
+    session.review()
+    #expect(await probe.sends == 0)
+    await session.send()
+    #expect(await probe.sends == 1)
+    #expect(session.references.isEmpty)
+    #expect(try library.photo(id: selected.id).comment == "Selected reference")
+}
+
+@MainActor @Test func replacingOrRemovingAPhotoInvalidatesReviewedConsent() async throws {
+    let directory = try imageLibraryFixtureDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let library = ReferencePhotoLibrary(journalDirectory: directory, limits: .defaults, images: .defaults, request: .defaults)
+    let image = try DreamImageImporter.load(from: try imageLibraryFixture(at: directory), limits: .defaults)
+    let selected = try library.save(name: "Toy home", comment: "First view", image: image, replacing: nil)
+    let retained = try library.save(name: "Toy bridge", comment: "Still selected", image: image, replacing: nil)
+    let probe = ImageSendProbe()
+    let response = try imageResponse()
+    let preferences = try await imagePreferences { request in
+        if request.httpMethod == "GET" { return (200, imageCatalog) }
+        await probe.recordSend()
+        let requestBody = try #require(request.httpBody)
+        let body = try #require(JSONSerialization.jsonObject(with: requestBody) as? [String: Any])
+        #expect((body["images"] as? [[String: String]])?.count == 1)
+        #expect((body["prompt"] as? String)?.contains("Still selected") == true)
+        return (200, response)
+    }
+    let session = ImageGenerationSession(draft: DreamDraft(title: "Synthetic"), imageLimits: .defaults, language: .english,
+                                         images: preferences, selection: try #require(preferences.selection), library: library) {}
+    session.addLibraryPhoto(selected)
+    session.addLibraryPhoto(retained)
+    session.review()
+    let replacement = try library.save(name: selected.name, comment: "New view", image: image, replacing: selected)
+    await session.send()
+    guard case .editing = session.phase, case .library(.changed) = session.issue else {
+        Issue.record("Changing a library photo must cancel the reviewed request.")
+        return
+    }
+    #expect(await probe.sends == 0)
+    #expect(session.references.count == 1)
+    session.addLibraryPhoto(replacement)
+    session.review()
+    let entry = try #require(library.entries().first { $0.id == replacement.id })
+    try library.remove(entry)
+    await session.send()
+    #expect(await probe.sends == 0)
+    #expect(session.references.count == 1)
+    session.review()
+    await session.send()
+    #expect(await probe.sends == 1)
+}
+
+private func imageLibraryFixtureDirectory() throws -> URL {
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+    return directory
+}
+
+private func imageLibraryFixture(at directory: URL) throws -> URL {
+    let png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwaPgPAALDAcBv0mA2AAAAAElFTkSuQmCC"
+    let url = directory.appendingPathComponent("synthetic.png")
+    try #require(Data(base64Encoded: png)).write(to: url)
+    return url
 }

@@ -17,6 +17,7 @@ Dream-Atlas/
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
 |   |   |-- ImageGeneration*.swift # Riferimenti, conferma OpenAI, anteprima e inserimento nell’editor
 |   |   |-- OpenAIImage*.swift # Attivazione, catalogo e modello delle immagini
+|   |   |-- ReferencePhoto*.swift # Impostazioni dell’archivio, modifica e selezione delle foto
 |   |   |-- Pages*.swift    # Schermata di configurazione GitHub
 |   |   |-- AIStoryLimit*.swift # Limiti di testo separati e controlli condivisi
 |   |   `-- LocalAI*.swift   # Preferenze e parametri per provider locale
@@ -31,6 +32,7 @@ Dream-Atlas/
 |   |-- DreamAtlasPages/     # Client GitHub, conteggio dati inviati, Portachiavi, stato Pages e importazione da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3 → V4 → V5
 |       |-- JournalSchemaV4.swift # Schema precedente con interpretazioni
+|       |-- ReferencePhotoLibrary.swift # Record privati delle foto
 |       `-- JournalSchemaV5.swift # Stato di archiviazione di sogni e interpretazioni
 |-- ThirdParty/libwebp/      # Sorgenti ufficiali libwebp, interfaccia C e avvisi di licenza
 |-- Tests/
@@ -41,7 +43,7 @@ Dream-Atlas/
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
-|   `-- DreamAtlasStorageTests/ # Migrazione, archiviazione, cancellazione, allegati, revisioni, permessi e mappa
+|   `-- DreamAtlasStorageTests/ # Migrazione, archiviazione, cancellazione, allegati, revisioni, permessi, mappa e foto di riferimento
 |-- docs/                    # Pagina di presentazione statica dell’app
 |   `-- assets/             # Schermate della landing e favicon arrotondata
 |   |-- index.html            # Contenuti e collegamenti
@@ -88,6 +90,7 @@ Dream-Atlas/
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
 |   |   |-- ImageGeneration*.swift # References, OpenAI consent, preview and insertion in the editor
 |   |   |-- OpenAIImage*.swift # Image generation opt-in, catalog and model selection
+|   |   |-- ReferencePhoto*.swift # Library settings, editing and photo selection
 |   |   |-- Pages*.swift    # GitHub setup form
 |   |   |-- AIStoryLimit*.swift # Independent text limits and shared controls
 |   |   `-- LocalAI*.swift   # Preferences and per-provider local parameters
@@ -102,6 +105,7 @@ Dream-Atlas/
 |   |-- DreamAtlasPages/     # GitHub client, upload byte counts, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 → V4 → V5 migrations
 |       |-- JournalSchemaV4.swift # Previous schema with interpretation storage
+|       |-- ReferencePhotoLibrary.swift # Private photo records
 |       `-- JournalSchemaV5.swift # Dream and interpretation archive state
 |-- ThirdParty/libwebp/      # Upstream libwebp sources, C interface and license notices
 |-- Tests/
@@ -112,7 +116,7 @@ Dream-Atlas/
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import
-|   `-- DreamAtlasStorageTests/ # Migration, archiving, deletion, attachments, revisions, permissions and map updates
+|   `-- DreamAtlasStorageTests/ # Migration, archiving, deletion, attachments, revisions, permissions, map and reference photos updates
 |-- docs/                    # Static product website
 |   `-- assets/             # Product screenshots and rounded favicon
 |   |-- index.html            # Content and links

@@ -11,9 +11,12 @@ struct DreamAtlasApp: App {
     @State private var journal: JournalSession?
     @State private var assistantWorkspace: JournalAssistantWorkspace?
     @State private var blogPublicationHistory: BlogPublicationHistory?
+    @State private var referencePhotos: ReferencePhotoLibrary?
     @State private var archiveIssue: JournalError?
     private let limits: JournalLimits
     private let assistantLimits: AssistantLimits
+    private let referencePhotoLimits: ReferencePhotoLimits
+    private let imageRequestLimits: OpenAIImageLimits
     @State private var pagesPreferences: PagesPreferences
     @State private var aiPreferences: LocalAIPreferences
     @State private var remoteAIPreferences: RemoteAIPreferences
@@ -32,6 +35,8 @@ struct DreamAtlasApp: App {
         _appearance = AppStorage(wrappedValue: configuration.appearance, "appearance")
         limits = configuration.journalLimits
         assistantLimits = configuration.assistant
+        referencePhotoLimits = configuration.referencePhotos
+        imageRequestLimits = configuration.openAIImages
         _pagesPreferences = State(initialValue: PagesPreferences(timeout: configuration.pagesRequestTimeoutSeconds))
         _aiPreferences = State(initialValue: LocalAIPreferences(limits: configuration.localAI))
         _remoteAIPreferences = State(initialValue: RemoteAIPreferences(limits: configuration.localAI, imageLimits: configuration.openAIImages))
@@ -59,7 +64,7 @@ struct DreamAtlasApp: App {
         }
         .commands { JournalCommands(language: language.resolved()) }
         Settings {
-            PreferencesView(languagePreference: $language, appearance: $appearance)
+            PreferencesView(languagePreference: $language, appearance: $appearance, referencePhotos: referencePhotos)
                 .environment(pagesPreferences)
                 .environment(aiPreferences)
                 .environment(remoteAIPreferences)
@@ -72,6 +77,7 @@ struct DreamAtlasApp: App {
         if let journal, let blogPublicationHistory, let assistantWorkspace {
             JournalView(journal: journal, assistant: assistantWorkspace, language: language)
                 .environment(blogPublicationHistory)
+                .environment(\.referencePhotoLibrary, referencePhotos)
         } else if let archiveIssue {
             ContentUnavailableView {
                 Label(InterfaceString(error: archiveIssue).text(in: language), systemImage: "externaldrive.badge.exclamationmark")
@@ -91,11 +97,23 @@ struct DreamAtlasApp: App {
             let session = try JournalSession(store: store, limits: limits)
             assistantWorkspace = JournalAssistantWorkspace(journal: session, wikiFolder: store.wikiFolder,
                                                           limits: assistantLimits)
+            referencePhotos = store.referencePhotos(limits: referencePhotoLimits, request: imageRequestLimits)
             journal = session
             blogPublicationHistory = BlogPublicationHistory(file: store.publicationHistoryFile)
             archiveIssue = nil
         } catch {
             archiveIssue = (error as? JournalError) ?? .archiveUnavailable
         }
+    }
+}
+
+private struct ReferencePhotoLibraryKey: EnvironmentKey {
+    static let defaultValue: ReferencePhotoLibrary? = nil
+}
+
+extension EnvironmentValues {
+    var referencePhotoLibrary: ReferencePhotoLibrary? {
+        get { self[ReferencePhotoLibraryKey.self] }
+        set { self[ReferencePhotoLibraryKey.self] = newValue }
     }
 }

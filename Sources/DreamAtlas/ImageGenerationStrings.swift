@@ -1,10 +1,12 @@
 import DreamAtlasAI
 import DreamAtlasCore
+import DreamAtlasStorage
 
 enum ImageGenerationString {
     case settings, enable, loadModels, model, modelsLoaded, noModels, setup
     case generate, addReferences, references, reference(Int), comment, remove, noReferences
     case prompt, review, reviewTitle, consent, consentWithPhotos, send, waiting, stop, interruption, back, close, cancel
+    case library(ReferencePhotoLibraryError)
     case result, caption, insert, importing, input(OpenAIImageInputError), remote(RemoteAIError), journal(JournalError)
 
     func text(_ language: InterfaceLanguage) -> String {
@@ -52,6 +54,7 @@ enum ImageGenerationString {
         case .input(.referenceBytes): pair = ("Le foto superano la dimensione totale consentita.", "The photos exceed the combined size limit.")
         case .remote(.credential): pair = ("Verifica la chiave OpenAI, i permessi del progetto e l’eventuale verifica dell’organizzazione.",
                                            "Check the OpenAI key, project permissions, and any organization verification requirement.")
+        case let .library(error): return ReferencePhotoString.issue(error).text(language)
         case let .remote(error): return RemoteAIString.issue(error).text(language)
         case let .journal(error): return InterfaceString(error: error).text(in: language)
         }

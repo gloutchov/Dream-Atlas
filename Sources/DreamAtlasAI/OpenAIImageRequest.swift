@@ -10,11 +10,11 @@ package struct OpenAIImageReference: Identifiable, Equatable, Sendable {
     package let data: Data
     package var comment = ""
 
-    private init(data: Data) { self.data = data }
+    package init(image: DreamImage) { data = image.data }
 
     package static func load(from url: URL, limits: ImageLimits) throws -> Self {
         let image = try DreamImageImporter.load(from: url, limits: limits)
-        return Self(data: image.data)
+        return Self(image: image)
     }
 
     var dataURL: String {

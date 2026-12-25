@@ -101,3 +101,14 @@ import Testing
     let invalid = options.replacingOccurrences(of: "\"promptBytes\":1000", with: "\"promptBytes\":0")
     #expect(throws: DecodingError.self) { try decoder.decode(OpenAIImageLimits.self, from: Data(invalid.utf8)) }
 }
+
+@Test func validatesOptionalReferencePhotoLibraryConfiguration() throws {
+    let decoder = JSONDecoder()
+    let legacy = Data(#"{"language":"system","appearance":"system"}"#.utf8)
+    #expect(try decoder.decode(AppConfiguration.self, from: legacy).referencePhotos == .defaults)
+    let valid = Data(#"{"language":"system","appearance":"system","referencePhotos":{"count":12,"bytes":5242880,"nameCharacters":60}}"#.utf8)
+    let limits = try decoder.decode(AppConfiguration.self, from: valid).referencePhotos
+    #expect(limits.count == 12 && limits.bytes == 5242880 && limits.nameCharacters == 60)
+    let invalid = Data(#"{"language":"system","appearance":"system","referencePhotos":{"count":0,"bytes":5242880,"nameCharacters":60}}"#.utf8)
+    #expect(throws: DecodingError.self) { try decoder.decode(AppConfiguration.self, from: invalid) }
+}
