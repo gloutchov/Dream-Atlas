@@ -1,5 +1,6 @@
 import DreamAtlasAI
 import DreamAtlasCore
+import DreamAtlasStorage
 import Foundation
 import Observation
 
@@ -14,6 +15,8 @@ final class ImageGenerationSession {
     private let language: InterfaceLanguage
     private let selection: OpenAIImagePreferences.Selection
     private let images: OpenAIImagePreferences
+    private let library: ReferencePhotoLibrary?
+    private var librarySources: [UUID: ReferencePhoto] = [:]
     private(set) var phase: Phase = .editing
     private(set) var issue: ImageGenerationString?
     private(set) var isAddingReferences = false
@@ -30,12 +33,14 @@ final class ImageGenerationSession {
     }
 
     init(draft: DreamDraft, imageLimits: ImageLimits, language: InterfaceLanguage, images: OpenAIImagePreferences,
-         selection: OpenAIImagePreferences.Selection, validateTarget: @escaping () throws -> Void) {
+         selection: OpenAIImagePreferences.Selection, library: ReferencePhotoLibrary? = nil,
+         validateTarget: @escaping () throws -> Void) {
         self.imageLimits = imageLimits
         self.validateTarget = validateTarget
         self.language = language
         self.images = images
         self.selection = selection
+        self.library = library
         let instruction = language == .italian ? "Illustra la scena di questo sogno." : "Illustrate the scene in this dream."
         let sourceText = draft.body.isEmpty ? draft.title : draft.body
         let prefix = "\(instruction)\n\n"
@@ -48,6 +53,7 @@ final class ImageGenerationSession {
         issue = nil
         do {
             try validateTarget()
+            try validateLibrarySources()
             guard images.selection == selection else { throw RemoteAIError.model }
             phase = .reviewing(try OpenAIImageRequest(model: selection.model, prompt: prompt, references: references,
                                                       limits: limits, language: language))
@@ -64,12 +70,14 @@ final class ImageGenerationSession {
         phase = .generating
         do {
             try validateTarget()
+            try validateLibrarySources()
             let client = try images.client(for: selection)
             let result = try await client.generate(request, imageLimits: imageLimits)
             try Task.checkCancellation()
             try validateTarget()
             guard selection == images.selection else { throw RemoteAIError.model }
             references.removeAll()
+            librarySources.removeAll()
             prompt = ""
             phase = .preview(result)
         } catch is CancellationError {
@@ -109,6 +117,41 @@ final class ImageGenerationSession {
         } catch is CancellationError {} catch { report(error) }
     }
 
+    func libraryName(for requestID: UUID) -> String? { librarySources[requestID]?.name }
+
+    func containsLibraryPhoto(_ id: UUID) -> Bool { librarySources.values.contains { $0.id == id } }
+
+    func addLibraryPhoto(_ photo: ReferencePhoto) {
+        guard case .editing = phase, !isAddingReferences, !containsLibraryPhoto(photo.id) else { return }
+        issue = nil
+        do {
+            guard references.count < limits.referenceCount else { throw OpenAIImageInputError.referenceCount }
+            guard let library, (try? library.photo(id: photo.id)) == photo else { throw ReferencePhotoLibraryError.changed }
+            let image = try DreamImageImporter.convert(photo.data, limits: library.imageLimits)
+            guard references.reduce(image.data.count, { $0 + $1.data.count }) <= limits.referenceBytes else {
+                throw OpenAIImageInputError.referenceBytes
+            }
+            var reference = OpenAIImageReference(image: image)
+            reference.comment = photo.comment
+            librarySources[reference.id] = photo
+            references.append(reference)
+        } catch { report(error) }
+    }
+
+    func removeReference(_ id: UUID) {
+        references.removeAll { $0.id == id }
+        librarySources.removeValue(forKey: id)
+    }
+
+    private func validateLibrarySources() throws {
+        guard let library else { return }
+        let stale = librarySources.filter { (try? library.photo(id: $0.value.id)) != $0.value }
+        guard stale.isEmpty else {
+            for id in stale.keys { removeReference(id) }
+            throw ReferencePhotoLibraryError.changed
+        }
+    }
+
     func accept(using insert: (DreamImage) throws -> Void) -> Bool {
         guard case var .preview(image) = phase else { return false }
         image.caption = caption.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -130,6 +173,7 @@ final class ImageGenerationSession {
         switch error {
         case let error as OpenAIImageInputError: issue = .input(error)
         case let error as RemoteAIError: issue = .remote(error)
+        case let error as ReferencePhotoLibraryError: issue = .library(error)
         case let error as JournalError: issue = .journal(error)
         default: issue = .journal(.saveFailed)
         }

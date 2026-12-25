@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.22.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.23.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -73,6 +73,12 @@ Nel testo dei racconti e negli estratti del blog, gli hashtag riconosciuti compa
 L’app prepara le immagini di tutti i racconti scelti, inclusi quelli già scritti, quando premi **Genera anteprima**. Le copie hanno il lato lungo di massimo 1.600 pixel per desktop e 720 per gli schermi stretti, con valori modificabili in configurazione. Il blog usa WebP quando produce un file più piccolo e altrimenti usa JPEG o PNG. Proporzioni, trasparenze, orientamento e didascalie sono conservati. Il diario conserva gli allegati usati nell’editor e nei PDF. Per aggiornare le immagini di un sito già pubblicato, genera una nuova edizione e pubblicala.
 
 L’anteprima e l’export dipendono dallo spazio su disco disponibile. Se manca spazio, libera spazio o riduci la selezione e riprova. Se l’edizione supera i limiti di GitHub Pages, puoi comunque usare **Esporta sito…**. Chiunque abbia una copia della cartella esportata può leggere il contenuto scelto, compresi testo, URL e pixel delle immagini.
+
+#### Riutilizzare le foto di riferimento
+
+In **Impostazioni → Foto di riferimento**, premi **Aggiungi foto…**, scegli un JPEG o PNG, scrivi un **Nome** e un eventuale **Commento**, quindi premi **Salva**. Da **Modifica foto…** puoi aggiornare nome e commento o usare **Sostituisci foto…**. Il cestino chiede conferma prima di rimuovere la copia dall’archivio. Le illustrazioni già salvate nei racconti restano nel diario. Il limite predefinito è di 24 foto e 48 MiB complessivi, inclusi i dati dell’archivio.
+
+Da **Genera immagine…**, apri **Scegli dall’archivio** e premi **Allega** sulle singole foto. La selezione parte vuota. Puoi usare anche **Aggiungi foto…** per allegare foto dal Mac per questa sola richiesta. I due gruppi condividono il limite della richiesta. Se modifichi un commento nell’editor, la modifica vale per la singola richiesta. Il nome in archivio serve a riconoscere la foto sul Mac. Se una foto allegata cambia o viene rimossa, l’app la toglie dalla selezione e chiede di rivedere l’invio.
 
 ### Selezione per anno del sogno
 

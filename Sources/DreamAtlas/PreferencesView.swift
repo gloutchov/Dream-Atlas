@@ -1,9 +1,11 @@
 import DreamAtlasCore
+import DreamAtlasStorage
 import SwiftUI
 
 struct PreferencesView: View {
     @Binding var languagePreference: LanguagePreference
     @Binding var appearance: AppearancePreference
+    let referencePhotos: ReferencePhotoLibrary?
 
     private var language: InterfaceLanguage { languagePreference.resolved() }
 
@@ -18,6 +20,8 @@ struct PreferencesView: View {
                 .tabItem { Label(LocalAIString.settings.text(language), systemImage: "cpu") }
             RemoteAISettingsView(language: language)
                 .tabItem { Label(RemoteAIString.settings.text(language), systemImage: "cloud") }
+            ReferencePhotoSettingsView(language: language, library: referencePhotos)
+                .tabItem { Label(ReferencePhotoString.title.text(language), systemImage: "photo.on.rectangle") }
         }
         .frame(width: 560, height: 440)
     }

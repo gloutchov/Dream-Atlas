@@ -24,6 +24,11 @@ public final class SwiftDataDreamStore: DreamStore {
         self.limits = limits
     }
 
+    package func referencePhotos(limits: ReferencePhotoLimits, request: OpenAIImageLimits) -> ReferencePhotoLibrary {
+        ReferencePhotoLibrary(journalDirectory: archive.database.deletingLastPathComponent(), limits: limits,
+                              images: self.limits.images, request: request)
+    }
+
     package var wikiFolder: URL {
         archive.database.deletingLastPathComponent().appendingPathComponent("wiki", isDirectory: true)
     }

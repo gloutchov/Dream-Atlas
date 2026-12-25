@@ -1,5 +1,6 @@
 import DreamAtlasAI
 import DreamAtlasCore
+import DreamAtlasStorage
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -11,6 +12,7 @@ struct ImageGenerationSheet: View {
 
     let language: InterfaceLanguage
     let storyTitle: String
+    let library: ReferencePhotoLibrary?
     let insert: (DreamImage) throws -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var session: ImageGenerationSession
@@ -19,13 +21,15 @@ struct ImageGenerationSheet: View {
     @State private var referenceImport: ReferenceImport?
 
     init(draft: DreamDraft, imageLimits: ImageLimits, language: InterfaceLanguage, images: OpenAIImagePreferences,
-         selection: OpenAIImagePreferences.Selection, validateTarget: @escaping () throws -> Void,
+         selection: OpenAIImagePreferences.Selection, library: ReferencePhotoLibrary?, validateTarget: @escaping () throws -> Void,
          insert: @escaping (DreamImage) throws -> Void) {
         self.language = language
         storyTitle = draft.title
+        self.library = library
         self.insert = insert
         _session = State(initialValue: ImageGenerationSession(draft: draft, imageLimits: imageLimits, language: language,
-                                                              images: images, selection: selection, validateTarget: validateTarget))
+                                                              images: images, selection: selection, library: library,
+                                                              validateTarget: validateTarget))
     }
 
     var body: some View {
@@ -88,7 +92,7 @@ struct ImageGenerationSheet: View {
                 HStack(alignment: .top, spacing: 12) {
                     thumbnail(reference, number: index + 1)
                     VStack(alignment: .leading) {
-                        Text(text(.reference(index + 1))).fontWeight(.medium)
+                        Text(verbatim: referenceTitle(reference, number: index + 1)).fontWeight(.medium)
                         Text(verbatim: reference.comment).textSelection(.enabled)
                     }
                 }
@@ -118,18 +122,20 @@ struct ImageGenerationSheet: View {
                 Button(text(.addReferences)) { choosingReferences = true }
                     .disabled(session.isAddingReferences || session.references.count >= session.limits.referenceCount)
             }
+            if let library {
+                ReferencePhotoPicker(library: library, session: session, language: language)
+            }
             if session.isAddingReferences { ProgressView(text(.importing)) }
             ForEach($session.references) { $reference in
                 if let index = session.references.firstIndex(where: { $0.id == reference.id }) {
                     HStack(alignment: .top, spacing: 12) {
                         thumbnail(reference, number: index + 1)
                         VStack(alignment: .leading) {
-                            Text(text(.reference(index + 1))).fontWeight(.medium)
+                            Text(verbatim: referenceTitle(reference, number: index + 1)).fontWeight(.medium)
                             TextField(text(.comment), text: $reference.comment, axis: .vertical).lineLimit(2...4)
                         }
                         Button(text(.remove), systemImage: "xmark.circle") {
-                            let id = reference.id
-                            session.references.removeAll { $0.id == id }
+                            session.removeReference(reference.id)
                         }
                         .labelStyle(.iconOnly)
                         .help(text(.remove))
@@ -138,6 +144,12 @@ struct ImageGenerationSheet: View {
                 }
             }
         }
+    }
+
+    private func referenceTitle(_ reference: OpenAIImageReference, number: Int) -> String {
+        let label = text(.reference(number))
+        guard let name = session.libraryName(for: reference.id) else { return label }
+        return "\(label) · \(name)"
     }
 
     private func thumbnail(_ reference: OpenAIImageReference, number: Int) -> some View {

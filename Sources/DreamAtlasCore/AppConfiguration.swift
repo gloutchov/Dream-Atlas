@@ -31,12 +31,14 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
     package let localAI: LocalAILimits
     package let assistant: AssistantLimits
     package let openAIImages: OpenAIImageLimits
+    package let referencePhotos: ReferencePhotoLimits
 
     public static let defaults = Self(language: .system, appearance: .system, journalLimits: .defaults,
-                                      pagesRequestTimeoutSeconds: 20, localAI: .defaults, assistant: .defaults, openAIImages: .defaults)
+                                      pagesRequestTimeoutSeconds: 20, localAI: .defaults, assistant: .defaults,
+                                      openAIImages: .defaults, referencePhotos: .defaults)
 
     private enum CodingKeys: String, CodingKey {
-        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, localAI, ollama, assistant, openAIImages
+        case language, appearance, journalLimits, pagesRequestTimeoutSeconds, localAI, ollama, assistant, openAIImages, referencePhotos
     }
 
     public init(from decoder: any Decoder) throws {
@@ -55,11 +57,12 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
             ?? fields.decodeIfPresent(LocalAILimits.self, forKey: .ollama) ?? .defaults
         assistant = try fields.decodeIfPresent(AssistantLimits.self, forKey: .assistant) ?? .defaults
         openAIImages = try fields.decodeIfPresent(OpenAIImageLimits.self, forKey: .openAIImages) ?? .defaults
+        referencePhotos = try fields.decodeIfPresent(ReferencePhotoLimits.self, forKey: .referencePhotos) ?? .defaults
     }
 
     private init(language: LanguagePreference, appearance: AppearancePreference, journalLimits: JournalLimits,
                  pagesRequestTimeoutSeconds: Int, localAI: LocalAILimits, assistant: AssistantLimits,
-                 openAIImages: OpenAIImageLimits) {
+                 openAIImages: OpenAIImageLimits, referencePhotos: ReferencePhotoLimits) {
         self.language = language
         self.appearance = appearance
         self.journalLimits = journalLimits
@@ -67,6 +70,7 @@ public struct AppConfiguration: Decodable, Equatable, Sendable {
         self.localAI = localAI
         self.assistant = assistant
         self.openAIImages = openAIImages
+        self.referencePhotos = referencePhotos
     }
 
     public static func load(from url: URL) throws -> Self {

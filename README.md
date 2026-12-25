@@ -2,7 +2,7 @@
 
 ## Italiano
 
-Dream Atlas è un diario onirico privato per Mac. La versione `0.22.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La scheda del browser usa l’icona di Dream Atlas. La pagina iniziale mostra il logo dell’app e mette in evidenza il sogno più recente. Il totale dei racconti dell’edizione include quello in evidenza. Puoi scegliere i racconti per anno del sogno e includere un archivio dei titoli omessi degli anni precedenti. Le barre laterali di Diario e Interpretazioni mostrano il totale delle voci in Attivi o Archiviati. In Diario e Interpretazioni puoi archiviare, ripristinare ed eliminare le voci. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa 3D collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
+Dream Atlas è un diario onirico privato per Mac. La versione `0.23.0` permette di scrivere racconti formattati con immagini, link e note, esportarli in PDF o stamparli. La sezione **Blog** permette di rivedere un sito con i racconti scelti e tutte le loro immagini e didascalie, esportarlo in locale e pubblicarlo su GitHub Pages in un repository dedicato scelto dall’utente. Le immagini del blog sono ridimensionate e compresse in locale anche per i racconti già scritti. Il diario conserva i propri allegati. La scheda del browser usa l’icona di Dream Atlas. La pagina iniziale mostra il logo dell’app e mette in evidenza il sogno più recente. Il totale dei racconti dell’edizione include quello in evidenza. Puoi scegliere i racconti per anno del sogno e includere un archivio dei titoli omessi degli anni precedenti. Le barre laterali di Diario e Interpretazioni mostrano il totale delle voci in Attivi o Archiviati. In Diario e Interpretazioni puoi archiviare, ripristinare ed eliminare le voci. Nel blog gli hashtag compaiono come parole, per esempio `#mare` diventa `mare`. La mappa 3D collega i sogni tramite hashtag condivisi e il diario usa un database SwiftData locale.
 
 ### Pagina di presentazione
 
@@ -24,7 +24,7 @@ Usa **Nuovo sogno** per scrivere un racconto, oppure selezionane uno salvato e p
 
 Usa **Chat e wiki**, accanto al comando della barra laterale sinistra, per parlare del sogno selezionato o cercare estratti in tutto il diario. La wiki locale raccoglie temi, proposte di tag e collegamenti con le fonti. Puoi rivedere e salvare nel diario i tag che scegli. [Chat e wiki del diario](ISTRUZIONI.md#chat-e-wiki-del-diario)
 
-Nell’editor, **Immagine → Genera immagine…** usa OpenAI per illustrare la bozza. Puoi modificare il prompt e aggiungere foto di riferimento con commenti. Rivedi l’invio, inserisci l’illustrazione al cursore e salva il racconto. [Generare un’immagine nell’editor](ISTRUZIONI.md#generare-unimmagine-nelleditor)
+Nell’editor, **Immagine → Genera immagine…** usa OpenAI per illustrare la bozza. Puoi modificare il prompt e allegare foto dal Mac o da **Impostazioni → Foto di riferimento**, dove gestisci le copie locali con nome e commento. Scegli le foto per ogni richiesta. Rivedi l’invio, inserisci l’illustrazione al cursore e salva il racconto. [Generare un’immagine nell’editor](ISTRUZIONI.md#generare-unimmagine-nelleditor)
 
 ### Sviluppo e distribuzione
 
@@ -42,7 +42,7 @@ Licenza [Apache 2.0](LICENSE). [Manuale italiano](ISTRUZIONI.md) · [Manuale ing
 
 ## English
 
-Dream Atlas is a private dream journal for Mac. Version `0.22.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The browser tab uses the Dream Atlas icon. The home page shows the app logo and features the newest dream. The edition total includes the featured story. You can select stories by dream year and include an archive of omitted titles from earlier years. The Journal and Interpretations sidebars show the total in Active or Archived. In Journal and Interpretations, you can archive, restore and delete entries. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The 3D map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
+Dream Atlas is a private dream journal for Mac. Version `0.23.0` lets you write rich stories with images, links and footnotes, then export them as PDFs or print them. The **Blog** section previews a site with selected stories and all their images and captions, exports it locally and publishes it to GitHub Pages in a dedicated repository of your choice. The app resizes and compresses blog images locally for saved stories, including older ones. The journal keeps its attachments. The browser tab uses the Dream Atlas icon. The home page shows the app logo and features the newest dream. The edition total includes the featured story. You can select stories by dream year and include an archive of omitted titles from earlier years. The Journal and Interpretations sidebars show the total in Active or Archived. In Journal and Interpretations, you can archive, restore and delete entries. In the blog, hashtags appear as words, so `#sea` appears as `sea`. The 3D map connects dreams by shared hashtags, and the journal uses a local SwiftData database.
 
 ### Product website
 
@@ -64,7 +64,7 @@ Use **Settings → Local AI** to choose Ollama, LM Studio, Unsloth Studio, Colib
 
 Use **Chat and Wiki**, beside the left sidebar toggle, to discuss the selected dream or search for excerpts across the journal. The private wiki keeps themes, tag suggestions and linked sources. Review the tags and save the ones you choose to the journal. [Journal chat and wiki](INSTRUCTIONS.md#journal-chat-and-wiki)
 
-In the editor, **Image → Generate Image…** uses OpenAI to illustrate the draft. Edit the prompt and optionally attach reference photos with comments. Review the request, insert the illustration at the cursor, and save the story. [Generating an image in the editor](INSTRUCTIONS.md#generating-an-image-in-the-editor)
+In the editor, **Image → Generate Image…** uses OpenAI to illustrate the draft. Edit the prompt and attach photos from your Mac or from **Settings → Reference Photos**, where you manage local copies with names and comments. Choose the photos for each request. Review the request, insert the illustration at the cursor, and save the story. [Generating an image in the editor](INSTRUCTIONS.md#generating-an-image-in-the-editor)
 
 ### Development and distribution
 
