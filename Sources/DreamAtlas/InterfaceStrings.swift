@@ -9,6 +9,7 @@ enum InterfaceString {
     case images, image, addImage, importingImage, caption, removeImage, removeImageTitle
     case imageUnreadable, invalidImage, imageTooLarge, tooManyImages, captionTooLong
     case map, correlationMap, close, openInJournal, returnToOrigin, sharedTags, relatedDreams
+    case allGraphDreams, resetMap
     case rotateLeft, rotateRight, graphZoom, resetCamera, graphLimited, allGraphTags
     case filterRelatedDreams, connectedThrough, centerOnDream, dreamHasNoTags, noSharedTags
     case invalidStory, storyTooLarge, invalidLink, invalidNote, tooManyNotes, exportFailed
@@ -82,6 +83,8 @@ enum InterfaceString {
         case .close: pair = ("Chiudi", "Close")
         case .openInJournal: pair = ("Apri nel diario", "Open in Journal")
         case .returnToOrigin: pair = ("Torna al sogno iniziale", "Return to Starting Dream")
+        case .allGraphDreams: pair = ("Tutti i sogni", "All Dreams")
+        case .resetMap: pair = ("Ripristina mappa", "Reset Map")
         case .sharedTags: pair = ("Tag condivisi", "Shared Tags")
         case .relatedDreams: pair = ("Sogni collegati", "Related Dreams")
         case .filterRelatedDreams: pair = ("Filtra i sogni collegati", "Filter Related Dreams")

@@ -31,29 +31,33 @@ struct CorrelationSpatialGraph {
 
     let nodes: [Node]
     let connections: [Connection]
-    let center: UUID
+    let center: UUID?
 
-    init(center: UUID, title: String, tags: [String], dreams: [(id: UUID, title: String, tags: Set<String>)]) {
-        self.center = center
-        let tagPositions = tags.enumerated().map { index, _ in
-            Self.spherePoint(index, count: tags.count) * 0.53
+    init(center: (id: UUID, title: String)? = nil, tags: [String],
+         dreams: [(id: UUID, title: String, tags: Set<String>)]) {
+        self.center = center?.id
+        var nodes: [Node] = []
+        var connections: [Connection] = []
+        if let center {
+            nodes.append(Node(id: .dream(center.id), label: center.title, position: .zero))
+            connections = tags.map { Connection(dream: center.id, tag: $0) }
         }
+        let tagNodes = tags.enumerated().map { index, name in
+            Node(id: .tag(name), label: "#" + name, position: Self.spherePoint(index, count: tags.count) * 0.53)
+        }
+        nodes.append(contentsOf: tagNodes)
+        let tagPositions = Dictionary(uniqueKeysWithValues: zip(tags, tagNodes.map(\.position)))
         let visibleTags = Set(tags)
-        nodes = [Node(id: .dream(center), label: title, position: .zero)]
-            + zip(tags, tagPositions).map { name, position in
-                Node(id: .tag(name), label: "#" + name, position: position)
-            }
-            + dreams.enumerated().map { index, dream in
-                let direction = Self.spherePoint(index, count: dreams.count)
-                let anchors = tags.indices.filter { dream.tags.contains(tags[$0]) }
-                let sum = anchors.reduce(SIMD3<Double>.zero) { $0 + tagPositions[$1] }
-                let anchor = sum / Double(max(anchors.count, 1))
-                return Node(id: .dream(dream.id), label: dream.title, position: direction * 0.77 + anchor * 0.52)
-            }
-        connections = tags.map { Connection(dream: center, tag: $0) }
-            + dreams.flatMap { dream in
-                dream.tags.intersection(visibleTags).sorted().map { Connection(dream: dream.id, tag: $0) }
-            }
+        for (index, dream) in dreams.enumerated() {
+            let direction = Self.spherePoint(index, count: dreams.count)
+            let names = dream.tags.intersection(visibleTags).sorted()
+            let sum = names.compactMap { tagPositions[$0] }.reduce(SIMD3<Double>.zero, +)
+            let anchor = sum / Double(max(names.count, 1))
+            nodes.append(Node(id: .dream(dream.id), label: dream.title, position: direction * 0.77 + anchor * 0.52))
+            connections.append(contentsOf: names.map { Connection(dream: dream.id, tag: $0) })
+        }
+        self.nodes = nodes
+        self.connections = connections
     }
 
     private static func spherePoint(_ index: Int, count: Int) -> SIMD3<Double> {
@@ -76,7 +80,7 @@ struct CorrelationSpatialGraph {
             let perspective = 3.6 / (3.6 - depth)
             let baseRadius: Double
             switch node.id {
-            case .dream(center): baseRadius = 11
+            case let .dream(id) where id == center: baseRadius = 11
             case .dream: baseRadius = 5
             case .tag: baseRadius = 7
             }

@@ -13,7 +13,7 @@ Dream-Atlas/
 |   |   |-- CloudAIConsent.swift # Autorizzazione condivisa per AI remota e immagini
 |   |   |-- JournalWikiPanel.swift # Pagine e revisione dei tag suggeriti
 |   |   |-- InterpretationArchiveView.swift # Consultazione delle interpretazioni salvate
-|   |   |-- CorrelationMapView.swift # Grafi di sogni e interpretazioni, filtri e navigazione
+|   |   |-- CorrelationMapView.swift # Panoramica dei sogni attivi, grafi per singola voce e filtri
 |   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
 |   |   |-- CorrelationCanvas.swift # Disegno, rotazione, zoom e selezione dei nodi
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
@@ -88,7 +88,7 @@ Dream-Atlas/
 |   |   |-- CloudAIConsent.swift # Shared authorization for remote AI and images
 |   |   |-- JournalWikiPanel.swift # Wiki pages and suggested tag review
 |   |   |-- InterpretationArchiveView.swift # Reading saved interpretations
-|   |   |-- CorrelationMapView.swift # Dream and interpretation graphs, filters and navigation
+|   |   |-- CorrelationMapView.swift # Active dream overview, individual entry graphs and filters
 |   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
 |   |   |-- CorrelationCanvas.swift # Drawing, rotation, zoom and node selection
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
