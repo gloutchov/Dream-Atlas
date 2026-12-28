@@ -3,6 +3,7 @@ import DreamAtlasCore
 
 enum RemoteAIString {
     case settings, enabled, model, chooseModel, chooseModelInSettings, workspace
+    case cloudPermission, cloudPermissionDetail, cloudPermissionRequired
     case key, keySaved, keyMissing, removeConfirmation, verify, saveAndVerify, verifyHelp, verifying, verified, noModels
     case assistance, processing, consent, preview, send, running, interruption
     case issue(RemoteAIError)
@@ -13,6 +14,14 @@ enum RemoteAIString {
         case (.settings, .english): "Remote AI"
         case (.enabled, .italian): "Attiva l’AI remota"
         case (.enabled, .english): "Enable remote AI"
+        case (.cloudPermission, .italian): "Autorizza l’invio di dati all’AI remota"
+        case (.cloudPermission, .english): "Allow sending data to remote AI"
+        case (.cloudPermissionDetail, .italian):
+            "Vale per le funzioni AI che usi, inclusi i tag automatici con modello remoto. Testi e prompt possono essere inviati via Internet al provider scelto (OpenAI, Grok, Gemini o Claude). Le foto selezionate vanno a OpenAI dopo la revisione. Gli estratti della wiki e la cronologia che ne deriva richiedono un consenso separato. Le richieste possono comportare costi."
+        case (.cloudPermissionDetail, .english):
+            "Applies to the AI features you use, including automatic tags with a remote model. Text and prompts may be sent over the internet to your selected provider (OpenAI, Grok, Gemini, or Claude). Selected photos go to OpenAI after review. Wiki excerpts and the history derived from them require separate consent. Requests may incur charges."
+        case (.cloudPermissionRequired, .italian): "Autorizza l’invio di dati in Impostazioni → AI remota."
+        case (.cloudPermissionRequired, .english): "Allow sending data in Settings → Remote AI."
         case (.model, .italian): "Modello remoto"
         case (.model, .english): "Remote model"
         case (.chooseModel, .italian): "Scegli un modello"

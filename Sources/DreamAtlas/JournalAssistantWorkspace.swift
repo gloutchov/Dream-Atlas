@@ -117,8 +117,11 @@ final class JournalAssistantWorkspace {
             try Task.checkCancellation()
             guard journal.assistantRevision == revision else { throw WikiError.staleSources }
             let transfer = Transfer(scope: scope, revision: revision, connection: connection, request: request)
-            if connection.route == .remote { pending = transfer }
-            else { try await generate(transfer, language: language, client: client) }
+            if connection.route == .remote, scope == .journal || request.includesWiki || operation.analyzesWiki {
+                pending = transfer
+            } else {
+                try await generate(transfer, language: language, client: client)
+            }
         }
     }
 
@@ -192,5 +195,12 @@ final class JournalAssistantWorkspace {
             }
             self.notes = notes
         }
+    }
+}
+
+private extension JournalAssistantWorkspace.Operation {
+    var analyzesWiki: Bool {
+        if case .wiki = self { return true }
+        return false
     }
 }

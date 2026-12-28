@@ -15,6 +15,8 @@ import Testing
     #expect(preferences.model == "gpt-fixture")
     #expect(preferences.activeSelection == nil)
     preferences.enabled = true
+    #expect(preferences.activeSelection == nil)
+    preferences.cloudConsent.allowed = true
     let openAI = try #require(preferences.activeSelection)
     preferences.provider = .claude
     preferences.model = "claude-fixture"
@@ -24,9 +26,14 @@ import Testing
     preferences.provider = .openAI
     #expect(preferences.activeSelection?.model == "gpt-fixture")
     #expect(preferences.connection.workspace == nil)
+    preferences.cloudConsent.allowed = false
+    #expect(preferences.activeSelection == nil)
+    preferences.cloudConsent.allowed = true
+    #expect(throws: RemoteAIError.model) { try preferences.client(for: openAI) }
     preferences.enabled = false
     #expect(throws: RemoteAIError.model) { try preferences.client(for: openAI) }
     let reloaded = RemoteAIPreferences(limits: .defaults, defaults: defaults)
+    #expect(reloaded.cloudConsent.allowed)
     #expect(reloaded.activeSelection == nil)
     reloaded.provider = .claude
     #expect(reloaded.model == "claude-fixture")
@@ -42,6 +49,7 @@ import Testing
     let keys = RemoteAIPreferences.KeyStore(exists: { saved[$0] != nil }, read: { reads.append($0); return saved[$0] },
                                            save: { saved[$0] = $1 }, remove: { saved[$0] = nil })
     let preferences = RemoteAIPreferences(limits: .defaults, defaults: defaults, keys: keys)
+    preferences.cloudConsent.allowed = true
     preferences.enabled = true
     preferences.model = "gpt-fixture"
     try preferences.saveKey("openai-fixture")
@@ -86,8 +94,9 @@ import Testing
     let models = try await preferences.refreshCatalog(for: preferences.connection)
     #expect(preferences.availableModels == models)
     #expect(preferences.activeSelection == nil)
-    preferences.model = try #require(models.last)
+    preferences.model = models.last
     preferences.enabled = true
+    preferences.cloudConsent.allowed = true
     let selection = try #require(preferences.activeSelection)
     #expect(selection.model == "gpt-6.2-sol")
     #expect(selection.provider == .openAI)

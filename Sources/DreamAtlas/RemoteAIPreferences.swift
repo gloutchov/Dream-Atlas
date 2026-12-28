@@ -29,11 +29,13 @@ final class RemoteAIPreferences {
 
     struct Selection: Equatable, Sendable {
         fileprivate let connection: Connection
+        fileprivate let consentRevision: UUID
         let model: String
         var provider: RemoteAIProvider { connection.provider }
     }
 
     let images: OpenAIImagePreferences
+    let cloudConsent: CloudAIConsent
     let storyLimit: AIStoryLimitPreference
     private let configuredLimits: LocalAILimits
     var limits: LocalAILimits { configuredLimits.applying(storyBytes: storyLimit.bytes) }
@@ -55,7 +57,9 @@ final class RemoteAIPreferences {
          makeClient: @escaping ClientFactory = { connection, key, limits in
              RemoteAIClient(provider: connection.provider, key: key, workspace: connection.workspace, limits: limits)
          }) {
-        images = OpenAIImagePreferences(limits: imageLimits, defaults: defaults, keys: keys) { key in
+        let cloudConsent = CloudAIConsent(defaults: defaults)
+        self.cloudConsent = cloudConsent
+        images = OpenAIImagePreferences(limits: imageLimits, defaults: defaults, keys: keys, consent: cloudConsent) { key in
             OpenAIImageClient(key: key, limits: imageLimits, probeSeconds: limits.probeSeconds)
         }
         configuredLimits = limits
@@ -91,8 +95,8 @@ final class RemoteAIPreferences {
     }
 
     var activeSelection: Selection? {
-        guard enabled, let model else { return nil }
-        return Selection(connection: connection, model: model)
+        guard enabled, cloudConsent.allowed, let model else { return nil }
+        return Selection(connection: connection, consentRevision: cloudConsent.revision, model: model)
     }
 
     func saveWorkspace(_ value: String) throws {

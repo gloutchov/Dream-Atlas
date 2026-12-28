@@ -117,7 +117,7 @@ struct AIReviewSheet: View {
                     storyText(request.previewText)
                 }
             } else {
-                Text(remoteText(.chooseModelInSettings))
+                Text(remoteText(remote.cloudConsent.allowed ? .chooseModelInSettings : .cloudPermissionRequired))
             }
         } else {
             Text(text(scope == .selection ? .selectionConsent : .localConsent))

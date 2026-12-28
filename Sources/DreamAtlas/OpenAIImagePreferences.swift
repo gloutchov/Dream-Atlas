@@ -8,11 +8,13 @@ final class OpenAIImagePreferences {
     struct Selection: Equatable, Sendable {
         let model: String
         fileprivate let revision: UUID
+        fileprivate let consentRevision: UUID
     }
 
     let limits: OpenAIImageLimits
     private let defaults: UserDefaults
     private let keys: RemoteAIPreferences.KeyStore
+    private let consent: CloudAIConsent
     private let makeClient: (String) -> OpenAIImageClient
     private var catalog: [String]?
     private var revision = UUID()
@@ -38,15 +40,16 @@ final class OpenAIImagePreferences {
 
     var availableModels: [String] { catalog ?? storedModel.map { [$0] } ?? [] }
     var selection: Selection? {
-        guard enabled, let model else { return nil }
-        return Selection(model: model, revision: revision)
+        guard enabled, consent.allowed, let model else { return nil }
+        return Selection(model: model, revision: revision, consentRevision: consent.revision)
     }
 
-    init(limits: OpenAIImageLimits, defaults: UserDefaults, keys: RemoteAIPreferences.KeyStore,
+    init(limits: OpenAIImageLimits, defaults: UserDefaults, keys: RemoteAIPreferences.KeyStore, consent: CloudAIConsent,
          makeClient: @escaping (String) -> OpenAIImageClient) {
         self.limits = limits
         self.defaults = defaults
         self.keys = keys
+        self.consent = consent
         self.makeClient = makeClient
         enabled = defaults.bool(forKey: "openAIImages.enabled")
         if let model = defaults.string(forKey: "openAIImages.model"), OpenAIImageClient.supports(model) {

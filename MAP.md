@@ -9,6 +9,8 @@ Dream-Atlas/
 |   |-- DreamAtlas/          # Diario SwiftUI, lettura, barra di modifica, pannelli e mappa 3D
 |   |   |-- JournalView.swift # Toolbar, pannelli del diario e della chat, viste Attivi e Archiviati e conferme
 |   |   |-- JournalAssistant*.swift # Chat, selezione del provider, stato della sessione e consensi
+|   |   |-- Automatic*Tag*.swift # Impostazioni, conferma all’avvio e generazione dei tag dopo il salvataggio
+|   |   |-- CloudAIConsent.swift # Autorizzazione condivisa per AI remota e immagini
 |   |   |-- JournalWikiPanel.swift # Pagine e revisione dei tag suggeriti
 |   |   |-- InterpretationArchiveView.swift # Consultazione delle interpretazioni salvate
 |   |   |-- CorrelationMapView.swift # Grafi di sogni e interpretazioni, filtri e navigazione
@@ -82,6 +84,8 @@ Dream-Atlas/
 |   |-- DreamAtlas/          # SwiftUI journal, reading view, editing toolbar, dialogs and 3D map
 |   |   |-- JournalView.swift # Toolbar, journal and chat panels, Active and Archived views, and confirmations
 |   |   |-- JournalAssistant*.swift # Chat, provider selection, session state and consent
+|   |   |-- Automatic*Tag*.swift # Settings, startup confirmation and tagging after saving
+|   |   |-- CloudAIConsent.swift # Shared authorization for remote AI and images
 |   |   |-- JournalWikiPanel.swift # Wiki pages and suggested tag review
 |   |   |-- InterpretationArchiveView.swift # Reading saved interpretations
 |   |   |-- CorrelationMapView.swift # Dream and interpretation graphs, filters and navigation

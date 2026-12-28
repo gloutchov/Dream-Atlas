@@ -139,14 +139,28 @@ public final class JournalSession {
         guard !isEditing else { throw JournalError.entryChanged }
         let current = try store.entry(id: source.id)
         guard current.revision == source.revision else { throw JournalError.entryChanged }
+        _ = try addTags(tags, to: current)
+    }
+
+    package func applyAutomaticTags(_ tags: [String], to source: DreamEntry) throws -> Bool {
+        guard !isEditing || selectedEntry?.id != source.id,
+              let summary = entries.first(where: { $0.id == source.id }),
+              !summary.isArchived, summary.tags.isEmpty else { return false }
+        let current = try store.entry(id: source.id)
+        guard current.revision == source.revision, !current.isArchived, current.summary.tags.isEmpty else { return false }
+        return try addTags(tags, to: current)
+    }
+
+    private func addTags(_ tags: [String], to current: DreamEntry) throws -> Bool {
         var candidate = current.dream
         for tag in tags {
             try candidate.tagEdits.add(tag, in: candidate.body, limit: limits.tagEditsPerDream)
         }
-        guard candidate != current.dream else { return }
+        guard candidate != current.dream else { return false }
         let saved = try store.save(candidate, replacing: current)
         updateSummary(saved)
         if selectedEntry?.id == saved.id { display(saved, editing: false) }
+        return true
     }
 
     public func cancelEditing() {
@@ -161,15 +175,17 @@ public final class JournalSession {
         issue = nil
     }
 
-    public func save() {
-        guard isEditing, let draft else { return }
+    @discardableResult public func save() -> DreamEntry? {
+        guard isEditing, let draft else { return nil }
         do {
             let saved = try store.save(draft, replacing: selectedEntry)
             updateSummary(saved)
             editorID = UUID()
             display(saved, editing: false)
+            return saved
         } catch {
             issue = (error as? JournalError) ?? .saveFailed
+            return nil
         }
     }
 

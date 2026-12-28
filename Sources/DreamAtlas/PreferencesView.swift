@@ -6,6 +6,9 @@ struct PreferencesView: View {
     @Binding var languagePreference: LanguagePreference
     @Binding var appearance: AppearancePreference
     let referencePhotos: ReferencePhotoLibrary?
+    @Environment(AutomaticTagPreferences.self) private var automaticTags
+    @Environment(LocalAIPreferences.self) private var localAI
+    @Environment(RemoteAIPreferences.self) private var remoteAI
 
     private var language: InterfaceLanguage { languagePreference.resolved() }
 
@@ -27,7 +30,8 @@ struct PreferencesView: View {
     }
 
     private var general: some View {
-        Form {
+        @Bindable var automaticTags = automaticTags
+        return Form {
             Picker(InterfaceString.language.text(in: language), selection: $languagePreference) {
                 Text(InterfaceString.system.text(in: language)).tag(LanguagePreference.system)
                 Text(InterfaceString.italian.text(in: language)).tag(LanguagePreference.italian)
@@ -37,6 +41,21 @@ struct PreferencesView: View {
                 Text(InterfaceString.system.text(in: language)).tag(AppearancePreference.system)
                 Text(InterfaceString.light.text(in: language)).tag(AppearancePreference.light)
                 Text(InterfaceString.dark.text(in: language)).tag(AppearancePreference.dark)
+            }
+            Section(AutomaticTagString.section.text(language)) {
+                Toggle(AutomaticTagString.enabled.text(language), isOn: $automaticTags.enabled)
+                Picker(AutomaticTagString.model.text(language), selection: $automaticTags.route) {
+                    Text(LocalAIString.settings.text(language)).tag(AssistantRoute.local)
+                    Text(RemoteAIString.settings.text(language)).tag(AssistantRoute.remote)
+                }
+                .disabled(!automaticTags.enabled)
+                if automaticTags.enabled,
+                   JournalAssistantConnection.selected(automaticTags.route, local: localAI, remote: remoteAI) == nil {
+                    Text(automaticTags.route == .remote && !remoteAI.cloudConsent.allowed
+                         ? RemoteAIString.cloudPermissionRequired.text(language)
+                         : JournalAssistantString.configure.text(language))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
         .formStyle(.grouped)
