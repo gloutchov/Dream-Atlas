@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.23.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.23.1` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -84,7 +84,7 @@ Da **Genera immagine…**, apri **Scegli dall’archivio** e premi **Allega** su
 
 La lista **Sogni salvati** raggruppa i racconti per anno della data impostata nell’editor. Usa la spunta accanto all’anno per selezionare il gruppo e le spunte dei singoli racconti per rifinire la selezione. Funziona anche con i sogni già salvati e quelli inediti.
 
-Per aggiungere **Cosa ti sei perso…**, seleziona la casella e genera l’anteprima. La pagina elenca i titoli omessi che Dream Atlas ha registrato dopo una pubblicazione GitHub Pages confermata in un anno precedente. Se chiudi mentre Pages sta elaborando, torna nel Blog e premi **Verifica pubblicazioni in attesa**. Rivedi l’archivio in anteprima prima di pubblicare. Lo storico parte dalle pubblicazioni registrate da questa versione.
+Per aggiungere **Cosa ti sei perso…**, seleziona la casella e genera l’anteprima. La pagina elenca i titoli dei sogni attivi omessi dall’edizione che Dream Atlas ha registrato dopo una pubblicazione confermata sullo stesso sito GitHub Pages, anche nell’anno corrente. I titoli sono raggruppati per anno della prima pubblicazione registrata. Se chiudi mentre Pages sta elaborando, torna nel Blog e premi **Verifica pubblicazioni in attesa**. Rivedi l’archivio in anteprima prima di pubblicare. Lo storico parte dalle pubblicazioni registrate da Dream Atlas 0.15.0.
 
 ### Pubblicazione su GitHub Pages
 

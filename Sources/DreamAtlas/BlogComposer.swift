@@ -29,10 +29,10 @@ final class BlogComposer {
         invalidate()
     }
 
-    func archiveEntries(records: [UUID: BlogPublicationHistory.Record], before year: Int) -> [BlogArchiveEntry] {
+    func archiveEntries(records: [UUID: BlogPublicationHistory.Record]) -> [BlogArchiveEntry] {
         let savedIDs = Set(journal.dreams(archived: false).map(\.id))
         return records.compactMap { id, record in
-            guard savedIDs.contains(id), !selection.contains(id), record.year < year else { return nil }
+            guard savedIDs.contains(id), !selection.contains(id) else { return nil }
             return BlogArchiveEntry(year: record.year, title: record.title)
         }
         .sorted { ($0.year, $0.title) > ($1.year, $1.title) }

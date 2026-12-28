@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.23.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.23.1` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -84,7 +84,7 @@ From **Generate Image…**, open **Choose from Library** and click **Attach** on
 
 The **Saved dreams** list groups stories by the year of the date set in the editor. Use the checkbox beside a year to select its group and the individual story checkboxes to refine the selection. This also applies to existing and unpublished dreams.
 
-To add **What you missed…**, enable the checkbox and generate the preview. The page lists omitted titles that Dream Atlas recorded after a confirmed GitHub Pages publication in a prior year. If you close the sheet while Pages is building, return to Blog and click **Check pending publications**. Review the archive in the preview before publishing. The history starts with publications recorded by this version.
+To add **What you missed…**, enable the checkbox and generate the preview. The page lists titles of active dreams omitted from the edition that Dream Atlas recorded after a confirmed publication to the same GitHub Pages site, including publications from the current year. Titles are grouped by their first recorded publication year. If you close the sheet while Pages is building, return to Blog and click **Check pending publications**. Review the archive in the preview before publishing. The history starts with publications recorded by Dream Atlas 0.15.0.
 
 ### Publishing to GitHub Pages
 
