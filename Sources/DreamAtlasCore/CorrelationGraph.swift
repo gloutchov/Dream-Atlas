@@ -21,18 +21,31 @@ public struct CorrelationGraph: Sendable {
 
     private let dreamsByID: [UUID: DreamSummary]
     private let dreamsByTag: [String: [DreamSummary]]
+    private let dreams: [DreamSummary]
+    package let sharedTags: [SharedTag]
 
     public init(entries: [DreamSummary]) {
         var dreams: [UUID: DreamSummary] = [:]
+        var orderedDreams: [DreamSummary] = []
         var index: [String: [DreamSummary]] = [:]
         for dream in entries where dreams[dream.id] == nil {
             dreams[dream.id] = dream
+            orderedDreams.append(dream)
             for tag in dream.tags {
                 index[tag, default: []].append(dream)
             }
         }
         dreamsByID = dreams
         dreamsByTag = index
+        self.dreams = orderedDreams
+        sharedTags = index.compactMap { tag, matches in
+            matches.count > 1 ? SharedTag(name: tag, dreamCount: matches.count) : nil
+        }.sorted { $0.name < $1.name }
+    }
+
+    package func dreams(withTag tag: String?) -> [DreamSummary] {
+        guard let tag else { return dreams }
+        return dreamsByTag[tag] ?? []
     }
 
     package func relatedDreams(of id: UUID, tags: [SharedTag]) -> [DreamSummary] {

@@ -33,7 +33,7 @@ const copy = {
     overviewDetails: "Passa dal diario alle interpretazioni salvate nella barra laterale oppure cerca per titolo o tag.",
     mapAlt: "Grafo 3D con nodi dei tag condivisi, controlli di rotazione e zoom e lista dei sogni collegati",
     map: "Ritrova i temi ricorrenti",
-    mapDetails: "Aggiungi hashtag mentre scrivi. La mappa 3D mostra i sogni che condividono un tag e ti permette di aprire ogni racconto collegato.",
+    mapDetails: "La mappa 3D mostra tutti i sogni attivi e li collega tramite i tag condivisi. Seleziona un sogno per esplorarne i collegamenti e aprire il racconto.",
     blogAlt: "Anteprima del blog con selezione per anno e un racconto illustrato di esempio",
     blog: "Condividi una selezione",
     blogDetails: "Seleziona i sogni uno per uno o per anno e rivedi il blog con le loro immagini. Esportalo come sito statico o pubblicalo su GitHub Pages.",

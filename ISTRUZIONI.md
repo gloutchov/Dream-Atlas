@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.24.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.24.1` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -50,10 +50,10 @@ L’area **Racconto** segue la larghezza e l’altezza della finestra. Note e ta
 
 ## 6. Mappa delle correlazioni
 
-1. Premi **Mappa** nella barra degli strumenti o `⌘⇧M`. Il grafo 3D parte dal sogno selezionato o, se non hai una selezione, dal sogno salvato più recente. Mette quel sogno al centro e mostra i tag condivisi come nodi collegati agli altri sogni.
-2. Trascina il grafo per ruotarlo in due direzioni. Usa il gesto di ingrandimento del trackpad o il cursore **Zoom**. I pulsanti di rotazione consentono di girare la vista anche da tastiera. **Ripristina vista** rimette la camera nella posizione iniziale.
-3. Premi un nodo tag o sceglilo da **Tag condivisi** per limitare il grafo al tag. Usa **Filtra i sogni collegati** per cercare per titolo, testo, data o hashtag. Il grafo mostra fino a 24 tag e 60 sogni collegati alla volta. Il menu e la lista permettono di consultare tutti i risultati.
-4. Premi un nodo sogno o una voce in lista per cambiare centro. **Torna al sogno iniziale** riporta alla partenza. **Apri nel diario** apre il sogno al centro. In presenza di una bozza modificata, l’app chiede conferma prima di cambiare sogno. Con la navigazione da tastiera attiva, usa `Tab` per passare ai controlli, `Spazio` per attivarli ed `Esc` per chiudere.
+1. Premi **Mappa** nella barra degli strumenti o `⌘⇧M`. Il grafo 3D si apre sempre con tutti i sogni attivi. Include i sogni isolati e mostra i tag condivisi come nodi che collegano i racconti.
+2. Trascina il grafo per ruotarlo in due direzioni. Usa il gesto di ingrandimento del trackpad o il cursore **Zoom**. I pulsanti di rotazione consentono di girare la vista anche da tastiera. **Ripristina mappa** torna alla panoramica completa, azzera i filtri e riposiziona la camera.
+3. Premi un nodo tag o sceglilo da **Tag condivisi** per limitare il grafo al tag. Usa **Cerca testo o #tag** per cercare per titolo, testo, data o hashtag. La lista permette di consultare i sogni anche quando le etichette dei nodi non hanno spazio sul grafo.
+4. Premi un nodo sogno o una voce in lista per concentrarti sulle sue correlazioni. La vista del singolo sogno mostra fino a 24 tag e 60 sogni collegati alla volta. **Apri nel diario** apre il sogno al centro. In presenza di una bozza modificata, l’app chiede conferma prima di cambiare sogno. Con la navigazione da tastiera attiva, usa `Tab` per passare ai controlli, `Spazio` per attivarli ed `Esc` per chiudere.
 
 Il grafo usa i tag salvati. Dopo aver modificato un tag, salva e riapri la mappa. Puoi aprire anche un sogno isolato dal grafo.
 

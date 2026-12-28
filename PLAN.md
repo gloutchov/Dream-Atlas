@@ -90,6 +90,8 @@ Per M24, usare l’Image API di OpenAI per generare da testo e l’endpoint di m
 
 **Patch 0.23.1 · Archivio delle edizioni del blog.** «Cosa ti sei perso…» può includere i titoli già pubblicati sullo stesso blog e omessi dalla nuova edizione, anche nell’anno corrente. Superati 155 test Swift e verificata la navigazione in WebKit. Il progettista ha verificato l’anteprima nella build Review con dati sintetici. Tag previsto `v0.23.1`.
 
+**Patch 0.24.1 · Mappa completa del diario.** Branch `patch/0.24.1-mappa-completa`. La mappa 3D si apre su tutti i sogni attivi. **Ripristina mappa** riporta alla panoramica e azzera filtri e camera. Superati 160 test Swift. Verificati apertura, selezione di un nodo e ripristino con un diario sintetico su Apple Silicon macOS 27.3.1, in italiano chiaro e inglese scuro. Build Review con firma ad hoc verificata. macOS 14 da verificare. In revisione locale per il tag previsto `v0.24.1`.
+
 ### 3. Idee da pianificare
 
 - **P9 · Ollama Cloud.** Valutare l’integrazione dell’API cloud di Ollama in una milestone successiva.
@@ -190,6 +192,8 @@ For M24, use the OpenAI Image API to generate from text and its edits endpoint t
 **C25 checks.** All 155 Swift tests passed. Verified persistence, replacement, removal, corrupt records and symbolic link rejection. Mocked transport verified mixed selection, blocking send after a reviewed photo was changed or removed, and exclusion of references from the blog export. On Apple Silicon macOS 27.3.1, checked adding, editing and replacing a photo in Italian with light appearance. In English with dark appearance, checked reopening, empty selection, the updated photo in request review, simulated insertion into the editor and canceling removal. The live API and macOS 14 remain untested.
 
 **Patch 0.23.1 · Blog edition archive.** “What you missed…” can include previously published titles from the same blog that are omitted from the new edition, including titles first published in the current year. Passed 155 Swift tests and checked WebKit navigation. The project owner checked the preview in the Review build with synthetic data. Planned tag `v0.23.1`.
+
+**Patch 0.24.1 · Full journal map.** Branch `patch/0.24.1-mappa-completa`. The 3D map opens with all active dreams. **Reset Map** restores the overview and resets filters and camera position. Passed 160 Swift tests. Checked opening, node selection and reset with a synthetic journal on Apple Silicon macOS 27.3.1, in Italian light mode and English dark mode. Verified the Review build’s ad hoc signature. macOS 14 remains unverified. In local review for the planned `v0.24.1` tag.
 
 ### 3. Ideas for future planning
 

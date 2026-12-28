@@ -58,7 +58,7 @@ struct CorrelationCanvas: View {
         for item in nodes {
             let fill: Color
             switch item.node.id {
-            case .dream(graph.center): fill = highlight
+            case let .dream(id) where id == graph.center: fill = highlight
             case .dream: fill = .primary.opacity(0.68 + item.depth * 0.14)
             case let .tag(name): fill = highlight.opacity(name == selectedTag ? 1 : 0.72)
             }
@@ -67,21 +67,25 @@ struct CorrelationCanvas: View {
             context.fill(Path(ellipseIn: dot), with: .color(fill))
         }
 
-        let centerID = CorrelationSpatialGraph.NodeID.dream(graph.center)
+        let centerID = graph.center.map(CorrelationSpatialGraph.NodeID.dream)
+        let selectedTagID = selectedTag.map(CorrelationSpatialGraph.NodeID.tag)
         let markers = nodes.map { item in
             CGRect(x: item.point.x - item.radius, y: item.point.y - item.radius,
                    width: item.radius * 2, height: item.radius * 2)
         }
-        let tags = nodes.reversed().filter {
-            if case .tag = $0.node.id { return true }
+        // Keep label collision checks bounded while drawing every node and edge.
+        let tags = nodes.reversed().lazy.filter {
+            if case .tag = $0.node.id { return $0.node.id != selectedTagID }
             return false
-        }
-        let dreams = nodes.reversed().filter {
+        }.prefix(CorrelationSpatialGraph.tagLimit)
+        let dreams = nodes.reversed().lazy.filter {
             if case .dream = $0.node.id { return $0.node.id != centerID }
             return false
-        }
+        }.prefix(CorrelationSpatialGraph.dreamLimit)
         var occupied = markers
-        let labels = [projected[centerID]].compactMap { $0 } + tags + dreams
+        let featured = [centerID, selectedTagID].compactMap { $0.flatMap { projected[$0] } }
+        let labels = featured + Array(tags) + Array(dreams)
+        let bounds = CGRect(origin: .zero, size: size)
         for item in labels {
             let center = item.node.id == centerID
             let shortLabel = String(item.node.label.prefix(30)) + (item.node.label.count > 30 ? "…" : "")
@@ -90,7 +94,6 @@ struct CorrelationCanvas: View {
             let measured = text.measure(in: size)
             let left = item.point.x - measured.width / 2
             let offsets = [item.radius + 5, -item.radius - measured.height - 5]
-            let bounds = CGRect(origin: .zero, size: size)
             let frames = offsets.map { offset in
                 CGRect(x: left, y: item.point.y + offset,
                        width: measured.width, height: measured.height).insetBy(dx: -3, dy: -2)

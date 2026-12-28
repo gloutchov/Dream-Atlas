@@ -217,11 +217,9 @@ struct JournalView: View {
                 }
             } else {
                 let entries = journal.dreams(archived: false)
-                if let origin = journal.selectedEntry?.id ?? entries.first?.id {
-                    CorrelationMapView(graph: CorrelationGraph(entries: entries), origin: origin, language: language) { id in
-                        mapDestination = id
-                        showingMap = false
-                    }
+                CorrelationMapView(graph: CorrelationGraph(entries: entries), language: language) { id in
+                    mapDestination = id
+                    showingMap = false
                 }
             }
         }

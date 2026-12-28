@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.24.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.24.1` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -50,10 +50,10 @@ The **Story** area follows the window’s width and height. Footnotes and tags s
 
 ## 6. Correlation map
 
-1. Click **Map** in the toolbar or press `⌘⇧M`. The 3D graph starts from the selected dream, or the latest saved dream when there is no selection. It centers that dream and displays shared tags as nodes connecting it to other dreams.
-2. Drag the graph to rotate in two directions. Pinch on the trackpad or use the **Zoom** slider. The rotation buttons also work from the keyboard. **Reset View** returns the camera to its starting position.
-3. Click a tag node or choose it under **Shared Tags** to narrow the graph to that tag. Use **Filter Related Dreams** to search by title, text, date or hashtag. The graph displays up to 24 tags and 60 related dreams at a time. Use the menu and list to explore all results.
-4. Click a dream node or list entry to recenter. **Return to Starting Dream** returns to the original dream. **Open in Journal** opens the centered dream. If a draft has edits, the app asks for confirmation before switching dreams. With keyboard navigation enabled, use `Tab` to move between controls, `Space` to activate them and `Esc` to close.
+1. Click **Map** in the toolbar or press `⌘⇧M`. The 3D graph always opens with all active dreams. It includes isolated dreams and shows shared tags as nodes connecting stories.
+2. Drag the graph to rotate in two directions. Pinch on the trackpad or use the **Zoom** slider. The rotation buttons also work from the keyboard. **Reset Map** restores the full overview, clears filters and resets the camera.
+3. Click a tag node or choose it under **Shared Tags** to narrow the graph to that tag. Use **Find text or #tag** to search by title, text, date or hashtag. You can browse dreams in the list when there is too little space for their labels on the graph.
+4. Click a dream node or list entry to focus on its connections. The single-dream view shows up to 24 tags and 60 related dreams at a time. **Open in Journal** opens the centered dream. If a draft has edits, the app asks for confirmation before switching dreams. With keyboard navigation enabled, use `Tab` to move between controls, `Space` to activate them and `Esc` to close.
 
 The graph uses saved tags. After editing a tag, save and reopen the map. You can also open an isolated dream from the graph.
 
