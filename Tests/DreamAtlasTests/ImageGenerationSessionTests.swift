@@ -141,7 +141,8 @@ private func imagePreferences(send: @escaping OpenAIImageClient.Sender) async th
     defaults.removePersistentDomain(forName: suite)
     let keys = RemoteAIPreferences.KeyStore(exists: { $0 == .openAI }, read: { $0 == .openAI ? "fixture-key" : nil },
                                             save: { _, _ in }, remove: { _ in })
-    let preferences = OpenAIImagePreferences(limits: .defaults, defaults: defaults, keys: keys) { key in
+    let consent = CloudAIConsent(defaults: defaults)
+    let preferences = OpenAIImagePreferences(limits: .defaults, defaults: defaults, keys: keys, consent: consent) { key in
         OpenAIImageClient(key: key, limits: .defaults, probeSeconds: 5, send: send)
     }
     #expect(preferences.selection == nil)
@@ -149,6 +150,8 @@ private func imagePreferences(send: @escaping OpenAIImageClient.Sender) async th
     preferences.model = "gpt-image-2.6-flare"
     #expect(preferences.selection == nil)
     preferences.enabled = true
+    #expect(preferences.selection == nil)
+    consent.allowed = true
     return preferences
 }
 

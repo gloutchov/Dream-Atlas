@@ -19,12 +19,18 @@ struct RemoteAISettingsView: View {
 
     var body: some View {
         @Bindable var preferences = preferences
+        @Bindable var cloudConsent = preferences.cloudConsent
         Form {
             Toggle(text(.enabled), isOn: $preferences.enabled)
             Picker(local(.provider), selection: $preferences.provider) {
                 ForEach(RemoteAIProvider.allCases, id: \.self) { Text(verbatim: $0.name).tag($0) }
             }
             Text(verbatim: preferences.provider.host).foregroundStyle(.secondary)
+            Section {
+                Toggle(text(.cloudPermission), isOn: $cloudConsent.allowed)
+                Text(text(.cloudPermissionDetail)).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Section {
                 HStack {
                     SecureField(text(.key), text: $keyInput, prompt: Text(local(.keyPrompt)))

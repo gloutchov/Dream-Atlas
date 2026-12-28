@@ -117,6 +117,7 @@ struct DreamEditor: View {
                 guard controller.insertImage(image, at: target.location) else { throw JournalError.entryChanged }
             }
         }
+        .onChange(of: remoteAI.images.selection) { _, _ in generationTarget = nil }
         .sheet(item: $selectedExcerpt) { excerpt in
             AIReviewSheet(original: excerpt.story, action: .correction, scope: .selection, language: language) { corrected in
                 try controller.applyProofreading(corrected, to: excerpt, bodyLimit: limits.bodyBytes)

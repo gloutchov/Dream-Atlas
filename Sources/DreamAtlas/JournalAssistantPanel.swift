@@ -156,7 +156,7 @@ struct JournalAssistantPanel: View {
                 Button(text(.newChat)) { confirmingClear = true }
                     .disabled(turns.isEmpty || workspace.busy)
                 Spacer()
-                Button(text(route == .remote ? .prepare : .send)) { begin(.chat(cleanedDraft)) }
+                Button(text(route == .remote && scope == .journal ? .prepare : .send)) { begin(.chat(cleanedDraft)) }
                     .buttonStyle(.borderedProminent)
                     .disabled(cleanedDraft.isEmpty || connection == nil || workspace.busy || workspace.pending != nil)
                     .accessibilityIdentifier("journal-chat-send")

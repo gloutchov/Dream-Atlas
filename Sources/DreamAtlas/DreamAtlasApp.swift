@@ -12,6 +12,8 @@ struct DreamAtlasApp: App {
     @State private var assistantWorkspace: JournalAssistantWorkspace?
     @State private var blogPublicationHistory: BlogPublicationHistory?
     @State private var referencePhotos: ReferencePhotoLibrary?
+    @State private var automaticTagPreferences = AutomaticTagPreferences()
+    @State private var automaticTags: AutomaticDreamTags?
     @State private var archiveIssue: JournalError?
     private let limits: JournalLimits
     private let assistantLimits: AssistantLimits
@@ -68,14 +70,15 @@ struct DreamAtlasApp: App {
                 .environment(pagesPreferences)
                 .environment(aiPreferences)
                 .environment(remoteAIPreferences)
+                .environment(automaticTagPreferences)
                 .preferredColorScheme(colorScheme)
         }
     }
 
     @ViewBuilder
     private func journalContent(_ language: InterfaceLanguage) -> some View {
-        if let journal, let blogPublicationHistory, let assistantWorkspace {
-            JournalView(journal: journal, assistant: assistantWorkspace, language: language)
+        if let journal, let blogPublicationHistory, let assistantWorkspace, let automaticTags {
+            JournalView(journal: journal, assistant: assistantWorkspace, automaticTags: automaticTags, language: language)
                 .environment(blogPublicationHistory)
                 .environment(\.referencePhotoLibrary, referencePhotos)
         } else if let archiveIssue {
@@ -97,6 +100,8 @@ struct DreamAtlasApp: App {
             let session = try JournalSession(store: store, limits: limits)
             assistantWorkspace = JournalAssistantWorkspace(journal: session, wikiFolder: store.wikiFolder,
                                                           limits: assistantLimits)
+            automaticTags = AutomaticDreamTags(journal: session, preferences: automaticTagPreferences,
+                                               local: aiPreferences, remote: remoteAIPreferences)
             referencePhotos = store.referencePhotos(limits: referencePhotoLimits, request: imageRequestLimits)
             journal = session
             blogPublicationHistory = BlogPublicationHistory(file: store.publicationHistoryFile)

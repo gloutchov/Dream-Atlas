@@ -18,6 +18,7 @@ struct JournalView: View {
 
     let journal: JournalSession
     let assistant: JournalAssistantWorkspace
+    let automaticTags: AutomaticDreamTags
     let language: InterfaceLanguage
     @Environment(LocalAIPreferences.self) private var localAI
     @Environment(RemoteAIPreferences.self) private var remoteAI
@@ -138,7 +139,7 @@ struct JournalView: View {
                     }
                     if journal.isEditing {
                         Button(StoryString.cancelEditing.text(in: language)) { request(.cancelEditing) }
-                        Button(text(.save), action: journal.save).disabled(!journal.hasUnsavedChanges)
+                        Button(text(.save), action: save).disabled(!journal.hasUnsavedChanges)
                     } else {
                         if localAI.enabled || remoteAI.enabled { aiMenu }
                         Menu {
@@ -237,10 +238,15 @@ struct JournalView: View {
                isPresented: Binding(get: { interpretationIssue != nil }, set: { if !$0 { interpretationIssue = nil } })) {
             Button(text(.close), role: .cancel) {}
         }
-        .focusedSceneValue(\.journalActions, JournalActions(newDream: { request(.newDream) }, save: journal.save,
+        .focusedSceneValue(\.journalActions, JournalActions(newDream: { request(.newDream) }, save: save,
                                                            canSave: pane == .journal && journal.isEditing && journal.hasUnsavedChanges,
                                                            printPost: printPost,
                                                            canPrint: pane == .journal && journal.selectedEntry != nil && !journal.isEditing))
+        .modifier(AutomaticTaggingControls(tagger: automaticTags, language: language))
+    }
+
+    private func save() {
+        if let entry = journal.save() { automaticTags.didSave(entry, language: language) }
     }
 
     private var aiMenu: some View {

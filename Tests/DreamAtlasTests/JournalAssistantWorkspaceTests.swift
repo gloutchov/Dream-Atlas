@@ -66,7 +66,7 @@ import Testing
     await workspace.refreshWiki(language: .english)
     #expect(workspace.notes.count == 1)
 
-    workspace.begin(.chat("Bridge"), scope: .dream(id), connection: fixture.remote, includeWiki: false, language: .english) { _ in
+    workspace.begin(.chat("Bridge"), scope: .journal, connection: fixture.remote, includeWiki: false, language: .english) { _ in
         Issue.record("Remote preparation must not create a client")
         return WorkspaceModel(response: "")
     }
@@ -85,6 +85,19 @@ import Testing
         Issue.record("A stale preview must not create a client")
         return WorkspaceModel(response: "")
     })
+}
+
+@MainActor @Test func remoteChatAboutOneDreamUsesTheStoredCloudPermission() async throws {
+    let fixture = try AssistantWorkspaceFixture()
+    defer { fixture.clean() }
+    let scope = ConversationScope.dream(fixture.store.entry.id)
+    fixture.workspace.begin(.chat("What did I cross?"), scope: scope, connection: fixture.remote,
+                            includeWiki: false, language: .english) { _ in
+        WorkspaceModel(response: "You crossed a bridge.")
+    }
+    try await settled(fixture.workspace)
+    #expect(fixture.workspace.pending == nil)
+    #expect(fixture.workspace.turns(in: scope).first?.answer == "You crossed a bridge.")
 }
 
 @MainActor private func settled(_ workspace: JournalAssistantWorkspace) async throws {
@@ -112,6 +125,7 @@ import Testing
         defaults = try #require(UserDefaults(suiteName: suite))
         let preferences = RemoteAIPreferences(limits: .defaults, defaults: defaults)
         preferences.enabled = true
+        preferences.cloudConsent.allowed = true
         preferences.model = "fixture-remote"
         let selection = try #require(preferences.activeSelection)
         remote = JournalAssistantConnection(destination: .remote(selection), model: selection.model, limits: .defaults)
