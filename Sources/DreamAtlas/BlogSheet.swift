@@ -25,7 +25,7 @@ struct BlogSheet: View {
     }
 
     private var archivedEntries: [BlogArchiveEntry] {
-        composer.archiveEntries(records: records, before: BlogPublicationHistory.currentYear)
+        composer.archiveEntries(records: records)
     }
 
     private struct EditionToPublish: Identifiable {

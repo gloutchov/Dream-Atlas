@@ -33,7 +33,6 @@ final class BlogPublicationHistory {
     private static let maximumFileBytes = 8 * 1024 * 1024
 
     static let maximumTitleCharacters = 512
-    static var currentYear: Int { year(of: .now) }
 
     private let file: URL
     private var repositories: [Int64: Repository] = [:]

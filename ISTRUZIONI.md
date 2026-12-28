@@ -84,7 +84,7 @@ Da **Genera immagine…**, apri **Scegli dall’archivio** e premi **Allega** su
 
 La lista **Sogni salvati** raggruppa i racconti per anno della data impostata nell’editor. Usa la spunta accanto all’anno per selezionare il gruppo e le spunte dei singoli racconti per rifinire la selezione. Funziona anche con i sogni già salvati e quelli inediti.
 
-Per aggiungere **Cosa ti sei perso…**, seleziona la casella e genera l’anteprima. La pagina elenca i titoli omessi che Dream Atlas ha registrato dopo una pubblicazione GitHub Pages confermata in un anno precedente. Se chiudi mentre Pages sta elaborando, torna nel Blog e premi **Verifica pubblicazioni in attesa**. Rivedi l’archivio in anteprima prima di pubblicare. Lo storico parte dalle pubblicazioni registrate da questa versione.
+Per aggiungere **Cosa ti sei perso…**, seleziona la casella e genera l’anteprima. La pagina elenca i titoli dei sogni attivi omessi dall’edizione che Dream Atlas ha registrato dopo una pubblicazione confermata sullo stesso sito GitHub Pages, anche nell’anno corrente. I titoli sono raggruppati per anno della prima pubblicazione registrata. Se chiudi mentre Pages sta elaborando, torna nel Blog e premi **Verifica pubblicazioni in attesa**. Rivedi l’archivio in anteprima prima di pubblicare. Lo storico parte dalle pubblicazioni registrate da Dream Atlas 0.15.0.
 
 ### Pubblicazione su GitHub Pages
 

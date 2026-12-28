@@ -86,7 +86,7 @@ import Testing
         .contains { $0.hasPrefix("excluded-") })
 }
 
-@MainActor @Test func archiveIncludesOnlyOmittedPriorYearPublicTitles() async throws {
+@MainActor @Test func archiveIncludesOmittedPublicTitlesFromTheSameYearAndEarlier() async throws {
     let active = ["Included", "Local edit", "Current omitted", "Never public"].map { title in
         DreamEntry(id: UUID(), dream: DreamDraft(title: title, body: "Synthetic body"), revision: 1)
     }
@@ -102,8 +102,15 @@ import Testing
         UUID(): .init(year: 2022, title: "Removed from journal", publishedAt: nil),
     ]
     composer.select(true, dreamID: active[0].id)
-    let entries = composer.archiveEntries(records: records, before: 2026)
-    #expect(entries == [BlogArchiveEntry(year: 2025, title: "<Old public title>")])
+    let sameYearRecord = try #require(records[active[2].id])
+    #expect(composer.archiveEntries(records: [active[2].id: sameYearRecord]) == [
+        BlogArchiveEntry(year: 2026, title: "Current omitted"),
+    ])
+    let entries = composer.archiveEntries(records: records)
+    #expect(entries == [
+        BlogArchiveEntry(year: 2026, title: "Current omitted"),
+        BlogArchiveEntry(year: 2025, title: "<Old public title>"),
+    ])
 
     composer.select(true, dreamID: archived.id)
     composer.generate(title: "Review", language: .italian)
@@ -120,9 +127,10 @@ import Testing
     try await waitForGeneration(composer)
     let site = try #require(composer.site)
     #expect(site.postTitles == ["Included"])
-    #expect(site.archivedPostCount == 1)
+    #expect(site.archivedPostCount == 2)
     let archiveFile = try #require(site.files[BlogSite.archivePath])
     let archive = String(decoding: try archiveFile.read(), as: UTF8.self)
+    #expect(archive.contains("<h2>2026</h2><ul><li>Current omitted</li>"))
     #expect(archive.contains("<h2>2025</h2>"))
     #expect(archive.contains("&lt;Old public title&gt;"))
     #expect(!archive.contains("Local edit") && !archive.contains("Synthetic body") && !archive.contains("posts/"))
