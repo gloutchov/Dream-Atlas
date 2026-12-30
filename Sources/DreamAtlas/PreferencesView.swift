@@ -42,6 +42,7 @@ struct PreferencesView: View {
                 Text(InterfaceString.light.text(in: language)).tag(AppearancePreference.light)
                 Text(InterfaceString.dark.text(in: language)).tag(AppearancePreference.dark)
             }
+            JournalDatabaseSettingsSection(language: language)
             Section(AutomaticTagString.section.text(language)) {
                 Toggle(AutomaticTagString.enabled.text(language), isOn: $automaticTags.enabled)
                 Picker(AutomaticTagString.model.text(language), selection: $automaticTags.route) {

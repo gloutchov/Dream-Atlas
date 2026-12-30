@@ -2,7 +2,7 @@
 
 ## 1. Requisiti e installazione
 
-La versione `0.24.1` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
+La versione `0.25.0` richiede macOS 14 o successivo. I pacchetti per Apple Silicon sono disponibili nella [release più recente su GitHub](https://github.com/gloutchov/Dream-Atlas/releases/latest) per chi ha accesso al repository. Apri il DMG, trascina **Dream Atlas** in **Applicazioni** ed espelli il disco. Se usi lo ZIP, estrailo e sposta **Dream Atlas.app** in **Applicazioni**. Per controllare i download, metti i due pacchetti e `SHA256SUMS.txt` nella stessa cartella ed esegui `shasum -a 256 -c SHA256SUMS.txt`. Il bundle ha firma ad hoc senza notarizzazione, quindi macOS può mostrare un avviso di Gatekeeper.
 
 Per compilare dai sorgenti serve una toolchain Xcode con Swift 6. Apri Terminale nella cartella del progetto ed esegui `open "$(bash scripts/build-app.sh)"`.
 
@@ -13,6 +13,14 @@ Per fare prove con un archivio separato, esegui `bash scripts/build-app.sh --rev
 Il logo è visibile accanto al titolo **Dream Atlas** nella barra della finestra. La stessa illustrazione, con angoli arrotondati e trasparenti, è l’icona di Dream Atlas nel Finder e nel Dock.
 
 L’app apre la finestra del diario. In **Dream Atlas → Impostazioni** puoi scegliere **Lingua** e **Aspetto**. Per esempio, seleziona **Italiano** e **Scuro**, chiudi l’app e riaprila. Le scelte persistono. **Come il sistema** segue le preferenze di macOS, con interfaccia in inglese se la lingua preferita è diversa dall’italiano.
+
+### Posizione del database e backup
+
+In **Impostazioni → Generali → Database del diario** trovi il percorso di `journal.store`. **Cambia cartella…** permette di scegliere una cartella su un disco locale. Al riavvio l’app crea al suo interno una sottocartella **Dream Atlas**, con un suffisso numerico se serve, e copia il database prima di iniziare a usarlo. La copia originale resta dov’è. Le modifiche salvate prima di uscire sono incluse nel cambio. Puoi usare **Annulla cambio** prima del riavvio.
+
+**Crea backup…** salva una copia autonoma di `journal.store` in una sottocartella datata nella destinazione scelta. Puoi lasciare l’app aperta. Il backup include i sogni e le interpretazioni salvati, i tag, le immagini inserite nel diario, le note e le didascalie. Wiki, foto di riferimento, storico del blog, preferenze, chiavi e bozze aperte sono fuori dal database. Conserva le copie in una posizione privata.
+
+Se la copia per il cambio di cartella fallisce, l’app riapre il database attuale e indica il cambio ancora in attesa. Se manca il database già impostato su un disco esterno, ricollega il disco e scegli **Riprova**.
 
 ## 3. Scrittura e ricerca
 
@@ -163,7 +171,9 @@ L’app aggiorna indice, pagine tematiche e registro quando completa un’analis
 
 ## 10. Aggiornamento, copie e rimozione
 
-Per aggiornare Dream Atlas, chiudi l’app e sostituisci il bundle in **Applicazioni** con quello della nuova release. Se usi la compilazione da sorgenti, ripeti lo script e apri il nuovo bundle. Il diario resta in `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, chiudi tutte le istanze e copia l’intera cartella su uno spazio privato. Il diario usa lo schema SwiftData V5, introdotto con la versione `0.19.0`. Gli archivi con schemi V1–V4 vengono migrati automaticamente a V5 al primo avvio; sogni e interpretazioni esistenti prima della migrazione a V5 restano attivi. Per tornare alla versione precedente, non riaprire con essa l’archivio migrato: a programma chiuso ripristina una copia integra dell’intera cartella fatta prima dell’aggiornamento, conservando separatamente anche l’archivio aggiornato. Se rimuovi il bundle, l’archivio rimane nella Libreria utente. macOS conserva a parte le preferenze dell’app. Passando dalla `0.6.0` alla `0.6.1`, il nuovo identificatore dell’app richiede di reimpostare lingua e tema se personalizzati e di configurare nuovamente GitHub, incluso il token.
+Per aggiornare Dream Atlas, chiudi l’app e sostituisci il bundle in **Applicazioni** con quello della nuova release. Se usi la compilazione da sorgenti, ripeti lo script e apri il nuovo bundle. La posizione predefinita del database è `~/Library/Application Support/Dream Atlas/`. Prima di aggiornare, salva un backup del database. Per una copia completa dei file locali chiudi tutte le istanze e copia in uno spazio privato la cartella in Application Support e l’eventuale cartella esterna del database. Il diario usa lo schema SwiftData V5, introdotto con la versione `0.19.0`. Gli archivi con schemi V1–V4 vengono migrati automaticamente a V5 al primo avvio; sogni e interpretazioni esistenti prima della migrazione a V5 restano attivi. Per tornare alla versione precedente, non riaprire con essa l’archivio migrato: a programma chiuso ripristina una copia integra dell’intera cartella fatta prima dell’aggiornamento, conservando separatamente anche l’archivio aggiornato. Se rimuovi il bundle, il database rimane nella posizione attiva e gli altri file locali restano nella Libreria utente. macOS conserva a parte le preferenze dell’app. Passando dalla `0.6.0` alla `0.6.1`, il nuovo identificatore dell’app richiede di reimpostare lingua e tema se personalizzati e di configurare nuovamente GitHub, incluso il token.
+
+Per ripristinare un backup del database, prendi nota della **Posizione attuale** e chiudi tutte le istanze. Metti al sicuro il file `journal.store` attuale e gli eventuali file `journal.store-wal`, `journal.store-shm` e `journal.store-journal` spostandoli insieme in una cartella separata. Copia il `journal.store` del backup nella posizione attiva e riapri Dream Atlas.
 
 ## 11. Problemi e limiti
 

@@ -2,7 +2,7 @@
 
 ## 1. Requirements and installation
 
-Version `0.24.1` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
+Version `0.25.0` requires macOS 14 or later. The Apple Silicon packages are available from the [latest GitHub release](https://github.com/gloutchov/Dream-Atlas/releases/latest) for users with repository access. Open the DMG, drag **Dream Atlas** to **Applications**, and eject the disk image. If you use the ZIP, extract it and move **Dream Atlas.app** to **Applications**. To verify the downloads, put both packages and `SHA256SUMS.txt` in the same folder and run `shasum -a 256 -c SHA256SUMS.txt`. The bundle is ad hoc signed without notarization, so macOS can show a Gatekeeper warning.
 
 Building from source requires an Xcode toolchain with Swift 6. In Terminal, open the project folder and run `open "$(bash scripts/build-app.sh)"`.
 
@@ -13,6 +13,14 @@ To test with a separate archive, run `bash scripts/build-app.sh --review` and op
 The logo appears next to the **Dream Atlas** title in the window toolbar. The same artwork, with rounded transparent corners, is the Dream Atlas icon in Finder and the Dock.
 
 The app opens the journal window. In **Dream Atlas → Settings**, choose a **Language** and **Appearance**. For example, select **English** and **Dark**, then quit and reopen the app. Your choices persist. **System default** follows macOS preferences and uses the English interface when Italian is not the primary language.
+
+### Database location and backups
+
+Under **Settings → General → Journal Database**, you can see the path to `journal.store`. **Change Folder…** lets you select a folder on a local disk. On the next launch, the app creates a **Dream Atlas** subfolder, adding a number when needed, and copies the database before using the new location. The original copy stays in place. Changes saved before quitting are included. You can choose **Cancel Change** before restarting.
+
+**Create Backup…** saves a standalone copy of `journal.store` in a dated subfolder at the selected destination. You can leave the app open. The backup includes saved dreams and interpretations, tags, journal images, notes and captions. Wiki files, reference photos, blog history, preferences, credentials and open drafts are outside the database. Keep your backups in a private location.
+
+If the folder change fails, the app opens the current database and shows the pending change. If the configured database on an external disk is unavailable, reconnect the disk and choose **Try Again**.
 
 ## 3. Writing and searching
 
@@ -163,7 +171,9 @@ The app updates the index, topic pages and log when an analysis completes. If a 
 
 ## 10. Updating, copies and removal
 
-To update Dream Atlas, quit the app and replace the bundle in **Applications** with the new release. If you build from source, run the script again and open the new bundle. The journal lives in `~/Library/Application Support/Dream Atlas/`. Before upgrading, quit all instances and copy the entire folder to private storage. The journal uses SwiftData schema V5, introduced in version `0.19.0`. Archives using schemas V1–V4 are migrated automatically to V5 on first launch; dreams and interpretations existing before migration to V5 remain active. To return to the previous version, do not reopen the migrated archive with it: with the app closed, restore an intact copy of the entire folder made before the upgrade, and keep the upgraded archive separately as well. Removing the bundle leaves the archive in the user Library. macOS stores app preferences separately. When upgrading from `0.6.0` to `0.6.1`, the new app identifier requires setting any custom language and appearance again and reconfiguring GitHub, including the token.
+To update Dream Atlas, quit the app and replace the bundle in **Applications** with the new release. If you build from source, run the script again and open the new bundle. The default database location is `~/Library/Application Support/Dream Atlas/`. Before upgrading, save a database backup. To back up all local files, quit all instances and copy the Application Support folder and any external database folder to private storage. The journal uses SwiftData schema V5, introduced in version `0.19.0`. Archives using schemas V1–V4 are migrated automatically to V5 on first launch; dreams and interpretations existing before migration to V5 remain active. To return to the previous version, do not reopen the migrated archive with it: with the app closed, restore an intact copy of the entire folder made before the upgrade, and keep the upgraded archive separately as well. Removing the bundle leaves the database in its active location and the other local files in the user Library. macOS stores app preferences separately. When upgrading from `0.6.0` to `0.6.1`, the new app identifier requires setting any custom language and appearance again and reconfiguring GitHub, including the token.
+
+To restore a database backup, note the **Current Location** and quit all instances. Move the current `journal.store` and any `journal.store-wal`, `journal.store-shm` and `journal.store-journal` files together to a separate private folder for safekeeping. Copy `journal.store` from the backup to the active location and reopen Dream Atlas.
 
 ## 11. Troubleshooting and limits
 
