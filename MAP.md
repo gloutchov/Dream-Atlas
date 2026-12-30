@@ -27,6 +27,7 @@ Dream-Atlas/
 |   |-- DreamAtlasAI/  # Provider locali e remoti, assistenza, payload limitati di chat, wiki e generazione immagini OpenAI
 |   |-- DreamAtlasWiki/ # Ricerca locale, provenienza, stato della wiki e pagine Markdown
 |   |-- DreamAtlasBlog/      # Resa HTML/CSS, intestazione comune con link al sito principale, copie delle immagini ed esportazione atomica
+|   |   |-- BlogStyles.swift    # Grafica editoriale responsive ed effetti CSS del blog
 |   |   |-- BlogImageEncoder.swift # Varianti desktop e mobile con WebP, JPEG e PNG
 |   |   |-- BlogWorkspace.swift   # File provvisori privati, limiti disco e pulizia
 |   |   `-- BlogStoryText.swift # Resa degli hashtag del racconto senza il prefisso
@@ -104,6 +105,7 @@ Dream-Atlas/
 |   |-- DreamAtlasAI/  # Local and remote providers, assistance, bounded chat, wiki and OpenAI image payloads
 |   |-- DreamAtlasWiki/ # Local search, provenance, wiki state and Markdown pages
 |   |-- DreamAtlasBlog/      # HTML/CSS rendering, shared header with main website link, image derivatives and atomic export
+|   |   |-- BlogStyles.swift    # Responsive editorial blog design and CSS effects
 |   |   |-- BlogImageEncoder.swift # Desktop and mobile variants in WebP, JPEG and PNG
 |   |   |-- BlogWorkspace.swift   # Private working files, free-space checks and cleanup
 |   |   `-- BlogStoryText.swift # Blog rendering of story hashtags without the prefix

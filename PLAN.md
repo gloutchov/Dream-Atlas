@@ -95,6 +95,8 @@ Per M24, usare l’Image API di OpenAI per generare da testo e l’endpoint di m
 
 **Patch 0.24.1 · Mappa completa del diario.** Branch `patch/0.24.1-mappa-completa`. La mappa 3D si apre su tutti i sogni attivi. **Ripristina mappa** riporta alla panoramica e azzera filtri e camera. Superati 160 test Swift. Verificati apertura, selezione di un nodo e ripristino con un diario sintetico su Apple Silicon macOS 27.3.1, in italiano chiaro e inglese scuro. Build Review con firma ad hoc verificata. macOS 14 da verificare. In revisione locale per il tag previsto `v0.24.1`.
 
+**Patch 0.25.1 · Blog editoriale.** Branch `patch/0.25.1-blog-editoriale`, basato su C27. Home con copertina panoramica, griglia **Altri racconti**, copertine celesti CSS e apertura dei racconti dal titolo o dalla copertina. Lettura e archivio riprendono la stessa grafica. Le animazioni rispettano la preferenza di movimento del browser. Il pulsante di conferma della pubblicazione è **Pubblica**. Superati 166 test Swift e verificato l’export sintetico di quattro racconti e due immagini. L’edizione italiana aggiunge 6.322 byte rispetto a `main`, con lo stesso numero di file e asset identici. Verificate home, racconti e archivio in WebKit a 320, 390 e 1.280 px in IT/EN e nei due temi, sia in anteprima sia da file. In Chrome verificati apertura dalla copertina, tastiera e movimento ridotto. Firma ad hoc della build Review verificata su macOS 27.3.1 Apple Silicon. Guide IT/EN, mappa e modello di sicurezza aggiornati. In revisione locale.
+
 ### 3. Idee da pianificare
 
 - **P9 · Ollama Cloud.** Valutare l’integrazione dell’API cloud di Ollama in una milestone successiva.
@@ -200,6 +202,8 @@ For M24, use the OpenAI Image API to generate from text and its edits endpoint t
 **Patch 0.23.1 · Blog edition archive.** “What you missed…” can include previously published titles from the same blog that are omitted from the new edition, including titles first published in the current year. Passed 155 Swift tests and checked WebKit navigation. The project owner checked the preview in the Review build with synthetic data. Planned tag `v0.23.1`.
 
 **Patch 0.24.1 · Full journal map.** Branch `patch/0.24.1-mappa-completa`. The 3D map opens with all active dreams. **Reset Map** restores the overview and resets filters and camera position. Passed 160 Swift tests. Checked opening, node selection and reset with a synthetic journal on Apple Silicon macOS 27.3.1, in Italian light mode and English dark mode. Verified the Review build’s ad hoc signature. macOS 14 remains unverified. In local review for the planned `v0.24.1` tag.
+
+**Patch 0.25.1 · Editorial blog.** Branch `patch/0.25.1-blog-editoriale`, based on C27. The home page features a panoramic cover, a **More stories** grid and celestial CSS covers. Readers can open stories from their titles or covers. The reading and archive pages share the new design. Animations respect the browser’s motion preference. The publishing confirmation button is **Publish**. Passed 166 Swift tests and verified a synthetic export with four stories and two images. The Italian edition adds 6,322 bytes over `main`, with the same file count and identical assets. Verified home, story and archive pages in both languages and themes at 320, 390 and 1,280 px in WebKit, using preview and file exports. Checked cover links, keyboard navigation and reduced motion in Chrome. Verified the Review build’s ad hoc signature on Apple Silicon macOS 27.3.1. Updated both guides, the map and the security model. In local review.
 
 ### 3. Ideas for future planning
 
