@@ -6,7 +6,7 @@ Dream Atlas è un diario onirico privato per Mac. La versione `0.25.0` permette 
 
 ### Pagina di presentazione
 
-Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. L’intestazione rimane visibile mentre scorri e offre i link Home, Novità, Funzionalità e Privacy First. La sezione **Novità** presenta i tag automatici del diario. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) sono pubblici. Non serve un account GitHub per consultarli; le operazioni di pubblicazione del blog richiedono invece le credenziali e i permessi del repository di destinazione.
+Apri [la landing](docs/index.html) con `open docs/index.html` dalla cartella del progetto. La pagina segue lingua e aspetto del browser e permette di cambiarli dall’intestazione. L’intestazione rimane visibile mentre scorri e offre i link Home, Novità, Funzionalità e Privacy First. La navigazione scorre fino alla sezione scelta e segue la preferenza di movimento del sistema. La sezione **Novità** presenta i tag automatici e il backup del database. Il repository e la [release più recente](https://github.com/gloutchov/Dream-Atlas/releases/latest) sono pubblici. Non serve un account GitHub per consultarli; le operazioni di pubblicazione del blog richiedono invece le credenziali e i permessi del repository di destinazione.
 
 ### Avvio locale
 
@@ -48,7 +48,7 @@ Dream Atlas is a private dream journal for Mac. Version `0.25.0` lets you write 
 
 ### Product website
 
-Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The header remains visible as you scroll and links to Home, What’s New, Features and Privacy First. The **What’s New** section introduces automatic journal tags. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) are publicly accessible. No GitHub account is needed to view them; publishing the blog requires credentials and permissions for the destination repository.
+Open [the product website](docs/index.html) by running `open docs/index.html` from the project folder. The page follows browser language and appearance, with overrides in the header. The header remains visible as you scroll and links to Home, What’s New, Features and Privacy First. Navigation scrolls to the chosen section and respects the system motion preference. The **What’s New** section introduces automatic journal tags and database backups. The repository and [latest release](https://github.com/gloutchov/Dream-Atlas/releases/latest) are publicly accessible. No GitHub account is needed to view them; publishing the blog requires credentials and permissions for the destination repository.
 
 ### Local launch
 

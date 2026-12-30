@@ -23,6 +23,8 @@ const copy = {
     newsTitle: "Aggiungi tag ai racconti senza tag",
     newsGenerate: "Dream Atlas 0.24.0 può aggiungere tag quando salvi un racconto che ne è privo. All’avvio puoi scegliere di elaborare quelli già salvati, anche da un diario ripristinato.",
     newsReview: "Attiva Tag automatici in Impostazioni e scegli un modello sul Mac o un provider remoto. Per usare il modello remoto occorre autorizzare l’invio di dati.",
+    newsBackupTitle: "Crea un backup del diario",
+    newsBackup: "In Dream Atlas 0.25.0 puoi usare Impostazioni → Generali → Crea backup per salvare una copia del database nella cartella che scegli, anche a diario aperto.",
     features: "Funzionalità",
     write: "Tieni un diario dei sogni",
     writeDetails: "Scrivi con testo formattato, immagini e note. Cerca per titolo, testo o hashtag. Conserva la data originale di un vecchio sogno ed esporta una copia in PDF.",
@@ -137,3 +139,59 @@ function updateHeaderHeight() {
 
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let scrollFrame = null;
+
+function cancelLandingScroll() {
+  if (scrollFrame === null) return;
+  cancelAnimationFrame(scrollFrame);
+  scrollFrame = null;
+}
+
+function sectionTop(section) {
+  const top = window.scrollY + section.getBoundingClientRect().top - siteHeader.offsetHeight;
+  const bottom = document.scrollingElement.scrollHeight - window.innerHeight;
+  return Math.max(0, Math.min(top, bottom));
+}
+
+siteHeader.querySelector(".masthead-links").addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const section = document.getElementById(link.hash.slice(1));
+  if (!section) return;
+  cancelLandingScroll();
+  if (reduceMotion.matches) return;
+
+  try {
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+  } catch {
+    // Let the browser handle the fragment if history is unavailable.
+    return;
+  }
+  event.preventDefault();
+  section.focus({ preventScroll: true });
+
+  const start = window.scrollY;
+  const distance = Math.abs(sectionTop(section) - start);
+  if (distance < 1) return;
+  const duration = Math.min(1100, Math.max(480, distance * .5));
+  const started = performance.now();
+
+  function scrollStep(now) {
+    const progress = reduceMotion.matches ? 1 : Math.max(0, Math.min((now - started) / duration, 1));
+    const easeOut = 1 - (1 - progress) ** 3;
+    window.scrollTo({ top: start + (sectionTop(section) - start) * easeOut, behavior: "instant" });
+    scrollFrame = progress < 1 ? requestAnimationFrame(scrollStep) : null;
+  }
+  scrollFrame = requestAnimationFrame(scrollStep);
+});
+
+for (const event of ["wheel", "pointerdown", "popstate"]) {
+  window.addEventListener(event, cancelLandingScroll, { passive: true });
+}
+window.addEventListener("keydown", event => {
+  if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab"].includes(event.key)) {
+    cancelLandingScroll();
+  }
+});

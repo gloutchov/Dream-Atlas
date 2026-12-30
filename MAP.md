@@ -51,7 +51,7 @@ Dream-Atlas/
 |-- docs/                    # Pagina di presentazione statica dell’app
 |   `-- assets/             # Schermate della landing e favicon arrotondata
 |   |-- index.html            # Contenuti e collegamenti
-|   |-- styles.css / site.js # Layout, tema e preferenze di lingua
+|   |-- styles.css / site.js # Layout, prospettiva, navigazione e preferenze
 |   |-- assets/              # Icone e schermate con dati sintetici
 |   `-- .nojekyll            # Pubblicazione statica compatibile con GitHub Pages
 |-- config/                  # Configurazione JSON e metadati bundle
@@ -128,7 +128,7 @@ Dream-Atlas/
 |-- docs/                    # Static product website
 |   `-- assets/             # Product screenshots and rounded favicon
 |   |-- index.html            # Content and links
-|   |-- styles.css / site.js # Layout, appearance and language preferences
+|   |-- styles.css / site.js # Layout, perspective, navigation and preferences
 |   |-- assets/              # Icons and screenshots with synthetic data
 |   `-- .nojekyll            # Static publishing compatible with GitHub Pages
 |-- config/                  # JSON configuration and bundle metadata
