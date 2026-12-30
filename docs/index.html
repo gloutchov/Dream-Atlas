@@ -7,10 +7,10 @@
   <meta name="description" content="Dream Atlas is a private dream journal for Mac. Write, connect and share the dreams you choose.">
   <title>Dream Atlas · A dream journal for Mac</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/icon-rounded.svg">
-  <script src="site.js?v=023-reference-photos" defer></script>
-  <link rel="stylesheet" href="styles.css?v=019-news">
+  <script src="site.js?v=025-landing" defer></script>
+  <link rel="stylesheet" href="styles.css?v=025-landing">
 </head>
-<body id="top">
+<body id="top" tabindex="-1">
   <a class="skip" href="#main" data-text="skip">Skip to content</a>
   <header class="site-header">
     <div class="masthead wrap">
@@ -40,102 +40,116 @@
     </div>
   </header>
 
-  <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="section-label">macOS · Apple Silicon</p>
-        <h1 id="hero-title" data-text="headline">A place for your dreams.</h1>
-        <p class="lede" data-text="intro">Dream Atlas is a private dream journal for Mac. Write down what you remember, connect recurring themes, and share the stories you choose.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/gloutchov/Dream-Atlas/releases/latest">
-            <span data-text="download">Download for Mac</span><span aria-hidden="true">↓</span>
-          </a>
-          <a class="button secondary" href="https://github.com/gloutchov/Dream-Atlas">
-            <span data-text="repository">GitHub repository</span><span aria-hidden="true">↗</span>
-          </a>
+  <main id="main" tabindex="-1">
+    <section class="hero band" aria-labelledby="hero-title">
+      <div class="hero-layout wrap">
+        <div class="hero-copy">
+          <p class="section-label">macOS · Apple Silicon</p>
+          <h1 id="hero-title" data-text="headline">A place for your dreams.</h1>
+          <p class="lede" data-text="intro">Dream Atlas is a private dream journal for Mac. Write down what you remember, connect recurring themes, and share the stories you choose.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/gloutchov/Dream-Atlas/releases/latest">
+              <span data-text="download">Download for Mac</span><span aria-hidden="true">↓</span>
+            </a>
+            <a class="button secondary" href="https://github.com/gloutchov/Dream-Atlas">
+              <span data-text="repository">GitHub repository</span><span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="requirements" data-text="requirements">macOS 14 or later · DMG and ZIP</p>
         </div>
-        <p class="requirements" data-text="requirements">macOS 14 or later · DMG and ZIP</p>
-      </div>
-      <figure class="hero-figure">
-        <div class="stage">
-          <a href="assets/editor.webp?v=017-editor">
-            <img src="assets/editor.webp?v=017-editor" width="1800" height="1397" alt="Dream Atlas editor with an illustrated dream, formatting controls and the Journal and Interpretations tabs" data-alt="journalAlt" fetchpriority="high">
-          </a>
-        </div>
-        <figcaption data-text="journalCaption">The Dream Atlas editor with an illustrated dream.</figcaption>
-      </figure>
-    </section>
-
-    <section id="news" class="news wrap" aria-labelledby="news-title">
-      <div>
-        <p class="section-label" data-text="news">What’s New</p>
-        <h2 id="news-title" data-text="newsTitle">Add tags to untagged stories</h2>
-      </div>
-      <div class="news-details">
-        <p data-text="newsGenerate">Dream Atlas 0.24.0 can add tags after saving an untagged story. At startup you can choose to tag existing stories, including stories in a restored journal.</p>
-        <p data-text="newsReview">Turn on Automatic Tags in Settings and choose a model on your Mac or a remote provider. Remote processing requires your permission to send data.</p>
-      </div>
-    </section>
-
-    <section class="features wrap" aria-labelledby="features">
-      <p class="section-label" id="features" data-text="features">Features</p>
-      <div class="feature-list">
-        <article>
-          <h2 data-text="write">Keep a dream journal</h2>
-          <p data-text="writeDetails">Write with formatted text, images and footnotes. Find entries by title, text or hashtag. Save the original date of an old dream and export a copy as PDF.</p>
-        </article>
-        <article>
-          <h2 data-text="ai">Proofread and reflect with AI</h2>
-          <p data-text="aiDetails">Ask a model on your Mac for corrections, reflection prompts or interpretations. You can also enable OpenAI, Grok, Gemini or Claude with a personal API key.</p>
-        </article>
-      </div>
-      <div class="gallery">
-        <figure>
+        <figure class="hero-figure">
           <div class="stage">
-            <a href="assets/journal.webp?v=017">
-              <img src="assets/journal.webp?v=017" width="1600" height="1144" alt="Dream Atlas journal sidebar with dated sample dreams and the Journal and Interpretations tabs" data-alt="overviewAlt" loading="lazy">
+            <a href="assets/editor.webp?v=017-editor">
+              <img src="assets/editor.webp?v=017-editor" width="1800" height="1397" alt="Dream Atlas editor with an illustrated dream, formatting controls and the Journal and Interpretations tabs" data-alt="journalAlt" fetchpriority="high">
             </a>
           </div>
-          <figcaption>
-            <h2 data-text="overview">Find your dreams and interpretations</h2>
-            <p data-text="overviewDetails">Switch between saved dreams and interpretations from the sidebar, or use search to find a title or tag.</p>
-          </figcaption>
-        </figure>
-        <figure>
-          <div class="stage map-stage">
-            <a href="assets/map.webp?v=017">
-              <img src="assets/map.webp?v=017" width="1600" height="1120" alt="3D dream graph with shared tag nodes, rotation and zoom controls, and a list of linked dreams" data-alt="mapAlt" loading="lazy">
-            </a>
-          </div>
-          <figcaption>
-            <h2 data-text="map">Follow recurring themes</h2>
-            <p data-text="mapDetails">The 3D map shows all active dreams and connects them through shared tags. Select a dream to explore its connections and open the story.</p>
-          </figcaption>
-        </figure>
-        <figure>
-          <div class="stage blog-stage">
-            <a href="assets/blog.webp?v=017">
-              <img src="assets/blog.webp?v=017" width="1600" height="1120" alt="Blog preview with a selection by year and an illustrated sample story" data-alt="blogAlt" loading="lazy">
-            </a>
-          </div>
-          <figcaption>
-            <h2 data-text="blog">Share a selection</h2>
-            <p data-text="blogDetails">Select dreams one by one or by year and preview the blog with their images. Export it as a static site or publish it to GitHub Pages.</p>
-          </figcaption>
+          <figcaption data-text="journalCaption">The Dream Atlas editor with an illustrated dream.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section id="privacy" class="privacy wrap" aria-labelledby="privacy-title">
-      <div>
-        <p class="section-label">Privacy First</p>
-        <h2 id="privacy-title" data-text="privacy">Your journal stays on your Mac.</h2>
+    <section id="news" class="news band" aria-labelledby="news-title" tabindex="-1">
+      <div class="wrap">
+        <h2 class="section-label" id="news-title" data-text="news">What’s New</h2>
+        <article class="news-item">
+          <h3 data-text="newsTitle">Add tags to untagged stories</h3>
+          <div class="news-details">
+            <p data-text="newsGenerate">Dream Atlas 0.24.0 can add tags after saving an untagged story. At startup you can choose to tag existing stories, including stories in a restored journal.</p>
+            <p data-text="newsReview">Turn on Automatic Tags in Settings and choose a model on your Mac or a remote provider. Remote processing requires your permission to send data.</p>
+          </div>
+        </article>
+        <article class="news-item">
+          <h3 data-text="newsBackupTitle">Back up your journal</h3>
+          <div class="news-details">
+            <p data-text="newsBackup">In Dream Atlas 0.25.0, use Settings → General → Create Backup to save a copy of your database in a folder you choose, while the journal is open.</p>
+          </div>
+        </article>
       </div>
-      <div class="privacy-details">
-        <p data-text="privacyDetails">You can run AI on your Mac. If you enable remote AI, you review and approve the text for each request. When you publish a blog, GitHub receives the edition you preview and confirm.</p>
-        <a class="text-link" href="https://github.com/gloutchov/Dream-Atlas/blob/main/INSTRUCTIONS.md" id="manual">
-          <span data-text="manual">Read the manual</span><span aria-hidden="true">↗</span>
-        </a>
+    </section>
+
+    <section id="features" class="features band" aria-labelledby="features-title" tabindex="-1">
+      <div class="wrap">
+        <h2 class="section-label" id="features-title" data-text="features">Features</h2>
+        <div class="feature-list">
+          <article>
+            <h3 data-text="write">Keep a dream journal</h3>
+            <p data-text="writeDetails">Write with formatted text, images and footnotes. Find entries by title, text or hashtag. Save the original date of an old dream and export a copy as PDF.</p>
+          </article>
+          <article>
+            <h3 data-text="ai">Proofread and reflect with AI</h3>
+            <p data-text="aiDetails">Ask a model on your Mac for corrections, reflection prompts or interpretations. You can also enable OpenAI, Grok, Gemini or Claude with a personal API key.</p>
+          </article>
+        </div>
+        <div class="gallery">
+          <figure>
+            <div class="stage">
+              <a href="assets/journal.webp?v=017">
+                <img src="assets/journal.webp?v=017" width="1600" height="1144" alt="Dream Atlas journal sidebar with dated sample dreams and the Journal and Interpretations tabs" data-alt="overviewAlt" loading="lazy">
+              </a>
+            </div>
+            <figcaption>
+              <h3 data-text="overview">Find your dreams and interpretations</h3>
+              <p data-text="overviewDetails">Switch between saved dreams and interpretations from the sidebar, or use search to find a title or tag.</p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="stage map-stage">
+              <a href="assets/map.webp?v=017">
+                <img src="assets/map.webp?v=017" width="1600" height="1120" alt="3D dream graph with shared tag nodes, rotation and zoom controls, and a list of linked dreams" data-alt="mapAlt" loading="lazy">
+              </a>
+            </div>
+            <figcaption>
+              <h3 data-text="map">Follow recurring themes</h3>
+              <p data-text="mapDetails">The 3D map shows all active dreams and connects them through shared tags. Select a dream to explore its connections and open the story.</p>
+            </figcaption>
+          </figure>
+          <figure>
+            <div class="stage blog-stage">
+              <a href="assets/blog.webp?v=017">
+                <img src="assets/blog.webp?v=017" width="1600" height="1120" alt="Blog preview with a selection by year and an illustrated sample story" data-alt="blogAlt" loading="lazy">
+              </a>
+            </div>
+            <figcaption>
+              <h3 data-text="blog">Share a selection</h3>
+              <p data-text="blogDetails">Select dreams one by one or by year and preview the blog with their images. Export it as a static site or publish it to GitHub Pages.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="privacy band" aria-labelledby="privacy-title" tabindex="-1">
+      <div class="privacy-layout wrap">
+        <div>
+          <p class="section-label">Privacy First</p>
+          <h2 id="privacy-title" data-text="privacy">Your journal stays on your Mac.</h2>
+        </div>
+        <div class="privacy-details">
+          <p data-text="privacyDetails">You can run AI on your Mac. If you enable remote AI, you review and approve the text for each request. When you publish a blog, GitHub receives the edition you preview and confirm.</p>
+          <a class="text-link" href="https://github.com/gloutchov/Dream-Atlas/blob/main/INSTRUCTIONS.md" id="manual">
+            <span data-text="manual">Read the manual</span><span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>

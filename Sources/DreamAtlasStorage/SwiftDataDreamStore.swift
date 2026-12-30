@@ -6,12 +6,21 @@ import SwiftData
 public final class SwiftDataDreamStore: DreamStore {
     private typealias Record = JournalSchemaV5.Record
     private typealias Interpretation = JournalSchemaV5.Interpretation
+    private let homeArchive: JournalArchive
     private let archive: JournalArchive
+    private let folderAccess: JournalFolderAccess?
     private let context: ModelContext
     private let limits: JournalLimits
 
-    public init(applicationSupport: URL, limits: JournalLimits) throws {
-        archive = try JournalArchive(applicationSupport: applicationSupport)
+    public convenience init(applicationSupport: URL, limits: JournalLimits) throws {
+        let archive = try JournalArchive(applicationSupport: applicationSupport)
+        try self.init(homeArchive: archive, archive: archive, folderAccess: nil, limits: limits)
+    }
+
+    init(homeArchive: JournalArchive, archive: JournalArchive, folderAccess: JournalFolderAccess?, limits: JournalLimits) throws {
+        self.homeArchive = homeArchive
+        self.archive = archive
+        self.folderAccess = folderAccess
         let schema = Schema(versionedSchema: JournalSchemaV5.self)
         let configuration = ModelConfiguration(schema: schema, url: archive.database, cloudKitDatabase: .none)
         do {
@@ -24,17 +33,19 @@ public final class SwiftDataDreamStore: DreamStore {
         self.limits = limits
     }
 
+    var databaseURL: URL { archive.database }
+
     package func referencePhotos(limits: ReferencePhotoLimits, request: OpenAIImageLimits) -> ReferencePhotoLibrary {
-        ReferencePhotoLibrary(journalDirectory: archive.database.deletingLastPathComponent(), limits: limits,
+        ReferencePhotoLibrary(journalDirectory: homeArchive.directory, limits: limits,
                               images: self.limits.images, request: request)
     }
 
     package var wikiFolder: URL {
-        archive.database.deletingLastPathComponent().appendingPathComponent("wiki", isDirectory: true)
+        homeArchive.directory.appendingPathComponent("wiki", isDirectory: true)
     }
 
     package var publicationHistoryFile: URL {
-        archive.database.deletingLastPathComponent().appendingPathComponent("blog-publications.json")
+        homeArchive.directory.appendingPathComponent("blog-publications.json")
     }
 
     public func summaries() throws -> [DreamSummary] {

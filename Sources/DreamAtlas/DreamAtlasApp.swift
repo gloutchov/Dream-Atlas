@@ -15,6 +15,9 @@ struct DreamAtlasApp: App {
     @State private var automaticTagPreferences = AutomaticTagPreferences()
     @State private var automaticTags: AutomaticDreamTags?
     @State private var archiveIssue: JournalError?
+    @State private var database = JournalDatabaseSettings()
+    @State private var openingArchive = false
+    @State private var relocationWarning = false
     private let limits: JournalLimits
     private let assistantLimits: AssistantLimits
     private let referencePhotoLimits: ReferencePhotoLimits
@@ -61,7 +64,10 @@ struct DreamAtlasApp: App {
                 .environment(\.locale, Locale(identifier: language.resolved().rawValue))
                 .preferredColorScheme(colorScheme)
                 .task {
-                    if journal == nil && archiveIssue == nil { openJournal() }
+                    if journal == nil && archiveIssue == nil { await openJournal() }
+                }
+                .alert(JournalDatabaseString.relocationFailed.text(language.resolved()), isPresented: $relocationWarning) {
+                    Button(JournalDatabaseString.ok.text(language.resolved()), role: .cancel) {}
                 }
         }
         .commands { JournalCommands(language: language.resolved()) }
@@ -71,6 +77,7 @@ struct DreamAtlasApp: App {
                 .environment(aiPreferences)
                 .environment(remoteAIPreferences)
                 .environment(automaticTagPreferences)
+                .environment(database)
                 .preferredColorScheme(colorScheme)
         }
     }
@@ -85,18 +92,24 @@ struct DreamAtlasApp: App {
             ContentUnavailableView {
                 Label(InterfaceString(error: archiveIssue).text(in: language), systemImage: "externaldrive.badge.exclamationmark")
             } actions: {
-                Button(InterfaceString.retry.text(in: language), action: openJournal)
+                Button(InterfaceString.retry.text(in: language)) { Task { await openJournal() } }
+                    .disabled(openingArchive)
             }
         } else {
-            ProgressView(InterfaceString.openingArchive.text(in: language))
+            ProgressView(database.operation == .relocating
+                         ? JournalDatabaseString.relocating.text(language)
+                         : InterfaceString.openingArchive.text(in: language))
         }
     }
 
-    private func openJournal() {
+    private func openJournal() async {
+        guard !openingArchive else { return }
+        openingArchive = true
+        defer { openingArchive = false }
         do {
             let applicationSupport = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                                  appropriateFor: nil, create: true)
-            let store = try SwiftDataDreamStore(applicationSupport: applicationSupport, limits: limits)
+            let store = try await database.open(applicationSupport: applicationSupport, limits: limits)
             let session = try JournalSession(store: store, limits: limits)
             assistantWorkspace = JournalAssistantWorkspace(journal: session, wikiFolder: store.wikiFolder,
                                                           limits: assistantLimits)
@@ -106,6 +119,7 @@ struct DreamAtlasApp: App {
             journal = session
             blogPublicationHistory = BlogPublicationHistory(file: store.publicationHistoryFile)
             archiveIssue = nil
+            relocationWarning = database.relocationFailed
         } catch {
             archiveIssue = (error as? JournalError) ?? .archiveUnavailable
         }

@@ -17,6 +17,7 @@ Dream-Atlas/
 |   |   |-- CorrelationSpatialGraph.swift # Disposizione e proiezione dei nodi in 3D
 |   |   |-- CorrelationCanvas.swift # Disegno, rotazione, zoom e selezione dei nodi
 |   |   |-- Blog*.swift     # Titolo del blog, selezione per anno, storico, anteprima WebKit, export e pubblicazione
+|   |   |-- JournalDatabaseSettingsSection.swift # Cartella e backup del database in Generali
 |   |   |-- ImageGeneration*.swift # Riferimenti, conferma OpenAI, anteprima e inserimento nell’editor
 |   |   |-- OpenAIImage*.swift # Attivazione, catalogo e modello delle immagini
 |   |   |-- ReferencePhoto*.swift # Impostazioni dell’archivio, modifica e selezione delle foto
@@ -33,6 +34,7 @@ Dream-Atlas/
 |   |-- DreamAtlasDocument/  # Editor AppKit, testo attorno alle immagini (StoryImageLayout), impaginazione e stampa PDF
 |   |-- DreamAtlasPages/     # Client GitHub, conteggio dati inviati, Portachiavi, stato Pages e importazione da Git
 |   `-- DreamAtlasStorage/   # Archivio locale e migrazioni SwiftData V1 → V2 → V3 → V4 → V5
+|       |-- JournalDatabase*.swift # Posizione del database, bookmark e copie SQLite
 |       |-- JournalSchemaV4.swift # Schema precedente con interpretazioni
 |       |-- ReferencePhotoLibrary.swift # Record privati delle foto
 |       `-- JournalSchemaV5.swift # Stato di archiviazione di sogni e interpretazioni
@@ -45,11 +47,11 @@ Dream-Atlas/
 |   |-- DreamAtlasCoreTests/ # Configurazione, diario, hashtag, immagini sintetiche e grafo
 |   |-- DreamAtlasDocumentTests/ # Formattazione, correzioni di selezione, ridimensionamento e PDF multipagina
 |   |-- DreamAtlasPagesTests/ # Pubblicazione con GitHub simulato e importazione da clone Git
-|   `-- DreamAtlasStorageTests/ # Migrazione, archiviazione, cancellazione, allegati, revisioni, permessi, mappa e foto di riferimento
+|   `-- DreamAtlasStorageTests/ # Migrazione, cambio di posizione, backup, archiviazione, allegati, permessi e foto di riferimento
 |-- docs/                    # Pagina di presentazione statica dell’app
 |   `-- assets/             # Schermate della landing e favicon arrotondata
 |   |-- index.html            # Contenuti e collegamenti
-|   |-- styles.css / site.js # Layout, tema e preferenze di lingua
+|   |-- styles.css / site.js # Layout, prospettiva, navigazione e preferenze
 |   |-- assets/              # Icone e schermate con dati sintetici
 |   `-- .nojekyll            # Pubblicazione statica compatibile con GitHub Pages
 |-- config/                  # Configurazione JSON e metadati bundle
@@ -69,7 +71,7 @@ Dream-Atlas/
 `-- .build/                  # Output del compilatore SwiftPM
 ```
 
-Il diario operativo si trova in `~/Library/Application Support/Dream Atlas/`. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e `assets/` con il logo, usato anche come favicon, e le immagini dei racconti scelti nella sottocartella creata nel percorso scelto.
+La cartella predefinita del database e dei dati ausiliari è `~/Library/Application Support/Dream Atlas/`. `database-location.plist` registra la cartella scelta e il cambio in attesa. I backup datati di `journal.store` sono nella destinazione selezionata. Lo script stampa il percorso del bundle firmato nella directory temporanea di macOS. Le verifiche sono locali e isolano il database di prova. L’export del blog crea `index.html`, `posts/`, `styles/` e `assets/` con il logo, usato anche come favicon, e le immagini dei racconti scelti nella sottocartella creata nel percorso scelto.
 
 Lo storico `blog-publications.json` resta nella cartella del diario. Le edizioni possono includere `archive.html` con i titoli già pubblicati degli anni precedenti.
 
@@ -92,6 +94,7 @@ Dream-Atlas/
 |   |   |-- CorrelationSpatialGraph.swift # 3D node layout and projection
 |   |   |-- CorrelationCanvas.swift # Drawing, rotation, zoom and node selection
 |   |   |-- Blog*.swift     # Blog title, year selection, history, WebKit preview, export and publishing
+|   |   |-- JournalDatabaseSettingsSection.swift # Database folder and backup under General
 |   |   |-- ImageGeneration*.swift # References, OpenAI consent, preview and insertion in the editor
 |   |   |-- OpenAIImage*.swift # Image generation opt-in, catalog and model selection
 |   |   |-- ReferencePhoto*.swift # Library settings, editing and photo selection
@@ -108,6 +111,7 @@ Dream-Atlas/
 |   |-- DreamAtlasDocument/  # AppKit editor, text wrapping around images (StoryImageLayout), pagination and PDF printing
 |   |-- DreamAtlasPages/     # GitHub client, upload byte counts, Keychain, Pages status and Git origin import
 |   `-- DreamAtlasStorage/   # Local archive and SwiftData V1 → V2 → V3 → V4 → V5 migrations
+|       |-- JournalDatabase*.swift # Database location, bookmarks and SQLite snapshots
 |       |-- JournalSchemaV4.swift # Previous schema with interpretation storage
 |       |-- ReferencePhotoLibrary.swift # Private photo records
 |       `-- JournalSchemaV5.swift # Dream and interpretation archive state
@@ -120,11 +124,11 @@ Dream-Atlas/
 |   |-- DreamAtlasCoreTests/ # Configuration, journal, hashtags, synthetic images and graph
 |   |-- DreamAtlasDocumentTests/ # Formatting, selection corrections, resizing and multipage PDF
 |   |-- DreamAtlasPagesTests/ # Mocked GitHub publishing and Git clone import
-|   `-- DreamAtlasStorageTests/ # Migration, archiving, deletion, attachments, revisions, permissions, map and reference photos updates
+|   `-- DreamAtlasStorageTests/ # Migration, relocation, backup, archiving, attachments, permissions and reference photos
 |-- docs/                    # Static product website
 |   `-- assets/             # Product screenshots and rounded favicon
 |   |-- index.html            # Content and links
-|   |-- styles.css / site.js # Layout, appearance and language preferences
+|   |-- styles.css / site.js # Layout, perspective, navigation and preferences
 |   |-- assets/              # Icons and screenshots with synthetic data
 |   `-- .nojekyll            # Static publishing compatible with GitHub Pages
 |-- config/                  # JSON configuration and bundle metadata
@@ -144,7 +148,7 @@ Dream-Atlas/
 `-- .build/                  # SwiftPM compiler output
 ```
 
-The live journal is in `~/Library/Application Support/Dream Atlas/`. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and `assets/` with the logo, also used as the favicon, and the selected stories’ images in a new subfolder of the chosen directory.
+The database and auxiliary files default to `~/Library/Application Support/Dream Atlas/`. `database-location.plist` records the selected folder and any pending change. Dated `journal.store` backups live in the selected destination. The build script prints the signed bundle path in the macOS temporary directory. Checks run locally and isolate the test database. Blog export writes `index.html`, `posts/`, `styles/` and `assets/` with the logo, also used as the favicon, and the selected stories’ images in a new subfolder of the chosen directory.
 
 The `blog-publications.json` history stays in the journal directory. An edition can include `archive.html` with previously published titles from earlier years.
 
