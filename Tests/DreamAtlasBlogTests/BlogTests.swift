@@ -36,6 +36,8 @@ import UniformTypeIdentifiers
                                        language: .italian, limits: .defaults)
     let logoPath = try #require(site.logoPath)
     let stylePath = try #require(site.files.first { $0.value.format == .css }?.key)
+    let styleFile = try #require(site.files[stylePath])
+    #expect(styleFile.byteCount <= 12_000)
     #expect(Set(site.files.keys) == [
         "index.html", "posts/citta-luna.html", "assets/citta-luna-1.webp", "assets/citta-luna-1-small.webp", logoPath, stylePath
     ])
@@ -183,11 +185,11 @@ func rejectsInvalidMainWebsiteURLs(_ address: String) {
 }
 
 @Test(arguments: [
-    (InterfaceLanguage.italian, "1 racconto", "2 racconti"),
-    (InterfaceLanguage.english, "1 story", "2 stories"),
+    (InterfaceLanguage.italian, "1 racconto", "2 racconti", "Altri racconti"),
+    (InterfaceLanguage.english, "1 story", "2 stories", "More stories"),
 ])
 func countsOnlyEditionStoriesIncludingTheFeaturedStory(
-    language: InterfaceLanguage, singular: String, plural: String
+    language: InterfaceLanguage, singular: String, plural: String, otherStories: String
 ) throws {
     let drafts = ["First", "Second", "Excluded"].map {
         DreamDraft(title: $0, date: Date(), body: "Synthetic story")
@@ -200,6 +202,7 @@ func countsOnlyEditionStoriesIncludingTheFeaturedStory(
         #expect(home.contains("<p class=\"post-count\">\(label)</p>"))
         #expect(home.components(separatedBy: "class=\"post-count\"").count == 2)
         #expect(home.contains("class=\"card featured\""))
+        #expect(home.contains("<h2 id=\"story-index-title\">\(otherStories)</h2>") == (count > 1))
         #expect(!home.contains("Excluded"))
     }
 }

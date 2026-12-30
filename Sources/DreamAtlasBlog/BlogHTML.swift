@@ -28,7 +28,11 @@ struct BlogHTML {
     }
 
     var homeListStart: String {
-        "<ul class=\"post-list\" aria-label=\"\(italian ? "Racconti" : "Stories")\">"
+        """
+        <section class="story-index" aria-labelledby="story-index-title">
+          <h2 id="story-index-title">\(italian ? "Altri racconti" : "More stories")</h2>
+          <ul class="post-list" role="list">
+        """
     }
 
     func homeEnd(postCount: Int, hasArchive: Bool) -> String {
@@ -36,9 +40,14 @@ struct BlogHTML {
             ? (postCount == 1 ? "racconto" : "racconti")
             : (postCount == 1 ? "story" : "stories")
         let count = postCount.formatted(.number.locale(Locale(identifier: italian ? "it_IT" : "en_US")))
-        let archiveLink = hasArchive ? "<p><a href=\"\(BlogSite.archivePath)\">\(archiveTitle)</a></p>" : ""
-        return (postCount > 1 ? "</ul>" : "") + "<p class=\"post-count\">\(count) \(noun)</p>"
-            + archiveLink + "</main>\n" + pageEnd
+        let archiveLink = hasArchive ? "<a href=\"\(BlogSite.archivePath)\">\(archiveTitle)</a>" : ""
+        return (postCount > 1 ? "</ul>\n</section>\n" : "") + """
+        <footer class="edition-footer">
+          <p class="post-count">\(count) \(noun)</p>
+          \(archiveLink)
+        </footer>
+        </main>
+        """ + pageEnd
     }
 
     private var archiveTitle: String { italian ? "Cosa ti sei perso…" : "What you missed…" }
@@ -54,9 +63,13 @@ struct BlogHTML {
           <nav class="page-nav" aria-label="\(italian ? "Navigazione" : "Navigation")">
             <a class="back" href="index.html">\(italian ? "Pagina iniziale" : "Home page")</a>
           </nav>
-          <h1>\(archiveTitle)</h1>
-          <p>\(italian ? "Racconti pubblicati in passato e assenti da questa edizione." : "Previously published stories absent from this edition.")</p>
-          \(sections)
+          <div class="archive">
+            <header class="article-header">
+              <h1>\(archiveTitle)</h1>
+              <p>\(italian ? "Racconti pubblicati in passato e assenti da questa edizione." : "Previously published stories absent from this edition.")</p>
+            </header>
+            \(sections)
+          </div>
         </main>
         """)
     }
@@ -66,18 +79,21 @@ struct BlogHTML {
         let short = String(words.prefix(160)) + (words.count > 160 ? "…" : "")
         let description = short.isEmpty ? "" : "<p>\(escape(short))</p>"
         let loading = featured ? "eager" : "lazy"
-        let sizes = featured ? "(max-width: 43rem) 100vw, 35rem" : "(max-width: 36rem) 100vw, 22rem"
+        let sizes = featured
+            ? "(max-width: 46rem) calc(100vw - 2rem), min(62vw, 47rem)"
+            : "(min-width: 55rem) min(32vw, 25rem), (min-width: 37rem) 47vw, calc(100vw - 2rem)"
         let image = cover.map {
             "<img class=\"cover\" \($0.attributes(root: "", sizes: sizes)) alt=\"\" loading=\"\(loading)\">"
         } ?? ""
         let tag = featured ? "article" : "li"
         let style = featured ? "card featured" : "card"
+        let heading = featured ? "h2" : "h3"
         return """
         <\(tag) class="\(style)">
           <div class="card-media" aria-hidden="true">\(image)</div>
           <div class="card-text">
             \(date(post.date))
-            <h2><a href="\(path)">\(escape(post.title))</a></h2>
+            <\(heading)><a class="story-link" href="\(path)">\(escape(post.title))</a></\(heading)>
             \(description)
           </div>
         </\(tag)>
